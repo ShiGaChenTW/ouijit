@@ -9,6 +9,7 @@ import {
 } from '../../worktree';
 import { getNextTaskNumber } from '../../db';
 import { getWorktreeDiff, getWorktreeFileDiff, mergeWorktreeBranch, listBranches, getMainBranch } from '../../git';
+import { t } from '../../i18n';
 
 export function registerWorktreeHandlers(): void {
   typedHandle('worktree:validate-branch-name', (projectPath, branchName) =>
@@ -24,7 +25,7 @@ export function registerWorktreeHandlers(): void {
     const dirName = path.basename(worktreePath);
     const taskNumber = parseInt(dirName.slice(2), 10);
     if (isNaN(taskNumber)) {
-      return { success: false, error: 'Invalid worktree path: cannot extract task number' };
+      return { success: false, error: t('system.worktree.invalidPath') };
     }
     return removeTaskWorktree(projectPath, worktreePath, taskNumber);
   });

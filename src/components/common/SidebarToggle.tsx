@@ -1,4 +1,5 @@
 import { Icon } from '../terminal/Icon';
+import { t } from '../../i18n';
 
 interface SidebarToggleProps {
   collapsed: boolean;
@@ -17,8 +18,8 @@ interface SidebarToggleProps {
 export function SidebarToggle({
   collapsed,
   onCollapsedChange,
-  hideLabel = 'Hide the sidebar',
-  showLabel = 'Show the sidebar',
+  hideLabel = t('shell.sidebarToggle.hide'),
+  showLabel = t('shell.sidebarToggle.show'),
   className = '',
 }: SidebarToggleProps) {
   const label = collapsed ? showLabel : hideLabel;

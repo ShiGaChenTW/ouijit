@@ -25,6 +25,7 @@ import { HookConfigDialog } from '../dialogs/HookConfigDialog';
 import { ScriptConfigDialog } from '../dialogs/ScriptConfigDialog';
 import { describeDiffComparison, filesInDiff } from '../../diffSource';
 import { useWantsYou } from './wantsYou';
+import { t } from '../../i18n';
 
 const EMPTY_TAGS: string[] = [];
 const NO_BACKENDS: SandboxBackendId[] = [];
@@ -135,7 +136,7 @@ export const TerminalHeader = memo(function TerminalHeader({
         trash: async () => {
           await window.api.task.trash(projectPath, taskId!);
           loadTasks(projectPath);
-          useProjectStore.getState().addToast('Task moved to trash', 'success');
+          useProjectStore.getState().addToast(t('terminal.header.taskTrashed'), 'success');
         },
       };
 
@@ -151,15 +152,23 @@ export const TerminalHeader = memo(function TerminalHeader({
       items.push({ separator: true });
       items.push(moveToEntry(actions));
       if (task?.branch && task.status !== 'done') {
-        items.push({ label: 'Branch from this task', icon: 'git-branch', onClick: () => setBranchFromDialog(true) });
+        items.push({
+          label: t('terminal.header.branchFromTask'),
+          icon: 'git-branch',
+          onClick: () => setBranchFromDialog(true),
+        });
       }
-      items.push({ label: 'Rename task', icon: 'pencil-simple', onClick: () => setRenameTarget('task') });
+      items.push({
+        label: t('terminal.header.renameTask'),
+        icon: 'pencil-simple',
+        onClick: () => setRenameTarget('task'),
+      });
 
       items.push(...trackerEntries(projectPath, task, { github: githubEnabled, linear: linearEnabled }));
     }
 
     items.push({
-      label: isTaskTerminal ? 'Rename terminal' : 'Rename',
+      label: isTaskTerminal ? t('terminal.header.renameTerminal') : t('terminal.header.rename'),
       icon: 'pencil-simple',
       onClick: () => setRenameTarget('terminal'),
     });
@@ -273,10 +282,10 @@ export const TerminalHeader = memo(function TerminalHeader({
           <button
             className="nodrag inline-flex items-center gap-1 font-mono text-[11px] text-ink/35 bg-transparent border-none px-2 py-0.5 rounded-full shrink-0 opacity-0 group-hover/meta:opacity-100 hover:text-ink/70 hover:bg-ink/[0.05] transition-all duration-150"
             onMouseDown={handleTagButtonClick}
-            aria-label="Add tag"
+            aria-label={t('terminal.header.addTag')}
           >
             <Icon name="tag" className="w-3 h-3" />
-            <span>Tag</span>
+            <span>{t('terminal.header.tag')}</span>
           </button>
         )}
       </>
@@ -377,6 +386,10 @@ export const TerminalHeader = memo(function TerminalHeader({
 
 // ── Sub-components ───────────────────────────────────────────────────
 
+function panelTabLabel(panel: TerminalPanel): string {
+  return panel.kind === 'webPreview' && !panel.url ? t('terminal.panel.preview') : panelLabel(panel);
+}
+
 const METADATA_CHIP =
   'inline-flex items-center gap-1 font-mono text-[11px] font-medium text-ink/55 bg-ink/[0.05] rounded-full px-2 py-0.5 shrink-0';
 
@@ -411,7 +424,7 @@ function BranchCopy({ branch }: { branch: string }) {
       onMouseLeave={() => setHovered(false)}
     >
       <Icon name={iconName} className="w-3 h-3 shrink-0 text-ink/35" />
-      <span className="truncate">{copied ? 'Copied' : branch}</span>
+      <span className="truncate">{copied ? t('terminal.header.copied') : branch}</span>
     </button>
   );
 }
@@ -480,10 +493,10 @@ function PanelControls({
         ) : (
           <Icon name={panelIcon(panel)} className="w-3.5 h-3.5 shrink-0" />
         )}
-        <span className="truncate max-w-[120px]">{panelLabel(panel)}</span>
+        <span className="truncate max-w-[120px]">{panelTabLabel(panel)}</span>
         <span
           role="button"
-          aria-label="Close panel"
+          aria-label={t('terminal.panel.close')}
           onClick={(e) => {
             e.stopPropagation();
             onClosePanel(panel.id);
@@ -515,9 +528,7 @@ function PanelControls({
             <Icon name="git-diff" className="w-3.5 h-3.5" />
           ) : (
             <>
-              <span className="shrink-0">
-                {dirtyFileCount} {dirtyFileCount === 1 ? 'file' : 'files'}
-              </span>
+              <span className="shrink-0">{t('terminal.panel.diffFiles', { count: dirtyFileCount })}</span>
               {insertions > 0 && <span className={diffPanelOpen ? '' : 'text-status-ready'}>+{insertions}</span>}
               {deletions > 0 && <span className={diffPanelOpen ? '' : 'text-ansi-red'}>-{deletions}</span>}
             </>
@@ -533,7 +544,7 @@ function PanelControls({
       ref={addRef}
       className={`${groupButtonBase} shrink-0 !px-2 ${groupButtonInactive}`}
       onClick={onAddClick}
-      aria-label="Add panel"
+      aria-label={t('terminal.panel.add')}
     >
       <Icon name="plus" className="w-3.5 h-3.5" />
     </button>,

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { ReviewThread } from '../../github/types';
 import { useGithubStore } from '../../stores/githubStore';
 import { useProjectStore } from '../../stores/projectStore';
+import { t } from '../../i18n';
 
 export function useThreadActions(
   projectPath: string,
@@ -15,14 +16,14 @@ export function useThreadActions(
       replyToThread: async (thread: ReviewThread, body: string) => {
         const target = thread.comments[thread.comments.length - 1] ?? thread.comments[0];
         if (!target?.databaseId) {
-          useProjectStore.getState().addToast('Could not find the comment to reply to', 'error');
+          useProjectStore.getState().addToast(t('github.thread.replyTargetMissing'), 'error');
           return;
         }
         const result = await window.api.github.replyToThread(projectPath, prNumber, target.databaseId, body);
         if (!result.success) {
           // The reply box clears on return, so a silent failure would lose the
           // typed text.
-          useProjectStore.getState().addToast(result.error ?? 'Reply failed', 'error');
+          useProjectStore.getState().addToast(result.error ?? t('github.thread.replyFailed'), 'error');
           return;
         }
         await useGithubStore.getState().reloadDetail(projectPath);
@@ -31,7 +32,7 @@ export function useThreadActions(
       toggleResolved: async (thread: ReviewThread) => {
         const result = await window.api.github.resolveThread(projectPath, thread.id, !thread.isResolved);
         if (!result.success) {
-          useProjectStore.getState().addToast(result.error ?? 'Could not update the thread', 'error');
+          useProjectStore.getState().addToast(result.error ?? t('github.thread.updateFailed'), 'error');
           return;
         }
         await useGithubStore.getState().reloadDetail(projectPath);

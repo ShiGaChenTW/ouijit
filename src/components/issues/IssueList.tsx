@@ -7,6 +7,7 @@ import { Avatar } from './Avatar';
 import { since } from './since';
 import { Group, rowActionClass, rowClass, rowTitleClass, TaskLink } from './rows';
 import { Spinner } from './Sections';
+import { t } from '../../i18n';
 
 interface IssueListProps {
   projectPath: string;
@@ -68,7 +69,13 @@ export function IssueList({
   if (filtered.shown.every(({ rows }) => rows.length === 0) && filtered.more.length === 0) {
     return (
       <p className="px-4 py-8 text-center text-sm text-text-tertiary">
-        {loading ? '' : searching ? 'Searching…' : query ? 'Nothing matches that' : 'No open issues'}
+        {loading
+          ? ''
+          : searching
+            ? t('github.common.searching')
+            : query
+              ? t('github.common.noMatch')
+              : t('github.issue.noOpenIssues')}
       </p>
     );
   }
@@ -97,7 +104,7 @@ export function IssueList({
           {rows.map(row)}
         </Group>
       ))}
-      <Group label="More results">{filtered.more.map(row)}</Group>
+      <Group label={t('github.common.moreResults')}>{filtered.more.map(row)}</Group>
     </>
   );
 }
@@ -138,7 +145,7 @@ function Row({
         {creating ? (
           <span role="status" className="shrink-0 flex items-center gap-1.5 text-[13px] text-text-secondary">
             <Spinner />
-            Creating task…
+            {t('github.common.creatingTask')}
           </span>
         ) : task ? (
           <TaskLink task={task} onOpen={onOpenTask} />
@@ -148,7 +155,7 @@ function Row({
             className={`${rowActionClass} text-[13px] text-text-tertiary opacity-0 group-hover:opacity-100 hover:text-accent transition-all duration-100`}
             onClick={onCreateTask}
           >
-            Create task
+            {t('github.common.createTask')}
           </button>
         )}
       </span>

@@ -21,6 +21,7 @@ import {
 } from '../types';
 import { useAppStore } from './appStore';
 import { useProjectStore } from './projectStore';
+import { t } from '../i18n';
 
 export interface ProjectConfig {
   sandboxStatuses: SandboxProviderStatus[];
@@ -80,7 +81,7 @@ export async function loadTasks(projectPath: string): Promise<void> {
     if (!isLatest()) return;
     useProjectStore
       .getState()
-      .addToast(`Failed to load tasks: ${err instanceof Error ? err.message : String(err)}`, 'error');
+      .addToast(t('shell.data.loadTasksFailed', { error: err instanceof Error ? err.message : String(err) }), 'error');
   }
 }
 
@@ -117,7 +118,10 @@ export async function loadScripts(projectPath: string): Promise<void> {
   } catch (err) {
     useProjectStore
       .getState()
-      .addToast(`Failed to load scripts: ${err instanceof Error ? err.message : String(err)}`, 'error');
+      .addToast(
+        t('shell.data.loadScriptsFailed', { error: err instanceof Error ? err.message : String(err) }),
+        'error',
+      );
   }
 }
 
@@ -190,7 +194,7 @@ export async function setSandboxCliAccess(projectPath: string, access: SandboxCl
 export async function saveScript(projectPath: string, script: Script): Promise<Script | null> {
   const result = await window.api.scripts.save(projectPath, script).catch((): null => null);
   if (!result?.success || !result.script) {
-    useProjectStore.getState().addToast('Failed to save script', 'error');
+    useProjectStore.getState().addToast(t('shell.data.saveScriptFailed'), 'error');
     return null;
   }
   void loadScripts(projectPath);
@@ -227,7 +231,7 @@ export async function moveTask(
   const rollbackOrReload = () => {
     if (moveCounter === moveVersion) setTasks(projectPath, prev);
     else void loadTasks(projectPath);
-    useProjectStore.getState().addToast('Failed to move task', 'error');
+    useProjectStore.getState().addToast(t('shell.data.moveTaskFailed'), 'error');
   };
 
   try {

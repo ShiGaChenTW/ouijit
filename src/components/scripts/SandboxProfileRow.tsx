@@ -3,6 +3,7 @@ import type { NonoProfile } from '../../types';
 import { useProjectStore } from '../../stores/projectStore';
 import { useProjectConfig } from '../../stores/projectDataStore';
 import { ROW_ACTION } from './sandboxStyles';
+import { t } from '../../i18n';
 
 function tildePath(file: string, home: string | null): string {
   return home && file.startsWith(`${home}/`) ? `~${file.slice(home.length)}` : file;
@@ -27,7 +28,8 @@ export function SandboxProfileRow({ projectPath }: { projectPath: string }) {
 
   const open = async () => {
     const result = await window.api.sandbox.openNonoProfile(projectPath);
-    if (!result.success) useProjectStore.getState().addToast(result.error ?? 'Could not open the profile', 'error');
+    if (!result.success)
+      useProjectStore.getState().addToast(result.error ?? t('projectSettings.sandbox.profile.openFailed'), 'error');
   };
   const choose = async () => {
     const next = await window.api.sandbox.chooseNonoProfile(projectPath);
@@ -40,7 +42,7 @@ export function SandboxProfileRow({ projectPath }: { projectPath: string }) {
   return (
     <div className="flex items-center gap-4 px-4 py-3">
       <div className="min-w-0 flex-1">
-        <div className="text-sm text-text-primary">Sandbox profile</div>
+        <div className="text-sm text-text-primary">{t('projectSettings.sandbox.profile.label')}</div>
         <div className="mt-0.5 truncate text-xs text-text-tertiary">
           {unavailable ?? (profile && <code className="font-mono">{tildePath(profile.path, home)}</code>)}
         </div>
@@ -48,14 +50,14 @@ export function SandboxProfileRow({ projectPath }: { projectPath: string }) {
       {profile && (
         <>
           <button type="button" onClick={() => void open()} className={ROW_ACTION}>
-            Open
+            {t('projectSettings.sandbox.profile.open')}
           </button>
           <button type="button" onClick={() => void choose()} className={ROW_ACTION}>
-            Change…
+            {t('projectSettings.sandbox.profile.change')}
           </button>
           {!profile.own && (
             <button type="button" onClick={() => void reset()} className={ROW_ACTION}>
-              Reset
+              {t('projectSettings.sandbox.profile.reset')}
             </button>
           )}
         </>

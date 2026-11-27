@@ -24,6 +24,7 @@ import { StageGlyph, StageIcon, TodoStackGlyph } from './StageIcon';
 import { formatSince, groupByTask, listedOrder, unitsFor, type TaskGroup } from './sidebarTree';
 import { isModKey } from '../../utils/modKey';
 import { selectionEntries, TagPrompt } from './SelectionMenu';
+import { t } from '../../i18n';
 
 const NO_BACKENDS: SandboxBackendId[] = [];
 
@@ -69,8 +70,9 @@ function useProjectName(projectPath: string): string {
 
 function statusPhrase(display: TerminalDisplayState, now: number): string {
   const since = formatSince(now - display.statusSince);
-  const duration = since === 'now' ? 'a moment' : since;
-  return `${display.status === 'thinking' ? 'Working' : 'Ready'} for ${duration}`;
+  const working = display.status === 'thinking';
+  if (since === 'now') return working ? t('shell.row.workingMoment') : t('shell.row.readyMoment');
+  return working ? t('shell.row.workingFor', { duration: since }) : t('shell.row.readyFor', { duration: since });
 }
 
 function rowTooltip(title: string, projectName: string, status: string): ReactNode {
@@ -140,7 +142,7 @@ function RenameField({ initial, onCommit, onCancel }: Rename) {
     <input
       autoFocus
       defaultValue={initial}
-      aria-label="Name"
+      aria-label={t('shell.row.name')}
       onFocus={(e) => e.currentTarget.select()}
       onClick={(e) => e.stopPropagation()}
       onBlur={(e) => finish(e.currentTarget.value)}
@@ -322,7 +324,7 @@ function TaskRows({ group, underTag, shown, onScreen, now, at, pick, rowMenu }: 
   const [renaming, setRenaming] = useState<'task' | string | null>(null);
   const [branchingFrom, setBranchingFrom] = useState(false);
 
-  const taskTitle = task?.name || displays[0]?.label || 'Untitled';
+  const taskTitle = task?.name || displays[0]?.label || t('shell.task.untitled');
   const icon = task ? <StageIcon status={task.status} /> : <Icon name="terminal-window" className="w-3.5 h-3.5" />;
   const detail = underTag ? projectName : null;
 
@@ -342,7 +344,7 @@ function TaskRows({ group, underTag, shown, onScreen, now, at, pick, rowMenu }: 
       : [];
     if (ptyId) {
       items.push({
-        label: task ? 'Rename terminal' : 'Rename',
+        label: task ? t('shell.row.renameTerminal') : t('shell.row.rename'),
         icon: 'pencil-simple',
         onClick: () => setRenaming(ptyId),
       });
@@ -385,7 +387,7 @@ function TaskRows({ group, underTag, shown, onScreen, now, at, pick, rowMenu }: 
         <SidebarRow
           icon={icon}
           title={taskTitle}
-          tooltip={rowTooltip(taskTitle, projectName, 'No terminal open')}
+          tooltip={rowTooltip(taskTitle, projectName, t('shell.row.noTerminal'))}
           bright={false}
           trailing={<IdleMark />}
           onClick={pick(at, () => void openTaskTerminal(projectPath, task, undefined, ownStack))}
@@ -505,7 +507,7 @@ function TodoMenuRow({ projectPath, todos }: { projectPath: string; todos: TaskW
             <Icon name="magnifying-glass" className="w-3.5 h-3.5 shrink-0 text-text-tertiary" />
             <input
               autoFocus
-              aria-label="Filter to-dos"
+              aria-label={t('shell.row.filterTodos')}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
@@ -518,7 +520,7 @@ function TodoMenuRow({ projectPath, todos }: { projectPath: string; todos: TaskW
                 if (e.key === 'Enter' && shown.length > 0) start(shown[0]);
                 walkRows(e);
               }}
-              placeholder="Filter"
+              placeholder={t('shell.row.filter')}
               className="flex-1 min-w-0 bg-transparent border-none outline-none text-sm text-text-primary placeholder:text-text-tertiary"
             />
           </label>
@@ -538,7 +540,7 @@ function TodoMenuRow({ projectPath, todos }: { projectPath: string; todos: TaskW
             <TodoStackGlyph />
           </span>
           <span className="flex-1 min-w-0 truncate" style={{ color: open ? 'var(--color-text-primary)' : DIM }}>
-            To do
+            {t('shell.row.todo')}
           </span>
           <span className="shrink-0 min-w-[18px] h-[17px] px-1.5 rounded-full bg-ink/[0.07] flex items-center justify-center text-[11px] font-medium text-text-secondary">
             {todos.length}
@@ -551,11 +553,11 @@ function TodoMenuRow({ projectPath, todos }: { projectPath: string; todos: TaskW
           <MenuItem
             key={task.taskNumber}
             icon={<StageGlyph status="todo" />}
-            label={task.name || 'Untitled'}
+            label={task.name || t('shell.task.untitled')}
             onClick={() => start(task)}
           />
         ))}
-        {shown.length === 0 && <div className="px-2.5 py-1.5 text-sm text-text-tertiary">No match</div>}
+        {shown.length === 0 && <div className="px-2.5 py-1.5 text-sm text-text-tertiary">{t('shell.row.noMatch')}</div>}
       </div>
     </MenuPopover>
   );
@@ -569,7 +571,7 @@ function NewTaskRow({ projectPath }: { projectPath: string }) {
       onClick={() => openTaskSheet(projectPath)}
     >
       <Icon name="plus" className="w-3.5 h-3.5" />
-      <span className="truncate">New task</span>
+      <span className="truncate">{t('shell.task.new')}</span>
     </button>
   );
 }
@@ -577,7 +579,10 @@ function NewTaskRow({ projectPath }: { projectPath: string }) {
 /** Where a task with no terminal open would show its status dot. */
 function IdleMark() {
   return (
-    <span aria-label="No terminal open" className="w-3.5 flex items-center justify-center shrink-0 text-text-tertiary">
+    <span
+      aria-label={t('shell.row.noTerminal')}
+      className="w-3.5 flex items-center justify-center shrink-0 text-text-tertiary"
+    >
       <Icon name="moon" className="w-3 h-3" />
     </span>
   );
@@ -590,7 +595,7 @@ function ShellRow({ ptyId, underTag, shown, onScreen, now, at, pick, rowMenu }: 
     <>
       <TerminalRow
         ptyId={ptyId}
-        title={(d) => d.label || 'Shell'}
+        title={(d) => d.label || t('shell.row.shell')}
         icon={<Icon name="terminal-window" className="w-3.5 h-3.5 text-text-tertiary" />}
         detail={underTag ? (d) => projectNameOf(useAppStore.getState().projects, d.projectPath) : undefined}
         shown={shown}
@@ -618,7 +623,7 @@ function ShellRow({ ptyId, underTag, shown, onScreen, now, at, pick, rowMenu }: 
         <ContextMenu
           x={menu.x}
           y={menu.y}
-          items={[{ label: 'Rename', icon: 'pencil-simple', onClick: () => setRenaming(true) }]}
+          items={[{ label: t('shell.row.rename'), icon: 'pencil-simple', onClick: () => setRenaming(true) }]}
           onClose={closeMenu}
         />
       )}

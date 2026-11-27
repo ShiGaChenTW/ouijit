@@ -4,6 +4,7 @@ import { useComposerStore } from '../../stores/composerStore';
 import { Icon } from '../terminal/Icon';
 import { MenuPopover } from '../ui/Menu';
 import { ProjectTile } from '../ProjectTile';
+import { t } from '../../i18n';
 
 /** Which project the new-task sheet creates in, changeable without losing the draft. */
 export function ComposerProjectPicker({ projectPath }: { projectPath: string }) {
@@ -22,7 +23,7 @@ export function ComposerProjectPicker({ projectPath }: { projectPath: string }) 
         <button
           ref={ref}
           type="button"
-          aria-label={`Project: ${current.name}`}
+          aria-label={t('kanban.projectPicker', { name: current.name })}
           aria-haspopup="menu"
           aria-expanded={open}
           className={`inline-flex items-center gap-1.5 h-6 px-1.5 rounded-md text-[13px] text-text-secondary transition-colors duration-100 hover:bg-ink/[0.08] hover:text-text-primary ${

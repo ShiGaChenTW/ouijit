@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { basename } from './paths';
 import {
   ANALYSIS_WINDOW_MONTHS,
@@ -6,7 +7,6 @@ import {
   type FileSignal,
   type Partner,
   type Trend,
-  type TrendDirection,
 } from './types';
 
 /** Named so a surface rendering levers can map every one to an icon. */
@@ -35,69 +35,60 @@ export function leversFor(signal: FileSignal, partner?: Partner | null): Lever[]
   // Every other lever pays its cost now against changes that are no longer
   // coming, so a file that has stopped moving argues against all of them.
   if (signal.trend.direction === 'cooling') {
-    return [{ id: 'cooling', text: 'Cooling off · probably best left alone' }];
+    return [{ id: 'cooling', text: t('diff.lever.cooling') }];
   }
 
   const levers: Lever[] = [];
   const cx = signal.complexity;
 
   if (cx && cx.loc >= LARGE_LOC) {
-    levers.push({ id: 'split', text: 'Large and still changing · worth splitting' });
+    levers.push({ id: 'split', text: t('diff.lever.split') });
   }
   if (cx && cx.indentMax >= DEEP_NESTING) {
-    levers.push({ id: 'flatten', text: 'Nests deeply · worth flattening the worst path' });
+    levers.push({ id: 'flatten', text: t('diff.lever.flatten') });
   }
   if (cx && cx.loc > 0 && signal.added + signal.deleted >= cx.loc * REWRITE_RATIO) {
-    levers.push({ id: 'churn', text: 'Rewritten many times over · the interface may not have settled' });
+    levers.push({ id: 'churn', text: t('diff.lever.churn') });
   }
 
   const top = signal.topAuthors[0];
   if (top && top.share >= HELD_SHARE) {
-    levers.push({ id: 'held', text: 'Held by one author · worth a second reader' });
+    levers.push({ id: 'held', text: t('diff.lever.held') });
   } else if (signal.authorCount >= FRAGMENTED_AUTHORS && (!top || top.share < FRAGMENTED_SHARE)) {
-    levers.push({ id: 'fragmented', text: 'No dominant author · worth giving it an owner' });
+    levers.push({ id: 'fragmented', text: t('diff.lever.fragmented') });
   }
 
   if (partner && partner.degree >= SEAM_DEGREE) {
-    levers.push({ id: 'seam', text: `${describePartner(basename(partner.path))} · worth checking the seam` });
+    levers.push({ id: 'seam', text: t('diff.lever.seam', { path: basename(partner.path) }) });
   }
 
   return levers.slice(0, MAX_LEVERS);
 }
 
-/**
- * How every surface opens the sentence about a coupled pair. A prefix rather
- * than a whole sentence because the diff chip sets the partner in mono.
- */
-export const PARTNER_PREFIX = 'Usually changes with';
-
 export function describePartner(partner: string): string {
-  return `${PARTNER_PREFIX} ${partner}`;
+  return t('diff.analysis.partner', { path: partner });
 }
 
 export function count(n: number, noun: string): string {
   return `${n.toLocaleString()} ${noun}${n === 1 ? '' : 's'}`;
 }
 
-const TREND_WORD: Record<TrendDirection, string> = {
-  new: 'All new',
-  rising: 'Rising',
-  steady: 'Steady',
-  cooling: 'Cooling',
-};
-
 export function describeTrend(trend: Trend): string {
-  const share = `${trend.recent} of ${count(trend.total, 'commit')} in the last ${TREND_RECENT_MONTHS} months`;
-  return `${TREND_WORD[trend.direction]} · ${share}`;
+  return t('diff.trend.describe', {
+    word: t(`diff.trend.${trend.direction}`),
+    recent: trend.recent,
+    total: trend.total,
+    months: TREND_RECENT_MONTHS,
+  });
 }
 
 export function describeNesting(cx: FileComplexitySignal): string {
   const avg = cx.loc > 0 ? cx.indentTotal / cx.loc : 0;
-  return `nests ${cx.indentMax} deep, ${avg.toFixed(1)} on average`;
+  return t('diff.analysis.nesting', { max: cx.indentMax, average: avg.toFixed(1) });
 }
 
 export function describeFrequency(signal: FileSignal): string {
-  return `${count(signal.commits, 'commit')} in ${ANALYSIS_WINDOW_MONTHS} months`;
+  return t('diff.analysis.frequency', { count: signal.commits, months: ANALYSIS_WINDOW_MONTHS });
 }
 
 /** The author to ask about a file, if any one person holds enough of it. */

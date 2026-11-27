@@ -14,6 +14,7 @@ import { STATUS_LABELS } from '../components/kanban/statusLabels';
 import { completeTask } from './taskCompletion';
 import { headlessHookRun, hookSandbox, hookTypeForTransition, type HookControl } from './hookRun';
 import { useProjectStore } from '../stores/projectStore';
+import { t } from '../i18n';
 import { joinStack, useAppStore } from '../stores/appStore';
 import { getProjectTasks, loadTasks, projectDefaultSandbox } from '../stores/projectDataStore';
 import { stackOf, useTerminalStore } from '../stores/terminalStore';
@@ -70,7 +71,7 @@ export function beginTransition(projectPath: string, opts: BeginTransitionOption
       taskNumber,
       error: err instanceof Error ? err.message : String(err),
     });
-    useProjectStore.getState().addToast('Task transition failed', 'error');
+    useProjectStore.getState().addToast(t('kanban.transitionFailed'), 'error');
     useProjectStore.getState().markTaskStartingDone(taskNumber);
   });
 }
@@ -121,12 +122,20 @@ export async function bulkTransitionTasks(
     });
     store.clearSelection();
     if (succeeded.length > 0) {
-      useProjectStore.getState().addToast(`Moved ${succeeded.length} tasks to ${STATUS_LABELS[newStatus]}`, 'success');
+      useProjectStore
+        .getState()
+        .addToast(
+          t('kanban.tasksMovedToStatus', { count: succeeded.length, status: STATUS_LABELS[newStatus] }),
+          'success',
+        );
     }
     if (failed.length > 0) {
-      const sample = failed[0].error;
-      const suffix = failed.length > 1 ? ` (and ${failed.length - 1} more)` : '';
-      useProjectStore.getState().addToast(`Failed to move ${failed.length} tasks: ${sample}${suffix}`, 'error');
+      useProjectStore
+        .getState()
+        .addToast(
+          t('kanban.moveTasksFailed', { count: failed.length, error: failed[0].error, more: failed.length - 1 }),
+          'error',
+        );
     }
     return succeeded;
   }
@@ -148,7 +157,7 @@ export async function bulkTransitionTasks(
         error: r.reason instanceof Error ? r.reason.message : String(r.reason),
       });
     } else if (!r.value.success) {
-      failed.push({ taskNumber: tr.task.taskNumber, error: r.value.error ?? 'Failed to update status' });
+      failed.push({ taskNumber: tr.task.taskNumber, error: r.value.error ?? t('kanban.updateStatusFailed') });
     } else {
       succeeded.push(tr);
     }
@@ -162,12 +171,20 @@ export async function bulkTransitionTasks(
   }
 
   if (succeeded.length > 0) {
-    useProjectStore.getState().addToast(`Moved ${succeeded.length} tasks to ${STATUS_LABELS[newStatus]}`, 'success');
+    useProjectStore
+      .getState()
+      .addToast(
+        t('kanban.tasksMovedToStatus', { count: succeeded.length, status: STATUS_LABELS[newStatus] }),
+        'success',
+      );
   }
   if (failed.length > 0) {
-    const sample = failed[0].error;
-    const suffix = failed.length > 1 ? ` (and ${failed.length - 1} more)` : '';
-    useProjectStore.getState().addToast(`Failed to move ${failed.length} tasks: ${sample}${suffix}`, 'error');
+    useProjectStore
+      .getState()
+      .addToast(
+        t('kanban.moveTasksFailed', { count: failed.length, error: failed[0].error, more: failed.length - 1 }),
+        'error',
+      );
   }
   return succeeded;
 }
@@ -281,7 +298,7 @@ async function runTransition(projectPath: string, opts: BeginTransitionOptions, 
     let resolvedTask = task;
     if (worktreeResult) {
       if (!worktreeResult.success) {
-        useProjectStore.getState().addToast(worktreeResult.error || 'Failed to create worktree', 'error');
+        useProjectStore.getState().addToast(worktreeResult.error || t('kanban.worktreeCreateFailed'), 'error');
         await loadTasks(projectPath);
         return;
       }
@@ -413,7 +430,7 @@ export async function createAndStartTask(
   const task =
     result?.success && taskNumber != null ? await window.api.task.getByNumber(projectPath, taskNumber) : null;
   if (!task) {
-    useProjectStore.getState().addToast(result?.error ?? 'Failed to create task', 'error');
+    useProjectStore.getState().addToast(result?.error ?? t('kanban.createFailed'), 'error');
     return false;
   }
   startTodo(projectPath, task);

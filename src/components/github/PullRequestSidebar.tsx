@@ -8,6 +8,7 @@ import { since } from '../issues/since';
 import { Group, rowClass, rowTitleClass, ShowMore, TaskLink } from '../issues/rows';
 import { stateBadge } from './prFormat';
 import { LIST_TITLES } from '../../stores/panelStore';
+import { t } from '../../i18n';
 
 interface PullRequestSidebarProps {
   needsReview: PullRequestSummary[];
@@ -40,9 +41,9 @@ interface PullRequestSidebarProps {
 
 /** Reading order: review requests, then your own, then the rest. */
 const PULL_GROUPS = [
-  ['Needs your review', 'needsReview'],
-  ['Authored', 'mine'],
-  ['Everything else', 'others'],
+  ['needsReview', () => t('github.sidebar.needsReview')],
+  ['mine', () => t('github.sidebar.authored')],
+  ['others', () => t('github.sidebar.others')],
 ] as const;
 
 /**
@@ -130,14 +131,14 @@ export function PullRequestSidebar({
                   setQuery('');
                 }
               }}
-              placeholder={showing === 'issues' ? 'Search issues' : 'Search pull requests'}
+              placeholder={showing === 'issues' ? t('github.sidebar.searchIssues') : t('github.sidebar.searchPulls')}
               className="flex-1 min-w-0 bg-transparent border-none outline-none text-sm text-text-primary placeholder:text-text-tertiary"
             />
             {query && (
               <button
                 type="button"
                 className="shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-text-tertiary hover:text-text-primary"
-                title="Clear"
+                title={t('github.common.clear')}
                 onClick={() => setQuery('')}
               >
                 <Icon name="x" className="w-3 h-3" />
@@ -155,17 +156,23 @@ export function PullRequestSidebar({
           <p className="px-4 py-8 text-sm text-text-tertiary text-center text-balance">{unavailable}</p>
         ) : noPulls ? (
           <p className="px-4 py-8 text-center text-sm text-text-tertiary">
-            {loading ? '' : searching ? 'Searching…' : query ? 'Nothing matches that' : 'Nothing open'}
+            {loading
+              ? ''
+              : searching
+                ? t('github.common.searching')
+                : query
+                  ? t('github.common.noMatch')
+                  : t('github.sidebar.nothingOpen')}
           </p>
         ) : (
           <>
-            {PULL_GROUPS.map(([label, key]) => (
-              <Group key={label} label={label}>
+            {PULL_GROUPS.map(([key, label]) => (
+              <Group key={key} label={label()}>
                 {groups[key].map(row)}
               </Group>
             ))}
             {more && <ShowMore {...more} />}
-            <Group label="More results">{groups.found.map(row)}</Group>
+            <Group label={t('github.common.moreResults')}>{groups.found.map(row)}</Group>
           </>
         )}
       </div>
@@ -200,7 +207,9 @@ function PullRequestRow({
         <Avatar login={pr.author} url={pr.authorAvatarUrl} size={16} />
         <span className="shrink-0">{pr.author}</span>
         <span className="flex-1 min-w-0 truncate font-mono text-[12px]">{pr.headRefName}</span>
-        {drafts > 0 && <span className="shrink-0 text-accent">{drafts} unsent</span>}
+        {drafts > 0 && (
+          <span className="shrink-0 text-accent">{t('github.common.unsentCount', { count: drafts })}</span>
+        )}
         {task && <TaskLink task={task} onOpen={onOpenTask} />}
         <span className="shrink-0 font-mono text-[12px] tabular-nums">
           <span className="text-diff-added">+{pr.additions}</span>{' '}

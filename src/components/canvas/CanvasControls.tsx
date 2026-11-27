@@ -1,6 +1,7 @@
 import { memo, useCallback } from 'react';
 import { useReactFlow, useViewport } from '@xyflow/react';
 import { useCanvasStore } from '../../stores/canvasStore';
+import { t } from '../../i18n';
 
 interface CanvasControlsProps {
   projectPath: string;
@@ -36,30 +37,30 @@ export const CanvasControls = memo(function CanvasControls({ projectPath }: Canv
         WebkitBackdropFilter: 'blur(12px)',
       }}
     >
-      <ControlButton onClick={handleZoomOut} title="Zoom out (Cmd+-)">
+      <ControlButton onClick={handleZoomOut} title={t('terminal.canvas.zoomOut')}>
         <MinusIcon />
       </ControlButton>
 
       <button
         className="px-1.5 font-mono text-xs text-ink/50 bg-transparent border-none hover:text-ink/80 transition-colors duration-150"
         onClick={handleFitView}
-        title="Fit view (Cmd+0)"
+        title={t('terminal.canvas.fitView')}
         style={{ minWidth: 40, textAlign: 'center' }}
       >
         {zoomPercent}%
       </button>
 
-      <ControlButton onClick={handleZoomIn} title="Zoom in (Cmd+=)">
+      <ControlButton onClick={handleZoomIn} title={t('terminal.canvas.zoomIn')}>
         <PlusIcon />
       </ControlButton>
 
       <div className="w-px h-4 bg-ink/10 mx-0.5" />
 
-      <ControlButton onClick={handleFitView} title="Fit all (Cmd+Shift+F)">
+      <ControlButton onClick={handleFitView} title={t('terminal.canvas.fitAll')}>
         <FitIcon />
       </ControlButton>
 
-      <ControlButton onClick={handleToggleGrid} title="Toggle snap to grid" active={gridSnap}>
+      <ControlButton onClick={handleToggleGrid} title={t('terminal.canvas.toggleGrid')} active={gridSnap}>
         <GridIcon />
       </ControlButton>
     </div>

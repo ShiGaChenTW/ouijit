@@ -1,6 +1,7 @@
 import type { ScriptHook, TaskWithWorkspace, WorktreeInfo } from '../types';
 import { basename } from '../analysis/paths';
 import { useProjectStore } from '../stores/projectStore';
+import { t } from '../i18n';
 import { useUIStore } from '../stores/uiStore';
 import { ensureTaskWorktree } from '../components/navigation';
 import { openWorktreeEditor } from '../components/terminal/terminalActions';
@@ -51,15 +52,15 @@ export async function openFileInEditor(
   }
 
   if (result.reason === 'missing-file') {
-    addToast(`${basename(filePath)} no longer exists`, 'error');
+    addToast(t('shell.editor.missingFile', { name: basename(filePath) }), 'error');
     return;
   }
 
-  addToast(`${result.editor} could not open ${basename(filePath)}`, {
+  addToast(t('shell.editor.openFailed', { editor: result.editor ?? '', name: basename(filePath) }), {
     type: 'error',
     // The action is the point of this toast, so it waits to be answered.
     persistent: true,
-    actionLabel: 'Change editor',
+    actionLabel: t('shell.editor.change'),
     onAction: () => {
       void window.api.hooks.get(projectPath).then(async (hooks) => {
         if (await requestEditor(projectPath, hooks.editor)) {

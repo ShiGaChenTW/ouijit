@@ -2,6 +2,7 @@ import { runnerPlace, setRunnerSandbox, useProjectConfig, useProjectScripts } fr
 import { terminalInstances } from './terminalRegistry';
 import { ContextMenu, type ContextMenuEntry } from '../ui/ContextMenu';
 import { SANDBOX_LABELS, isActiveSandbox } from '../../types';
+import { t } from '../../i18n';
 import type { RunnerScript, SandboxBackendId, SandboxProviderId, Script, ScriptHook } from '../../types';
 
 interface AddPanelMenuProps {
@@ -54,10 +55,13 @@ export function AddPanelMenu({
     places.sort((a, b) => Number(b === projectDefault) - Number(a === projectDefault));
     if (places.length > 1) {
       items.push({
-        label: 'Run in',
+        label: t('terminal.addPanel.runIn'),
         value: SANDBOX_LABELS[place],
         submenu: places.map((option) => ({
-          label: option === projectDefault ? `Default (${SANDBOX_LABELS[option]})` : SANDBOX_LABELS[option],
+          label:
+            option === projectDefault
+              ? t('terminal.addPanel.defaultPlace', { place: SANDBOX_LABELS[option] })
+              : SANDBOX_LABELS[option],
           checked: option === place,
           keepOpen: true,
           onClick: () => void setRunnerSandbox(projectPath, option),
@@ -66,13 +70,18 @@ export function AddPanelMenu({
     }
 
     const run = (script?: RunnerScript) => onAddRunner(script, isActiveSandbox(place) ? place : undefined);
-    const edit = (label: string, onClick: () => void) => ({ icon: 'pencil-simple', label: `Edit ${label}`, onClick });
+    const edit = (label: string, onClick: () => void) => ({
+      icon: 'pencil-simple',
+      label: t('terminal.addPanel.edit', { name: label }),
+      onClick,
+    });
 
     const runHook = config.hooks.run;
     if (runHook) {
-      items.push({ label: 'Run', onClick: () => run(), secondary: edit('Run', () => onConfigureRun(runHook)) });
+      const runLabel = t('terminal.addPanel.run');
+      items.push({ label: runLabel, onClick: () => run(), secondary: edit(runLabel, () => onConfigureRun(runHook)) });
     } else {
-      items.push({ label: 'Configure run command…', onClick: () => onConfigureRun() });
+      items.push({ label: t('terminal.addPanel.configureRun'), onClick: () => onConfigureRun() });
     }
     for (const script of scripts) {
       items.push({
@@ -81,12 +90,12 @@ export function AddPanelMenu({
         secondary: edit(script.name, () => onEditScript(script)),
       });
     }
-    items.push({ label: 'New script…', onClick: onNewScript });
+    items.push({ label: t('terminal.addPanel.newScript'), onClick: onNewScript });
   }
 
   items.push({ separator: true });
-  items.push({ label: 'Web Preview', icon: 'globe-simple', onClick: onAddWebPreview });
-  items.push({ label: 'Markdown File', icon: 'file-text', onClick: () => void pickPlanFile() });
+  items.push({ label: t('terminal.addPanel.webPreview'), icon: 'globe-simple', onClick: onAddWebPreview });
+  items.push({ label: t('terminal.addPanel.markdownFile'), icon: 'file-text', onClick: () => void pickPlanFile() });
 
   return <ContextMenu x={x} y={y} items={items} onClose={onClose} />;
 }

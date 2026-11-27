@@ -1,5 +1,6 @@
 import { useExperimentalStore } from '../../stores/experimentalStore';
 import { useProjectStore } from '../../stores/projectStore';
+import { t } from '../../i18n';
 
 interface ExperimentalFeaturesSectionProps {
   projectPath: string;
@@ -35,26 +36,26 @@ export function ExperimentalFeaturesSection({ projectPath }: ExperimentalFeature
   return (
     <div className="glass-bevel relative border border-bezel rounded-[14px] overflow-hidden divide-y divide-separator bg-terminal-bg">
       <ToggleRow
-        label="Canvas layout"
-        description="React-flow based free-form terminal canvas with grouping and chain edges."
+        label={t('projectSettings.experimental.canvas.label')}
+        description={t('projectSettings.experimental.canvas.description')}
         checked={canvasEnabled}
         onChange={handleToggleCanvas}
       />
       <ToggleRow
         label="GitHub"
-        description="Pull request inbox and review, powered by the GitHub CLI. Requires gh on PATH and signed in."
+        description={t('projectSettings.experimental.github.description')}
         checked={githubEnabled}
         onChange={handleToggleGithub}
       />
       <ToggleRow
         label="Linear"
-        description="Show Linear issues alongside GitHub's in the Issues list. Needs an API key."
+        description={t('projectSettings.experimental.linear.description')}
         checked={linearEnabled}
         onChange={handleToggleLinear}
       />
       <ToggleRow
-        label="Analysis"
-        description="Hotspot, coupling, and ownership signals from git history, on the diff and pull request views and a project panel."
+        label={t('projectSettings.experimental.analysis.label')}
+        description={t('projectSettings.experimental.analysis.description')}
         checked={analysisEnabled}
         onChange={handleToggleAnalysis}
       />

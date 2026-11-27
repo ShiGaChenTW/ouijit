@@ -5,6 +5,7 @@ import { Icon } from '../terminal/Icon';
 import { Avatar } from '../issues/Avatar';
 import { CommentActions } from './CommentActions';
 import { Markdown } from '../issues/Markdown';
+import { t } from '../../i18n';
 
 interface ReviewThreadViewProps {
   thread: ReviewThread;
@@ -68,29 +69,25 @@ export function ReviewThreadView({ thread, onReply, onToggleResolved, inline = f
             {anchorLine != null && `:${anchorLine}`}
           </span>
         )}
-        {inline && (
-          <span>
-            {thread.comments.length} {thread.comments.length === 1 ? 'comment' : 'comments'}
-          </span>
-        )}
+        {inline && <span>{t('github.fact.commentCount', { count: thread.comments.length })}</span>}
       </button>
 
       {thread.isOutdated && (
         <span
           className="shrink-0 text-[11px] text-vcs-modified"
-          title={`Written against line ${thread.originalLine ?? '?'}, which has since changed`}
+          title={t('github.thread.outdatedTitle', { line: String(thread.originalLine ?? '?') })}
         >
-          outdated
+          {t('github.thread.outdated')}
         </span>
       )}
-      {thread.isResolved && <span className="shrink-0 text-[11px] text-vcs-added">resolved</span>}
+      {thread.isResolved && <span className="shrink-0 text-[11px] text-vcs-added">{t('github.thread.resolved')}</span>}
 
       <button
         type="button"
         className="ml-auto shrink-0 hover:text-text-primary transition-colors duration-100"
         onClick={() => void onToggleResolved(thread)}
       >
-        {thread.isResolved ? 'Unresolve' : 'Resolve'}
+        {thread.isResolved ? t('github.thread.unresolve') : t('github.thread.resolve')}
       </button>
     </div>
   );
@@ -133,7 +130,7 @@ export function ReviewThreadView({ thread, onReply, onToggleResolved, inline = f
             setReplying(false);
           }
         }}
-        placeholder="Reply"
+        placeholder={t('github.common.reply')}
         className="field resize-y"
       />
       <div className="flex items-center gap-2">
@@ -143,10 +140,10 @@ export function ReviewThreadView({ thread, onReply, onToggleResolved, inline = f
           className="btn-primary btn-compact"
           onClick={() => void submitReply()}
         >
-          {busy ? 'Sending…' : 'Reply'}
+          {busy ? t('github.common.sending') : t('github.common.reply')}
         </button>
         <button type="button" className="btn-secondary btn-compact" onClick={() => setReplying(false)}>
-          Cancel
+          {t('github.common.cancel')}
         </button>
       </div>
     </div>
@@ -156,7 +153,7 @@ export function ReviewThreadView({ thread, onReply, onToggleResolved, inline = f
       className="self-start text-[13px] text-text-tertiary hover:text-text-primary transition-colors duration-100"
       onClick={() => setReplying(true)}
     >
-      Reply
+      {t('github.common.reply')}
     </button>
   );
 

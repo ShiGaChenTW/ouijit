@@ -6,6 +6,7 @@ import { describeError } from '../../utils/describeError';
 import { Icon } from '../terminal/Icon';
 import { useAutoResize, growToFit } from '../../hooks/useAutoResize';
 import { useProjectLenses } from '../diff/useProjectLenses';
+import { t } from '../../i18n';
 
 interface LensListProps {
   projectPath: string;
@@ -73,7 +74,7 @@ export function LensList({ projectPath, onRun, running }: LensListProps) {
     async (lens: LensSummary) => {
       await window.api.lens.delete(projectPath, lens.id);
       setEditing(null);
-      useProjectStore.getState().addToast(`Deleted “${lens.name}”`, 'success');
+      useProjectStore.getState().addToast(t('projectSettings.lens.deleted', { name: lens.name }), 'success');
     },
     [projectPath],
   );
@@ -85,7 +86,7 @@ export function LensList({ projectPath, onRun, running }: LensListProps) {
     >
       {lenses.length === 0 && !adding && (
         <div className="px-4 py-4 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-[11px] text-text-tertiary">No lenses yet.</span>
+          <span className="mr-1 text-[11px] text-text-tertiary">{t('projectSettings.lens.empty')}</span>
           {SUGGESTED_LENSES.map((suggested) => (
             <button
               key={suggested.name}
@@ -141,7 +142,7 @@ export function LensList({ projectPath, onRun, running }: LensListProps) {
           onClick={() => setEditing({ draft: null })}
         >
           <Icon name="plus" className="w-3.5 h-3.5" />
-          Add a lens
+          {t('projectSettings.lens.add')}
         </button>
       )}
     </div>
@@ -167,30 +168,30 @@ function LensRow({
       <span className="flex-1 min-w-0">
         <span className="block text-[13px] text-text-primary truncate">{lens.name}</span>
         <span className={`block text-[11px] font-mono truncate ${writing ? 'text-accent' : 'text-text-tertiary'}`}>
-          {writing ? 'Writing…' : lens.instruction}
+          {writing ? t('projectSettings.lens.writing') : lens.instruction}
         </span>
       </span>
 
       <button
         type="button"
-        aria-label={`Edit “${lens.name}”`}
+        aria-label={t('projectSettings.lens.editNamed', { name: lens.name })}
         className="shrink-0 flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-text-tertiary hover:bg-ink/[0.08] hover:text-text-primary transition-colors duration-150"
         onClick={onEdit}
       >
         <Icon name="pencil-simple" className="w-3.5 h-3.5" />
-        Edit
+        {t('projectSettings.common.edit')}
       </button>
       {onRun && (
         <button
           type="button"
-          aria-label={`Run “${lens.name}”`}
-          title={`Read this change through “${lens.name}”`}
+          aria-label={t('projectSettings.lens.runNamed', { name: lens.name })}
+          title={t('projectSettings.lens.runTitle', { name: lens.name })}
           disabled={busy}
           className="shrink-0 flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-text-secondary hover:bg-ink/[0.08] hover:text-text-primary disabled:opacity-40 disabled:hover:bg-transparent transition-colors duration-150"
           onClick={onRun}
         >
           <Icon name="play" className="w-3.5 h-3.5" />
-          Run
+          {t('projectSettings.common.run')}
         </button>
       )}
     </div>
@@ -265,7 +266,7 @@ function LensForm({
   return (
     <div className="px-4 py-4 space-y-4 bg-ink/[0.03]" onClick={(e) => e.stopPropagation()}>
       <div>
-        <label className="block text-[11px] text-text-tertiary mb-1">Name</label>
+        <label className="block text-[11px] text-text-tertiary mb-1">{t('projectSettings.common.name')}</label>
         <input
           ref={nameRef}
           className="w-full px-2.5 py-1.5 text-xs text-text-primary bg-background-secondary border border-border rounded-md outline-none focus:border-accent transition-colors"
@@ -274,11 +275,13 @@ function LensForm({
           onKeyDown={onKeyDown}
           placeholder="By layer"
         />
-        {collides && <div className="mt-1 text-[11px] text-error">A lens called “{name.trim()}” already exists</div>}
+        {collides && (
+          <div className="mt-1 text-[11px] text-error">{t('projectSettings.lens.exists', { name: name.trim() })}</div>
+        )}
       </div>
 
       <div>
-        <label className="block text-[11px] text-text-tertiary mb-1">How to group it</label>
+        <label className="block text-[11px] text-text-tertiary mb-1">{t('projectSettings.lens.instruction')}</label>
         <textarea
           ref={commandRef}
           rows={3}
@@ -292,9 +295,7 @@ function LensForm({
           placeholder="One part per layer the change touches, from the data outwards: what stores it, what uses it, what shows it."
         />
         <p className="mt-2 text-[11px] text-text-tertiary leading-relaxed">
-          {sendsHotspots
-            ? 'Ouijit sends the diff, its title, its description, and the hotspots on these files.'
-            : 'Ouijit sends the diff, its title, and its description with this.'}
+          {sendsHotspots ? t('projectSettings.lens.sendsHotspots') : t('projectSettings.lens.sends')}
         </p>
       </div>
 
@@ -304,23 +305,23 @@ function LensForm({
             className="px-3 py-1.5 text-xs font-medium rounded-md text-error hover:bg-error/10 transition-colors duration-150"
             onClick={onDelete}
           >
-            Delete
+            {t('projectSettings.common.delete')}
           </button>
         )}
         <div className="flex-1" />
         <button className={QUIET_BUTTON} onClick={onCancel}>
-          Cancel
+          {t('projectSettings.common.cancel')}
         </button>
         <button
           className={canRun ? QUIET_BUTTON : primaryButton(isValid)}
           disabled={!isValid}
           onClick={() => submit(false)}
         >
-          Save
+          {t('projectSettings.common.save')}
         </button>
         {canRun && (
           <button className={primaryButton(isValid)} disabled={!isValid} onClick={() => submit(true)}>
-            Save and run
+            {t('projectSettings.lens.saveAndRun')}
           </button>
         )}
       </div>

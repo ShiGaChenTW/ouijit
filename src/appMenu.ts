@@ -1,6 +1,7 @@
 import { app, Menu, shell, type MenuItemConstructorOptions } from 'electron';
 import { folderName } from './utils/folderName';
 import { DOCS_URL, ISSUES_URL } from './constants/links';
+import { t } from './i18n';
 
 interface AppMenuOptions {
   /** Vite dev-server URL — truthy only in dev (`npm start`), undefined in packaged builds. */
@@ -22,8 +23,14 @@ function devInstanceItem({ devServerUrl, appPath }: AppMenuOptions): MenuItemCon
   if (!devServerUrl) return [];
   const port = devServerPort(devServerUrl);
   const worktreeName = folderName(appPath);
-  const label = port ? `Dev instance: ${worktreeName} · :${port}` : `Dev instance: ${worktreeName}`;
+  const label = t('app.menu.devInstance', { name: port ? `${worktreeName} · :${port}` : worktreeName });
   return [{ type: 'separator' }, { label, enabled: false }];
+}
+
+let lastOptions: AppMenuOptions | null = null;
+
+export function rebuildAppMenu(): void {
+  if (lastOptions) Menu.setApplicationMenu(buildAppMenu(lastOptions));
 }
 
 /**
@@ -31,8 +38,12 @@ function devInstanceItem({ devServerUrl, appPath }: AppMenuOptions): MenuItemCon
  * copy/paste, DevTools and the rest of the defaults available.
  */
 export function buildAppMenu(options: AppMenuOptions): Menu {
+  lastOptions = options;
   const isMac = process.platform === 'darwin';
-  const aboutItem: MenuItemConstructorOptions = { label: `About ${app.name}`, click: options.onShowAbout };
+  const aboutItem: MenuItemConstructorOptions = {
+    label: t('app.menu.about', { name: app.name }),
+    click: options.onShowAbout,
+  };
 
   const template: MenuItemConstructorOptions[] = [
     ...(isMac
@@ -60,8 +71,8 @@ export function buildAppMenu(options: AppMenuOptions): Menu {
     {
       role: 'help',
       submenu: [
-        { label: 'Documentation', click: () => shell.openExternal(DOCS_URL) },
-        { label: 'Report an Issue', click: () => shell.openExternal(ISSUES_URL) },
+        { label: t('app.menu.documentation'), click: () => shell.openExternal(DOCS_URL) },
+        { label: t('app.menu.reportIssue'), click: () => shell.openExternal(ISSUES_URL) },
         ...(isMac ? [] : [{ type: 'separator' } as MenuItemConstructorOptions, aboutItem]),
         ...devInstanceItem(options),
       ],

@@ -11,6 +11,7 @@ import { ensureUnionProfile } from './profile';
 import { sandboxCacheEnv } from './cacheEnv';
 import { buildNonoLaunch } from './argv';
 import { sandboxCacheDir } from '../cacheDir';
+import { t } from '../../i18n';
 
 const nonoLog = getLogger().scope('nono');
 
@@ -25,8 +26,9 @@ export const nonoProvider: SandboxProvider = {
   async getStatus(_projectPath: string): Promise<SandboxProviderStatus> {
     const platform = checkPlatformSupport();
     if (!platform.supported) return { providerId: 'nono', available: false, detail: platform.reason };
-    if (!(await isNonoInstalled())) return { providerId: 'nono', available: false, detail: 'Not installed' };
-    return { providerId: 'nono', available: true, detail: 'Ready' };
+    if (!(await isNonoInstalled()))
+      return { providerId: 'nono', available: false, detail: t('system.sandbox.notInstalled') };
+    return { providerId: 'nono', available: true, detail: t('system.sandbox.ready') };
   },
 
   cleanup(): void {

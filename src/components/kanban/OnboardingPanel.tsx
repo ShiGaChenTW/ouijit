@@ -6,6 +6,8 @@ import { useAppStore } from '../../stores/appStore';
 import { type OnboardingStorageIO, patchOnboardingState, readOnboardingState } from '../../onboardingState';
 import type { FirstProjectSource, OnboardingState } from '../../types';
 import { useHookCommandDefault } from '../../utils/hookDefaults';
+import { STATUS_LABELS } from './statusLabels';
+import { t } from '../../i18n';
 
 interface OnboardingPanelProps {
   projectPath: string;
@@ -124,14 +126,14 @@ export function OnboardingPanel({ projectPath, onConfigureCliAgent, onOpenHelp }
         command: exampleStartHookCommand,
       });
       if (!result.success) {
-        useProjectStore.getState().addToast("Couldn't save the start hook", 'error');
+        useProjectStore.getState().addToast(t('kanban.onboarding.saveHookFailed'), 'error');
         return;
       }
-      useProjectStore.getState().addToast('Start hook configured', 'success');
+      useProjectStore.getState().addToast(t('kanban.onboarding.hookConfigured'), 'success');
     } catch (error) {
       useProjectStore
         .getState()
-        .addToast(error instanceof Error ? error.message : "Couldn't save the start hook", 'error');
+        .addToast(error instanceof Error ? error.message : t('kanban.onboarding.saveHookFailed'), 'error');
     }
   };
 
@@ -179,8 +181,8 @@ export function OnboardingPanel({ projectPath, onConfigureCliAgent, onOpenHelp }
       <button
         className="shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-text-tertiary hover:text-text-primary hover:bg-ink/10 transition-colors [&>svg]:w-4 [&>svg]:h-4"
         onClick={handleDismiss}
-        aria-label={stage === 'intro' ? 'Hide onboarding for now' : 'Dismiss onboarding'}
-        title={stage === 'intro' ? 'Hide for now' : 'Dismiss'}
+        aria-label={stage === 'intro' ? t('kanban.onboarding.hideForNowLabel') : t('kanban.onboarding.dismissLabel')}
+        title={stage === 'intro' ? t('kanban.onboarding.hideForNow') : t('kanban.onboarding.dismiss')}
       >
         <Icon name="x" />
       </button>
@@ -252,7 +254,7 @@ function StageCtas({
           disabled={seeding}
         >
           <Icon name="plus" className="w-3.5 h-3.5" />
-          {seeding ? 'Adding…' : 'Try a practice task'}
+          {seeding ? t('kanban.onboarding.adding') : t('kanban.onboarding.tryPractice')}
         </button>
       )}
       {stage === 'complete' && (
@@ -260,7 +262,7 @@ function StageCtas({
           className="inline-flex items-center justify-center gap-1.5 px-3 py-1 text-xs font-medium rounded-full text-accent-ink bg-accent hover:bg-accent-hover active:scale-[0.98] transition-all duration-150 ease-out"
           onClick={onDismiss}
         >
-          Got it
+          {t('kanban.onboarding.gotIt')}
         </button>
       )}
       {stage === 'setup' && (
@@ -273,7 +275,7 @@ function StageCtas({
           onClick={onConfigureCliAgent}
         >
           <Icon name="terminal" className="w-3.5 h-3.5" />
-          {startHookConfigured ? 'Edit start hook' : 'Configure start hook'}
+          {startHookConfigured ? t('kanban.onboarding.editHook') : t('kanban.onboarding.configureHook')}
         </button>
       )}
       {stage === 'in-flight' && stuck && !startHookConfigured && (
@@ -282,7 +284,7 @@ function StageCtas({
           onClick={onConfigureCliAgent}
         >
           <Icon name="terminal" className="w-3.5 h-3.5" />
-          Configure start hook
+          {t('kanban.onboarding.configureHook')}
         </button>
       )}
       {stage === 'in-flight' && stuck && (
@@ -295,7 +297,7 @@ function StageCtas({
           onClick={onMoveBackToTodo}
         >
           <Icon name="arrow-left" className="w-3.5 h-3.5" />
-          Move task back to To Do
+          {t('kanban.onboarding.moveBack')}
         </button>
       )}
       <button
@@ -303,14 +305,14 @@ function StageCtas({
         onClick={onOpenHelp}
       >
         <Icon name="question" className="w-3.5 h-3.5" />
-        Help & setup
+        {t('kanban.onboarding.help')}
       </button>
       <button
         className="inline-flex items-center justify-center gap-1.5 px-3 py-1 text-xs font-medium rounded-full text-text-secondary bg-ink/5 hover:bg-ink/10 hover:text-text-primary active:scale-[0.98] transition-all duration-150 ease-out"
         onClick={() => window.api.openExternal('https://ouijit.com/docs')}
       >
         <Icon name="file-text" className="w-3.5 h-3.5" />
-        Docs
+        {t('kanban.onboarding.docs')}
       </button>
     </div>
   );
@@ -349,24 +351,28 @@ function StepBadge({ done, number }: { done: boolean; number: number }) {
   );
 }
 
-const LEAD_VERBS: Record<FirstProjectSource, string> = { created: 'Created', added: 'Added', cloned: 'Cloned' };
+const FIRST_PROJECT_KEYS = {
+  created: 'kanban.onboarding.createdProject',
+  added: 'kanban.onboarding.addedProject',
+  cloned: 'kanban.onboarding.clonedProject',
+} as const satisfies Record<FirstProjectSource, string>;
 
 function IntroStage({ source }: { source: FirstProjectSource | undefined }) {
-  const leadVerb = LEAD_VERBS[source ?? 'added'];
   return (
     <>
       <div className="flex items-center gap-2 mb-4">
         <StepBadge done={true} number={0} />
-        <div className="text-xs text-text-primary">{leadVerb} your first project</div>
+        <div className="text-xs text-text-primary">{t(FIRST_PROJECT_KEYS[source ?? 'added'])}</div>
       </div>
       <ol className="flex flex-col gap-3">
         <li className="flex gap-3">
           <StepBadge done={false} number={1} />
           <div className="min-w-0">
-            <div className="text-xs font-medium text-text-primary mb-1">Try a practice task</div>
+            <div className="text-xs font-medium text-text-primary mb-1">{t('kanban.onboarding.tryPractice')}</div>
             <div className="text-xs text-text-secondary leading-relaxed">
-              A dry run that shows how hooks and the{' '}
-              <code className="px-1 py-0.5 rounded bg-ink/5 font-mono text-[11px]">ouijit</code> CLI work together.
+              {t('kanban.onboarding.practiceBefore')}{' '}
+              <code className="px-1 py-0.5 rounded bg-ink/5 font-mono text-[11px]">ouijit</code>
+              {t('kanban.onboarding.practiceAfter')}
             </div>
           </div>
         </li>
@@ -388,15 +394,15 @@ function SetupStage({
     <>
       <div className="flex items-center gap-2 mb-4">
         <StepBadge done={true} number={0} />
-        <div className="text-xs text-text-primary">Practice task added to To Do</div>
+        <div className="text-xs text-text-primary">{t('kanban.onboarding.practiceAdded')}</div>
       </div>
       <ol className="flex flex-col gap-3">
         <li className="flex gap-3">
           <StepBadge done={configured} number={1} />
           <div className={`min-w-0 ${configured ? 'opacity-50' : ''}`}>
-            <div className="text-xs font-medium text-text-primary mb-1">Configure a start hook</div>
+            <div className="text-xs font-medium text-text-primary mb-1">{t('kanban.onboarding.configureAHook')}</div>
             <div className="text-xs text-text-secondary leading-relaxed mb-2">
-              The command Ouijit runs when a task enters In Progress. For example:
+              {t('kanban.onboarding.hookExplainer')}
             </div>
             <div className="flex items-center gap-2 flex-wrap">
               <code className="inline-block font-mono text-[12px] text-text-primary bg-ink/5 rounded-md px-2.5 py-1.5 max-w-full overflow-x-auto whitespace-nowrap">
@@ -408,7 +414,7 @@ function SetupStage({
                   onClick={onUseExampleHook}
                   className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-full text-accent-ink bg-accent hover:bg-accent-hover active:scale-[0.98] transition-all duration-150 ease-out"
                 >
-                  Use this
+                  {t('kanban.onboarding.useThis')}
                 </button>
               )}
             </div>
@@ -419,12 +425,8 @@ function SetupStage({
         >
           <StepBadge done={false} number={2} />
           <div className="min-w-0">
-            <div className="text-xs font-medium text-text-primary mb-1">
-              Drag &ldquo;Your first task&rdquo; to In Progress
-            </div>
-            <div className="text-xs text-text-secondary leading-relaxed">
-              Your agent picks up the task and drives the board from there.
-            </div>
+            <div className="text-xs font-medium text-text-primary mb-1">{t('kanban.onboarding.dragFirstTask')}</div>
+            <div className="text-xs text-text-secondary leading-relaxed">{t('kanban.onboarding.agentTakesOver')}</div>
           </div>
         </li>
       </ol>
@@ -448,13 +450,11 @@ function InFlightStage({ stuck, startHookConfigured }: InFlightStageProps) {
             !
           </span>
           <div className="text-xs text-text-primary font-medium">
-            {startHookConfigured ? 'Start hook didn’t fire' : 'No start hook configured'}
+            {startHookConfigured ? t('kanban.onboarding.hookDidNotFire') : t('kanban.onboarding.noHook')}
           </div>
         </div>
         <div className="text-xs text-text-secondary leading-relaxed">
-          {startHookConfigured
-            ? 'The hook was set after the task moved. Move it back to To Do and drag it forward again to run it.'
-            : 'Dragging into In Progress fires the start hook. Set one up, then move the task back to To Do and forward again.'}
+          {startHookConfigured ? t('kanban.onboarding.hookSetLate') : t('kanban.onboarding.hookMissing')}
         </div>
       </>
     );
@@ -464,12 +464,11 @@ function InFlightStage({ stuck, startHookConfigured }: InFlightStageProps) {
       <div className="flex items-center gap-2 mb-2">
         <StepBadge done={true} number={0} />
         <div className="text-xs text-text-primary">
-          &ldquo;Your first task&rdquo; is in <span className="font-medium">In Progress</span>
+          {t('kanban.onboarding.firstTaskIsIn')}
+          <span className="font-medium">{STATUS_LABELS.in_progress}</span>
         </div>
       </div>
-      <div className="text-xs text-text-secondary leading-relaxed">
-        The start hook is running in the task&rsquo;s terminal.
-      </div>
+      <div className="text-xs text-text-secondary leading-relaxed">{t('kanban.onboarding.hookRunning')}</div>
     </>
   );
 }
@@ -480,24 +479,22 @@ function CompleteStage() {
       <div className="flex items-center gap-2 mb-4">
         <StepBadge done={true} number={0} />
         <div className="text-xs text-text-primary">
-          &ldquo;Your first task&rdquo; is in <span className="font-medium">In Review</span>
+          {t('kanban.onboarding.firstTaskIsIn')}
+          <span className="font-medium">{STATUS_LABELS.in_review}</span>
         </div>
       </div>
       <ul className="flex flex-col gap-1.5 text-xs text-text-secondary leading-relaxed">
         <li className="flex gap-2">
           <span className="text-text-tertiary shrink-0">•</span>
           <span>
-            Supported agents automatically get the{' '}
-            <code className="px-1 py-0.5 rounded bg-ink/5 font-mono text-[11px]">ouijit</code> CLI in their context, so
-            they know how to see and manage tasks, hooks, tags, plans, and scripts.
+            {t('kanban.onboarding.cliBefore')}{' '}
+            <code className="px-1 py-0.5 rounded bg-ink/5 font-mono text-[11px]">ouijit</code>
+            {t('kanban.onboarding.cliAfter')}
           </span>
         </li>
         <li className="flex gap-2">
           <span className="text-text-tertiary shrink-0">•</span>
-          <span>
-            Each column has its own hook (start, continue, review, done) that fires on task transitions and can run any
-            command.
-          </span>
+          <span>{t('kanban.onboarding.columnHooks')}</span>
         </li>
       </ul>
     </>

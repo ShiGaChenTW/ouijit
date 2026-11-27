@@ -9,6 +9,7 @@ import { getMainGitDir } from '../gitDir';
 import { sandboxCacheDir } from '../cacheDir';
 import { getCustomSandboxConfig } from './config';
 import { buildCustomLaunch } from './argv';
+import { t } from '../../i18n';
 
 const customLog = getLogger().scope('customSandbox');
 
@@ -31,7 +32,7 @@ export const customProvider: SandboxProvider = {
     return {
       providerId: 'custom',
       available: configured,
-      detail: configured ? 'Ready' : 'Set a launcher first.',
+      detail: configured ? t('system.sandbox.ready') : t('system.sandbox.setLauncher'),
     };
   },
 

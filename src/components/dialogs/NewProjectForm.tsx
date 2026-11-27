@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { useAppStore } from '../../stores/appStore';
 import { ProjectLocationField, useProjectLocation } from './ProjectLocationField';
 import { DIALOG_INPUT_CLASS } from './dialogStyles';
+import { t } from '../../i18n';
 
 interface NewProjectFormProps {
   onCancel: () => void;
@@ -34,7 +35,7 @@ export function NewProjectForm({ onCancel, onCreated }: NewProjectFormProps) {
     if (result.success && result.projectPath) {
       onCreated(result.projectPath);
     } else {
-      setError(result.error ?? 'Could not create project.');
+      setError(result.error ?? t('projectSettings.addProject.createFailed'));
       setCreating(false);
     }
   }, [name, location, isValid, creating, onCreated]);
@@ -56,15 +57,16 @@ export function NewProjectForm({ onCancel, onCreated }: NewProjectFormProps) {
           className="mb-4 px-3 py-2 rounded-md text-xs text-text-primary"
           style={{ background: 'var(--color-git-light)', border: '1px solid var(--color-git)' }}
         >
-          <strong className="font-medium">Git not found.</strong> Install via{' '}
-          <code className="px-1 py-0.5 rounded bg-ink/10 font-mono">xcode-select --install</code> (macOS) or your
-          package manager.
+          <strong className="font-medium">{t('projectSettings.common.gitMissing.title')}</strong>
+          {t('projectSettings.common.gitMissing.before')}
+          <code className="px-1 py-0.5 rounded bg-ink/10 font-mono">xcode-select --install</code>
+          {t('projectSettings.common.gitMissing.after')}
         </div>
       )}
       <div className="mb-6 flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <label className="text-sm font-medium text-text-secondary" htmlFor="project-name">
-            Name
+            {t('projectSettings.common.name')}
           </label>
           <input
             ref={inputRef}
@@ -83,10 +85,10 @@ export function NewProjectForm({ onCancel, onCreated }: NewProjectFormProps) {
       </div>
       <div className="flex gap-2 justify-end mt-4 items-center">
         <button className="btn-secondary" onClick={onCancel} disabled={creating}>
-          Cancel
+          {t('projectSettings.common.cancel')}
         </button>
         <button className="btn-primary" onClick={handleCreate} disabled={!isValid || creating}>
-          {creating ? 'Creating…' : 'Create'}
+          {creating ? t('projectSettings.common.creating') : t('projectSettings.common.create')}
         </button>
       </div>
     </>

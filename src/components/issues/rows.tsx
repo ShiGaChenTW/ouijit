@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { TaskWithWorkspace } from '../../types';
+import { t } from '../../i18n';
 
 /**
  * The whole row opens the item, but the row cannot itself be a button: it holds
@@ -62,7 +63,7 @@ export function ShowMore({ loading, onShow }: { loading: boolean; onShow: () => 
       className="w-full px-4 py-2 text-left text-[13px] text-text-tertiary hover:text-accent disabled:hover:text-text-tertiary transition-colors duration-100"
       onClick={onShow}
     >
-      {loading ? 'Loading…' : 'Show more'}
+      {loading ? t('github.common.loadingMore') : t('github.common.showMore')}
     </button>
   );
 }

@@ -29,6 +29,7 @@ import { Icon } from './terminal/Icon';
 import { Tooltip } from './ui/Tooltip';
 import { openProject, openProjectPage, openShell, openTaskTerminal } from './navigation';
 import { isModKey } from '../utils/modKey';
+import { t } from '../i18n';
 import { openTaskSheet } from '../utils/openTaskComposer';
 import { ContextMenu, type ContextMenuEntry, type ContextMenuItem } from './ui/ContextMenu';
 import { PAGE_TITLES } from './TitleBarReact';
@@ -121,7 +122,7 @@ export function Sidebar({ onAddProject, onCloneSelect }: SidebarProps) {
       )}
 
       <aside
-        aria-label="Sidebar"
+        aria-label={t('shell.sidebar.label')}
         className="fixed top-0 bottom-0 left-0 z-[10001] overflow-hidden"
         style={
           {
@@ -141,10 +142,10 @@ export function Sidebar({ onAddProject, onCloneSelect }: SidebarProps) {
             className={`${isMac ? 'h-[72px]' : 'h-[52px]'} shrink-0 flex items-center justify-end gap-0.5 px-2.5 ${open ? '[-webkit-app-region:drag]' : ''}`}
           >
             <SearchButton />
-            <Tooltip text={shown ? 'Hide sidebar' : 'Keep sidebar open'} placement="bottom-end">
+            <Tooltip text={shown ? t('shell.sidebar.hide') : t('shell.sidebar.keepOpen')} placement="bottom-end">
               <button
                 type="button"
-                aria-label={shown ? 'Hide sidebar' : 'Keep sidebar open'}
+                aria-label={shown ? t('shell.sidebar.hide') : t('shell.sidebar.keepOpen')}
                 className="w-9 h-9 flex items-center justify-center rounded-[10px] text-text-secondary transition-colors duration-150 hover:bg-background-secondary hover:text-text-primary [-webkit-app-region:no-drag] [&>svg]:w-5 [&>svg]:h-5"
                 onClick={() => useUIStore.getState().setSidebarShown(!shown)}
               >
@@ -161,10 +162,10 @@ export function Sidebar({ onAddProject, onCloneSelect }: SidebarProps) {
           </div>
 
           <div className="shrink-0 px-2.5 pt-2 pb-3 pane-seam-top">
-            <FooterButton icon="plus" label="Add project" onClick={onAddProject} />
+            <FooterButton icon="plus" label={t('shell.sidebar.addProject')} onClick={onAddProject} />
             <FooterButton
               icon="gear"
-              label="Settings"
+              label={t('shell.page.settings')}
               selected={appSettingsOpen}
               onClick={() => useAppStore.getState().select({ kind: 'app-settings' })}
             />
@@ -186,7 +187,7 @@ export function Sidebar({ onAddProject, onCloneSelect }: SidebarProps) {
             min={SIDEBAR_MIN_WIDTH}
             max={SIDEBAR_MAX_WIDTH}
             defaultWidth={SIDEBAR_DEFAULT_WIDTH}
-            label="Resize sidebar"
+            label={t('shell.sidebar.resize')}
           />
         </div>
       )}
@@ -197,10 +198,10 @@ export function Sidebar({ onAddProject, onCloneSelect }: SidebarProps) {
 function SearchButton() {
   const paletteOpen = useUIStore((s) => s.paletteOpen);
   return (
-    <Tooltip text="Search" placement="bottom-end">
+    <Tooltip text={t('shell.sidebar.search')} placement="bottom-end">
       <button
         type="button"
-        aria-label="Toggle search"
+        aria-label={t('shell.sidebar.toggleSearch')}
         aria-expanded={paletteOpen}
         className={`w-9 h-9 flex items-center justify-center rounded-[10px] transition-colors duration-150 hover:bg-background-secondary hover:text-text-primary [-webkit-app-region:no-drag] [&>svg]:w-5 [&>svg]:h-5 ${
           paletteOpen ? 'bg-background-secondary text-text-primary' : 'text-text-secondary'
@@ -267,11 +268,14 @@ function TreeSection({ onCloneSelect }: { onCloneSelect: (projectPath: string) =
   );
 
   return (
-    <section aria-label={mode === 'project' ? 'Projects' : 'Tags'} className="flex flex-col">
+    <section
+      aria-label={mode === 'project' ? t('shell.kind.projects') : t('shell.sidebar.tags')}
+      className="flex flex-col"
+    >
       <SectionHeading>
         <div
           role="tablist"
-          aria-label="Group by"
+          aria-label={t('shell.sidebar.groupBy')}
           className="h-full flex gap-3"
           onKeyDown={(e) => {
             if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -280,8 +284,8 @@ function TreeSection({ onCloneSelect }: { onCloneSelect: (projectPath: string) =
             e.currentTarget.querySelector<HTMLElement>(`[data-mode="${next}"]`)?.focus();
           }}
         >
-          {tab('project', 'Projects')}
-          {tab('tag', 'Tags')}
+          {tab('project', t('shell.kind.projects'))}
+          {tab('tag', t('shell.sidebar.tags'))}
         </div>
       </SectionHeading>
       {mode === 'project' ? <ProjectsTree onCloneSelect={onCloneSelect} /> : <TagsTree />}
@@ -334,9 +338,7 @@ function ProjectsTree({ onCloneSelect }: { onCloneSelect: (projectPath: string) 
   return (
     <div className="flex flex-col gap-1.5">
       {orderedPaths.length === 0 && cloningPaths.length === 0 && unregistered.length === 0 && (
-        <p className="px-2.5 py-1 text-[12.5px] leading-snug text-text-tertiary">
-          No projects yet. Add one to list its tasks and terminals here.
-        </p>
+        <p className="px-2.5 py-1 text-[12.5px] leading-snug text-text-tertiary">{t('shell.sidebar.noProjects')}</p>
       )}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={orderedPaths} strategy={verticalListSortingStrategy}>
@@ -402,7 +404,7 @@ function GroupHeader({
     >
       <button
         type="button"
-        aria-label={collapsed ? `Show ${name}` : `Hide ${name}`}
+        aria-label={collapsed ? t('shell.sidebar.showGroup', { name }) : t('shell.sidebar.hideGroup', { name })}
         aria-expanded={!collapsed}
         className="w-5 h-5 flex items-center justify-center shrink-0 rounded-md text-text-secondary hover:text-text-primary hover:bg-ink/10"
         onClick={toggle}
@@ -473,14 +475,14 @@ function ProjectGroup({ project }: { project: Project }) {
     },
   }));
   const overflow: ContextMenuEntry[] = [
-    { label: 'New terminal', icon: 'terminal', onClick: () => void openShell(project.path) },
+    { label: t('shell.terminal.new'), icon: 'terminal', onClick: () => void openShell(project.path) },
     ...(config?.availableSandboxProviders ?? []).map((backend): ContextMenuItem => ({
-      label: `New ${SANDBOX_LABELS[backend].toLowerCase()} terminal`,
+      label: t('shell.terminal.newSandboxed', { sandbox: SANDBOX_LABELS[backend] }),
       icon: 'terminal',
       onClick: () => void openShell(project.path, backend),
     })),
     ...(ptyIds.length > 0
-      ? [{ label: 'All terminals', icon: 'cards-three', onClick: () => showProject(project.path, ptyIds) }]
+      ? [{ label: t('shell.terminal.all'), icon: 'cards-three', onClick: () => showProject(project.path, ptyIds) }]
       : []),
     { separator: true },
     ...trackerLists,
@@ -535,20 +537,20 @@ function ProjectGroup({ project }: { project: Project }) {
                 <Icon name={PAGE_ICONS.board} className="w-3.5 h-3.5" />
               </button>
             </Tooltip>
-            <Tooltip text="New task" placement="bottom">
+            <Tooltip text={t('shell.task.new')} placement="bottom">
               <button
                 type="button"
-                aria-label={`New task in ${project.name}`}
+                aria-label={t('shell.sidebar.newTaskIn', { name: project.name })}
                 className={`${ROW_BUTTON} ${rowButtonState(false)}`}
                 onClick={() => openTaskSheet(project.path)}
               >
                 <Icon name="plus" className="w-3.5 h-3.5" />
               </button>
             </Tooltip>
-            <Tooltip text="More" placement="bottom">
+            <Tooltip text={t('shell.sidebar.more')} placement="bottom">
               <button
                 type="button"
-                aria-label={`More for ${project.name}`}
+                aria-label={t('shell.sidebar.moreFor', { name: project.name })}
                 aria-haspopup="menu"
                 aria-expanded={menu !== null}
                 className={`${ROW_BUTTON} ${rowButtonState(menu !== null || (openPage !== null && openPage !== 'board'))}`}
@@ -588,7 +590,7 @@ function showProject(projectPath: string, ptyIds: string[]): void {
 }
 
 function cloneSummary(job: CloneJob): string {
-  if (job.status === 'failed') return 'Failed';
+  if (job.status === 'failed') return t('shell.clone.failedShort');
   return job.percent === null ? `${job.phase}…` : `${job.percent}%`;
 }
 
@@ -642,9 +644,7 @@ function TagsTree() {
   return (
     <div className="flex flex-col gap-1.5">
       {!tagged && (
-        <p className="px-2.5 py-1 text-[12.5px] leading-snug text-text-tertiary">
-          No tags yet. Tag a terminal from its header to group it here.
-        </p>
+        <p className="px-2.5 py-1 text-[12.5px] leading-snug text-text-tertiary">{t('shell.sidebar.noTags')}</p>
       )}
       {groups.map((group) => (
         <TagGroup
@@ -676,7 +676,7 @@ function TagGroup({
     <div className="flex flex-col">
       <GroupHeader
         groupKey={groupKey}
-        name={tag ?? 'No tag'}
+        name={tag ?? t('shell.sidebar.noTag')}
         ptyIds={ptyIds}
         icon={tag ? <Icon name="tag" className="w-3.5 h-3.5 text-text-secondary" /> : undefined}
         onOpen={wholeStack ? () => showInListOrder(wholeStack, projectOrder) : undefined}

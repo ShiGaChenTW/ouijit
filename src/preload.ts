@@ -2,6 +2,8 @@
 // https://www.electronjs.org/docs/latest/tutorial/process-model#preload-scripts
 
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
+import { LANGUAGE_CHANNEL } from './i18n/channel';
+import type { Language } from './i18n';
 import type { IpcInvokeContract, IpcSendContract, IpcPushContract } from './ipc/contract';
 import type { DiffDefaults } from './git';
 import type {
@@ -247,6 +249,10 @@ contextBridge.exposeInMainWorld('api', {
   globalSettings: {
     get: (key: string) => typedInvoke('settings:get-global', key),
     set: (key: string, value: string) => typedInvoke('settings:set-global', key, value),
+  },
+
+  i18n: {
+    language: ipcRenderer.sendSync(LANGUAGE_CHANNEL) as Language,
   },
 
   onboarding: {

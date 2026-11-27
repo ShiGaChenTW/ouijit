@@ -1,6 +1,7 @@
 import { startRunner } from '../components/terminal/terminalActions';
 import { terminalInstances } from '../components/terminal/terminalRegistry';
 import { bufferText } from '../components/terminal/terminalText';
+import { t } from '../i18n';
 import { useAppStore } from '../stores/appStore';
 import { notifyUnfocused } from '../utils/notifications';
 import { useWaitingStore } from '../stores/waitingStore';
@@ -86,7 +87,10 @@ export function askToRun(fromPtyId: string, ask: AskRun, message: string | undef
     });
     const display = useTerminalStore.getState().displayStates[fromPtyId];
     const project = useAppStore.getState().projects.find((p) => p.path === display.projectPath);
-    notifyUnfocused(project?.name ?? 'Ouijit', `${display.label} asks to run ${ask.command}`);
+    notifyUnfocused(
+      project?.name ?? 'Ouijit',
+      t('system.notify.asksToRun', { label: display.label, command: ask.command }),
+    );
     if (!ask.wait) answer({ status: 'pending' });
   });
 }

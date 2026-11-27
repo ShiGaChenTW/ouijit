@@ -12,12 +12,21 @@ import { listRestorable, restoreSession, summarizeRestorable, type RestorableEnt
 import { Icon } from './terminal/Icon';
 import { projectIconColor, getInitials } from '../utils/projectIcon';
 import type { LastSessionSnapshot, Project, TaskStatus } from '../types';
+import { t } from '../i18n';
 
 const STATUS_LABEL: Record<TaskStatus, string> = {
-  todo: 'to do',
-  in_progress: 'in progress',
-  in_review: 'to review',
-  done: 'done',
+  get todo() {
+    return t('shell.status.todo');
+  },
+  get in_progress() {
+    return t('shell.status.inProgress');
+  },
+  get in_review() {
+    return t('shell.status.inReview');
+  },
+  get done() {
+    return t('shell.status.done');
+  },
 };
 
 export function ResumeBanner() {
@@ -41,7 +50,7 @@ export function ResumeBanner() {
       try {
         const live = await window.api.pty.getActiveSessions();
         if (cancelled) return;
-        const snapPtyIds = new Set(snap.terminals.map((t) => t.ptyId).filter(Boolean));
+        const snapPtyIds = new Set(snap.terminals.map((terminal) => terminal.ptyId).filter(Boolean));
         if (live.some((s) => snapPtyIds.has(s.ptyId))) {
           setDismissed(true);
           return;
@@ -103,13 +112,10 @@ export function ResumeBanner() {
   };
 
   const { total, tasks, projects } = counts;
-  const terminalLabel = total === 1 ? 'terminal' : 'terminals';
-  const taskLabel = tasks === 1 ? 'task' : 'tasks';
-  const projectLabel = projects === 1 ? 'project' : 'projects';
   const subtitle =
     tasks > 0
-      ? `${total} ${terminalLabel} across ${tasks} ${taskLabel} and ${projects} ${projectLabel}`
-      : `${total} ${terminalLabel} across ${projects} ${projectLabel}`;
+      ? t('shell.resume.summaryWithTasks', { terminals: total, tasks, projects })
+      : t('shell.resume.summary', { terminals: total, projects });
 
   return (
     <div
@@ -121,12 +127,12 @@ export function ResumeBanner() {
     >
       <div className="flex items-center gap-3 px-5 py-3">
         <div className="flex flex-col min-w-0 flex-1">
-          <span className="text-sm text-text-primary leading-tight">Resume last session</span>
+          <span className="text-sm text-text-primary leading-tight">{t('shell.resume.title')}</span>
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
             aria-expanded={expanded}
-            aria-label={expanded ? 'Hide session details' : 'Show session details'}
+            aria-label={expanded ? t('shell.resume.hideDetails') : t('shell.resume.showDetails')}
             className="inline-flex items-center gap-1 mt-0.5 self-start text-[11px] text-text-tertiary hover:text-text-secondary transition-colors duration-100 [-webkit-app-region:no-drag]"
           >
             <span>{subtitle}</span>
@@ -143,7 +149,7 @@ export function ResumeBanner() {
             disabled={resuming}
             className="px-3 py-1.5 text-xs text-text-secondary rounded-full hover:bg-ink/[0.04] transition-colors disabled:opacity-50"
           >
-            Dismiss
+            {t('shell.common.dismiss')}
           </button>
           <button
             type="button"
@@ -151,7 +157,7 @@ export function ResumeBanner() {
             disabled={resuming}
             className="px-4 py-1.5 text-xs font-medium text-accent-ink bg-accent rounded-full hover:bg-accent-hover active:scale-[0.98] transition-all duration-150 disabled:opacity-60"
           >
-            {resuming ? 'Resuming…' : 'Resume'}
+            {resuming ? t('shell.resume.resuming') : t('shell.resume.resume')}
           </button>
         </div>
       </div>
@@ -192,7 +198,7 @@ function ProjectGroup({
 
 function EntryRow({ entry }: { entry: RestorableEntry }) {
   const isTask = entry.taskNumber != null;
-  const title = isTask ? entry.taskName || 'Untitled' : entry.label || 'Shell';
+  const title = isTask ? entry.taskName || t('shell.task.untitled') : entry.label || t('shell.row.shell');
   return (
     <div className="flex items-center gap-2 px-5 py-1.5 min-w-0">
       {isTask ? (

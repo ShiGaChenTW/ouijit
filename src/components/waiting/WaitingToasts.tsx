@@ -4,7 +4,8 @@ import { useTerminalStore } from '../../stores/terminalStore';
 import { toasted, useWaitingStore, type Waiting } from '../../stores/waitingStore';
 import { focusTerminal } from '../navigation';
 import { Icon } from '../terminal/Icon';
-import { HOOK_VERB, runWaiting, useAsker, useMovesOwnTask, useTaskName } from './WaitingDialog';
+import { t } from '../../i18n';
+import { moveTitle, runWaiting, useAsker, useMovesOwnTask, useTaskName } from './WaitingDialog';
 
 /** An ask from a terminal that has gone can no longer run where it asked to. */
 function usePruneAsks(): void {
@@ -50,7 +51,7 @@ function WaitingToast({ item }: { item: Waiting }) {
       <div className="flex items-center gap-2 min-w-0">
         <span className="w-1.5 h-1.5 rounded-full bg-status-unread shrink-0" />
         <span className="flex-1 min-w-0 truncate font-semibold">
-          {item.kind === 'ask' ? asker.name : `${HOOK_VERB[item.hookType] ?? 'Move'} ${taskName}`}
+          {item.kind === 'ask' ? asker.name : moveTitle(item.hookType, taskName)}
         </span>
         {item.kind === 'ask' && asker.number && (
           <span className="shrink-0 font-mono text-xs text-text-tertiary">{asker.number}</span>
@@ -58,7 +59,7 @@ function WaitingToast({ item }: { item: Waiting }) {
         <button
           className="shrink-0 flex items-center justify-center w-5 h-5 rounded-full text-text-tertiary hover:text-text-secondary hover:bg-ink/[0.06] transition-colors duration-150 [-webkit-app-region:no-drag]"
           onClick={() => hideToast(item.id)}
-          aria-label="Close"
+          aria-label={t('terminal.waiting.close')}
         >
           <Icon name="x" className="w-3 h-3" />
         </button>
@@ -67,9 +68,9 @@ function WaitingToast({ item }: { item: Waiting }) {
         {item.kind === 'ask' ? (
           <span className="font-mono">{item.ask.command}</span>
         ) : ownTask ? (
-          item.hookName || 'Hook'
+          item.hookName || t('terminal.waiting.hook')
         ) : (
-          `${item.hookName || 'Hook'}, from ${asker.name}`
+          t('terminal.waiting.hookFrom', { hook: item.hookName || t('terminal.waiting.hook'), from: asker.name })
         )}
       </div>
       <div className="pl-3.5 flex items-center gap-1.5">
@@ -78,16 +79,16 @@ function WaitingToast({ item }: { item: Waiting }) {
             className={`${pill} bg-accent text-accent-ink hover:bg-accent-hover`}
             onClick={() => runWaiting(item)}
           >
-            Run
+            {t('terminal.waiting.run')}
           </button>
         )}
         {item.kind === 'move' && (
           <button className={`${pill} bg-ink/[0.08] hover:bg-ink/[0.12]`} onClick={() => remove(item.id)}>
-            Skip
+            {t('terminal.waiting.skip')}
           </button>
         )}
         <button className={`${pill} bg-ink/[0.08] hover:bg-ink/[0.12]`} onClick={() => void focusTerminal(item.from)}>
-          Go to
+          {t('terminal.waiting.goTo')}
         </button>
       </div>
     </div>

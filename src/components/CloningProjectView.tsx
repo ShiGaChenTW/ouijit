@@ -3,6 +3,7 @@ import { Icon } from './terminal/Icon';
 import { repoSlug } from '../github/types';
 import { useAppStore, selectActiveClone } from '../stores/appStore';
 import type { CloneJob, FailedCloneJob } from '../types';
+import { t } from '../i18n';
 
 /**
  * Where a clone is watched. Stands in for the whole project view, so none of
@@ -36,7 +37,9 @@ export function CloningProjectView() {
     <div className="absolute inset-0 flex items-center justify-center p-6">
       <div className="w-full max-w-[32rem] flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <span className="text-sm text-text-primary">{failed ? 'Could not clone' : 'Cloning'}</span>
+          <span className="text-sm text-text-primary">
+            {failed ? t('shell.clone.failed') : t('shell.clone.cloning')}
+          </span>
           <span className="font-mono text-xs text-text-secondary">{repoSlug(job.identity)}</span>
         </div>
 
@@ -47,15 +50,15 @@ export function CloningProjectView() {
           {failed ? (
             <>
               <button className="btn-primary" onClick={retry} disabled={busy}>
-                Try again
+                {t('shell.clone.retry')}
               </button>
               <button className="btn-secondary" onClick={dismiss} disabled={busy}>
-                Dismiss
+                {t('shell.common.dismiss')}
               </button>
             </>
           ) : (
             <button className="btn-secondary" onClick={dismiss} disabled={busy}>
-              Cancel
+              {t('shell.common.cancel')}
             </button>
           )}
         </div>
@@ -96,7 +99,7 @@ function CloneFailure({ job }: { job: FailedCloneJob }) {
       {job.output && (
         <div className="flex flex-col gap-2 items-start">
           <button className="btn-secondary" onClick={() => setShowOutput((open) => !open)}>
-            {showOutput ? 'Hide output' : 'Show output'}
+            {showOutput ? t('shell.clone.hideOutput') : t('shell.clone.showOutput')}
           </button>
           {showOutput && (
             <pre className="w-full max-h-56 overflow-auto rounded-md border border-border bg-background p-3 font-mono text-[11px] text-text-secondary whitespace-pre-wrap">

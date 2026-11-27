@@ -10,6 +10,7 @@ import { AnalysisRailDot } from '../diff/AnalysisChip';
 import { LensPicker } from '../diff/LensPicker';
 import { estimateLensPromptChars } from '../../lens/lensPrompt';
 import type { LensSession } from '../diff/useLensSession';
+import { t } from '../../i18n';
 
 interface PullRequestRailProps {
   detail: PullRequestDetail;
@@ -64,7 +65,7 @@ export const PullRequestRail = memo(function PullRequestRail({
     // How much of a file a part of the change claims, when it is not all of it.
     const share =
       hunks && hunks > 1 ? (
-        <span className="shrink-0 font-mono text-[10px] text-ink/35" title={`${hunks} hunks here`}>
+        <span className="shrink-0 font-mono text-[10px] text-ink/35" title={t('github.rail.hunks', { count: hunks })}>
           {hunks}
         </span>
       ) : null;
@@ -73,7 +74,7 @@ export const PullRequestRail = memo(function PullRequestRail({
         <AnalysisRailDot signal={signals?.[path]?.signal} />
         {share}
         {count ? (
-          <span className="shrink-0 font-mono text-[10px] text-accent" title="Unresolved threads">
+          <span className="shrink-0 font-mono text-[10px] text-accent" title={t('github.rail.unresolved')}>
             {count}
           </span>
         ) : null}

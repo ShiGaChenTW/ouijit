@@ -2,6 +2,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useTerminalStore, type TerminalDisplayState } from '../../stores/terminalStore';
 import { StatusDot, sandboxSuffix } from '../terminal/StatusDot';
 import { Icon } from '../terminal/Icon';
+import { t } from '../../i18n';
 
 interface KanbanShellBarProps {
   projectPath: string;
@@ -36,7 +37,7 @@ export function KanbanShellBar({ projectPath, onSwitchToTerminal }: KanbanShellB
     <div className="pane-ledge-under relative z-10 shrink-0 flex items-center gap-2 px-3 py-2 overflow-x-auto">
       <span className="flex items-center gap-1.5 shrink-0 text-text-tertiary [&>svg]:w-3.5 [&>svg]:h-3.5">
         <Icon name="terminal" />
-        <span className="font-mono text-[11px] uppercase tracking-wide">Shells</span>
+        <span className="font-mono text-[11px] uppercase tracking-wide">{t('kanban.shells')}</span>
       </span>
       <div className="flex items-center gap-1.5 min-w-0">
         {shells.map((shell) => {

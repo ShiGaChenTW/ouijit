@@ -3,6 +3,7 @@ import type { HealthStatus } from '../../healthCheck';
 import { LENS_AGENTS, resolveLensAgent } from '../../lens/lensAgents';
 import { Icon } from '../terminal/Icon';
 import { MenuPopover, MenuItem, MenuDivider } from '../ui/Menu';
+import { t } from '../../i18n';
 
 export function LensAgentRow({ projectPath }: { projectPath: string }) {
   const [chosenId, setChosenId] = useState<string | null>(null);
@@ -32,9 +33,7 @@ export function LensAgentRow({ projectPath }: { projectPath: string }) {
   const here = LENS_AGENTS.filter((agent) => health[agent.id]);
 
   if (here.length === 0) {
-    return (
-      <div className="px-4 py-3 text-[13px] text-text-tertiary">Lenses need Claude Code, Codex or pi installed.</div>
-    );
+    return <div className="px-4 py-3 text-[13px] text-text-tertiary">{t('projectSettings.lens.needsAgent')}</div>;
   }
 
   // One agent is no decision, and the row could not be acted on.
@@ -58,7 +57,7 @@ export function LensAgentRow({ projectPath }: { projectPath: string }) {
             type="button"
             aria-haspopup="menu"
             aria-expanded={open}
-            title="Which agent reads a change and writes the grouping"
+            title={t('projectSettings.lens.agentTitle')}
             className="shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-md text-text-secondary hover:bg-ink/[0.08] hover:text-text-primary transition-colors duration-150"
             onClick={() => setOpen(!open)}
           >
@@ -68,7 +67,7 @@ export function LensAgentRow({ projectPath }: { projectPath: string }) {
         )}
       >
         <MenuItem
-          label="Automatic"
+          label={t('projectSettings.common.automatic')}
           hint={automatic.label}
           selected={auto}
           onClick={() => {

@@ -3,6 +3,7 @@ import { GithubCommentComposer } from './GithubCommentComposer';
 import { ReviewThreadView } from './ReviewThreadView';
 import { TimelineEntries } from '../issues/TimelineEntries';
 import { useThreadActions } from './useThreadActions';
+import { t } from '../../i18n';
 
 interface DiscussionSectionProps {
   projectPath: string;
@@ -25,7 +26,7 @@ export function DiscussionSection({ projectPath, detail }: DiscussionSectionProp
       {unresolved.length > 0 && (
         <section className="flex flex-col gap-6">
           <h2 className="text-[19px] font-medium text-text-primary pb-2.5 border-b border-ink/[0.08]">
-            Unresolved
+            {t('github.discussion.unresolved')}
             <span className="ml-2 text-[15px] text-text-tertiary">{unresolved.length}</span>
           </h2>
           {unresolved.map((thread) => (
@@ -41,12 +42,11 @@ export function DiscussionSection({ projectPath, detail }: DiscussionSectionProp
 
       <section className="flex flex-col gap-5">
         {detail.timeline.length > 0 && (
-          <h2 className="text-[19px] font-medium text-text-primary pb-2.5 border-b border-ink/[0.08]">Timeline</h2>
+          <h2 className="text-[19px] font-medium text-text-primary pb-2.5 border-b border-ink/[0.08]">
+            {t('github.common.timeline')}
+          </h2>
         )}
-        <TimelineEntries
-          items={detail.timeline}
-          empty={entries === 0 ? 'Nothing has been said about this change' : undefined}
-        />
+        <TimelineEntries items={detail.timeline} empty={entries === 0 ? t('github.discussion.empty') : undefined} />
       </section>
 
       <GithubCommentComposer projectPath={projectPath} number={detail.number} subject="pr" />

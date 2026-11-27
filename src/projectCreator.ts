@@ -9,6 +9,7 @@ import * as path from 'node:path';
 import type { CreateProjectOptions, CreateProjectResult, ValidateFolderFailureReason } from './types';
 import { getDefaultProjectsDir } from './projectsFolder';
 import { getLogger } from './logger';
+import { t } from './i18n';
 
 const execFileAsync = promisify(execFile);
 
@@ -26,10 +27,14 @@ export async function validateProjectFolder(folderPath: string): Promise<Validat
   try {
     stat = await fs.stat(folderPath);
   } catch (error) {
-    return { ok: false, reason: 'not-found', error: error instanceof Error ? error.message : 'Folder not found' };
+    return {
+      ok: false,
+      reason: 'not-found',
+      error: error instanceof Error ? error.message : t('system.project.folderNotFound'),
+    };
   }
   if (!stat.isDirectory()) {
-    return { ok: false, reason: 'not-a-directory', error: 'Path is not a directory' };
+    return { ok: false, reason: 'not-a-directory', error: t('system.project.notDirectory') };
   }
   try {
     await fs.access(path.join(folderPath, '.git'));
@@ -37,7 +42,7 @@ export async function validateProjectFolder(folderPath: string): Promise<Validat
     return {
       ok: false,
       reason: 'not-a-git-repo',
-      error: 'Selected folder is not a git repository. Run `git init` or pick another folder.',
+      error: t('system.project.notGitRepo'),
     };
   }
   return { ok: true };
@@ -71,10 +76,10 @@ export async function initGitRepo(
   try {
     stat = await fs.stat(folderPath);
   } catch (error) {
-    return { success: false, error: error instanceof Error ? error.message : 'Folder not found' };
+    return { success: false, error: error instanceof Error ? error.message : t('system.project.folderNotFound') };
   }
   if (!stat.isDirectory()) {
-    return { success: false, error: 'Path is not a directory' };
+    return { success: false, error: t('system.project.notDirectory') };
   }
 
   try {
@@ -94,7 +99,7 @@ export async function initGitRepo(
     });
     return {
       success: false,
-      error: 'Could not initialize git. Install via `xcode-select --install` (macOS) or your package manager (Linux).',
+      error: t('system.project.gitInitFailed'),
     };
   }
 
@@ -148,16 +153,21 @@ export async function resolveNewProjectPath(name: string, parentDir: string | un
   }
 }
 
-const CREATE_PATH_ERRORS: Record<NewProjectPathFailure, string> = {
-  'relative-parent': 'The project location must be an absolute path',
-  'escapes-parent': 'Invalid project name',
-  taken: 'A project with this name already exists',
-};
+function createPathError(reason: NewProjectPathFailure): string {
+  switch (reason) {
+    case 'relative-parent':
+      return t('system.project.locationNotAbsolute');
+    case 'escapes-parent':
+      return t('system.project.invalidName');
+    case 'taken':
+      return t('system.project.nameTaken');
+  }
+}
 
 export async function createProject(options: CreateProjectOptions): Promise<CreateProjectResult> {
   try {
     const resolved = await resolveNewProjectPath(options.name, options.parentDir);
-    if (resolved.ok === false) return { success: false, error: CREATE_PATH_ERRORS[resolved.reason] };
+    if (resolved.ok === false) return { success: false, error: createPathError(resolved.reason) };
     const { parentDir: projectsDir, projectPath } = resolved;
 
     await fs.mkdir(projectsDir, { recursive: true });
@@ -180,7 +190,7 @@ export async function createProject(options: CreateProjectOptions): Promise<Crea
       }
       return {
         success: false,
-        error: 'Git is required. Install via `xcode-select --install` (macOS) or your package manager (Linux).',
+        error: t('system.project.gitRequired'),
       };
     }
 
@@ -189,7 +199,7 @@ export async function createProject(options: CreateProjectOptions): Promise<Crea
     creatorLog.error('failed to create project', { error: error instanceof Error ? error.message : String(error) });
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Unknown error occurred',
+      error: error instanceof Error ? error.message : t('system.project.unknownError'),
     };
   }
 }

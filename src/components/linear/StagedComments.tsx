@@ -4,6 +4,7 @@ import { useLinearStore } from '../../stores/linearStore';
 import { useProjectStore } from '../../stores/projectStore';
 import { Markdown } from '../issues/Markdown';
 import { since } from '../issues/since';
+import { t } from '../../i18n';
 
 interface StagedCommentsProps {
   projectPath: string;
@@ -26,7 +27,7 @@ export function StagedComments({ projectPath, drafts }: StagedCommentsProps) {
     try {
       const result = await window.api.linear.sendDraft(projectPath, draft.id);
       if (!result.success) {
-        useProjectStore.getState().addToast(result.error ?? "Couldn't send the comment", 'error');
+        useProjectStore.getState().addToast(result.error ?? t('github.linear.sendFailed'), 'error');
         return;
       }
       await useLinearStore.getState().reloadIssue(projectPath);
@@ -38,7 +39,7 @@ export function StagedComments({ projectPath, drafts }: StagedCommentsProps) {
   const discard = async (draft: LinearCommentDraft) => {
     const result = await window.api.linear.discardDraft(projectPath, draft.id);
     if (!result.success) {
-      useProjectStore.getState().addToast("Couldn't discard the comment", 'error');
+      useProjectStore.getState().addToast(t('github.linear.discardFailed'), 'error');
     }
     await useLinearStore.getState().loadDrafts(projectPath, draft.issueId);
   };
@@ -48,7 +49,7 @@ export function StagedComments({ projectPath, drafts }: StagedCommentsProps) {
       {drafts.map((draft) => (
         <article key={draft.id} className="flex flex-col gap-1.5">
           <div className="flex items-center gap-2 text-[13px] text-text-tertiary">
-            <span className="text-accent">Unsent</span>
+            <span className="text-accent">{t('github.common.unsent')}</span>
             <span className="opacity-50">·</span>
             <span>{draft.origin}</span>
             <span className="opacity-50">·</span>
@@ -59,14 +60,14 @@ export function StagedComments({ projectPath, drafts }: StagedCommentsProps) {
               disabled={busyId === draft.id}
               onClick={() => void send(draft)}
             >
-              {busyId === draft.id ? 'Sending…' : 'Send'}
+              {busyId === draft.id ? t('github.common.sending') : t('github.common.send')}
             </button>
             <button
               type="button"
               className="text-text-tertiary hover:text-text-primary transition-colors duration-100"
               onClick={() => void discard(draft)}
             >
-              Discard
+              {t('github.common.discard')}
             </button>
           </div>
           <Markdown body={draft.body} />

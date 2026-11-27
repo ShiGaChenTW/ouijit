@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { t } from '../../i18n';
 
 /** `location` is null until the default has loaded, which is what forms gate on. */
 export function useProjectLocation(): {
@@ -17,7 +18,7 @@ export function useProjectLocation(): {
         if (!cancelled) setLocation(folder);
       })
       .catch(() => {
-        if (!cancelled) setLoadError('Could not load the projects folder. Choose a location.');
+        if (!cancelled) setLoadError(t('projectSettings.addProject.locationLoadFailed'));
       });
     return () => {
       cancelled = true;
@@ -26,8 +27,8 @@ export function useProjectLocation(): {
 
   const chooseLocation = useCallback(async () => {
     const result = await window.api.showFolderPicker({
-      title: 'Choose Projects Folder',
-      buttonLabel: 'Choose',
+      title: t('projectSettings.addProject.pickerTitle'),
+      buttonLabel: t('projectSettings.addProject.pickerButton'),
       defaultPath: location ?? undefined,
     });
     if (!result.canceled && result.filePaths.length > 0) setLocation(result.filePaths[0]);
@@ -47,7 +48,7 @@ export function ProjectLocationField({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-sm font-medium text-text-secondary">Location</span>
+      <span className="text-sm font-medium text-text-secondary">{t('projectSettings.addProject.location')}</span>
       <div className="flex items-center gap-2">
         <div
           className="flex-1 min-w-0 h-9 px-4 flex items-center text-xs font-mono text-text-secondary bg-background border border-border rounded-md truncate"
@@ -56,7 +57,7 @@ export function ProjectLocationField({
           <span className="truncate">{location ?? '…'}</span>
         </div>
         <button className="btn-secondary shrink-0" onClick={onChoose} disabled={disabled}>
-          Choose…
+          {t('projectSettings.addProject.chooseLocation')}
         </button>
       </div>
     </div>

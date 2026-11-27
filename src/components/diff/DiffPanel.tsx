@@ -38,6 +38,7 @@ import type { DiffLensTarget } from '../../lens/worktreeSubject';
 import { toggleIn } from '../../utils/toggleIn';
 import { useAnalysisSignals } from '../../hooks/useAnalysisSignals';
 import { AnalysisChip, AnalysisRailDot, worthAChip } from './AnalysisChip';
+import { t } from '../../i18n';
 
 interface DiffPanelProps {
   ptyId: string;
@@ -47,8 +48,6 @@ interface DiffPanelProps {
   onToggleFullWidth: () => void;
   onClose: () => void;
 }
-
-const NOTE_HINT = 'Kept with this worktree until you hand it to the agent.';
 
 /** Uncommitted and branch diffs for a terminal's worktree. */
 export function DiffPanel({ ptyId, projectPath, fullWidth, onToggleFullWidth, onClose }: DiffPanelProps) {
@@ -211,9 +210,9 @@ export function DiffPanel({ ptyId, projectPath, fullWidth, onToggleFullWidth, on
               <InlineCommentBox
                 key={note.id}
                 initialBody={note.body}
-                placeholder="Note for the agent…"
-                saveLabel="Update note"
-                hint={NOTE_HINT}
+                placeholder={t('diff.notes.placeholder')}
+                saveLabel={t('diff.notes.update')}
+                hint={t('diff.notes.hint')}
                 onSave={(body) => notes.save({ id: note.id, path, line: note.line, side: note.side, body })}
                 onCancel={() => notes.setEditingId(null)}
                 onDiscard={() => notes.discard(note.id)}
@@ -221,7 +220,7 @@ export function DiffPanel({ ptyId, projectPath, fullWidth, onToggleFullWidth, on
             ) : (
               <InlineCommentCard
                 key={note.id}
-                label={`Note · ${describeAnchor(note)}`}
+                label={t('diff.notes.label', { where: describeAnchor(note) })}
                 body={note.body}
                 onClick={() => notes.setEditingId(note.id)}
               />
@@ -229,9 +228,9 @@ export function DiffPanel({ ptyId, projectPath, fullWidth, onToggleFullWidth, on
           )}
           {composing && (
             <InlineCommentBox
-              placeholder="Note for the agent…"
-              saveLabel="Add note"
-              hint={NOTE_HINT}
+              placeholder={t('diff.notes.placeholder')}
+              saveLabel={t('diff.notes.add')}
+              hint={t('diff.notes.hint')}
               // The snippet is read on save, not per render: it walks the file
               // and nothing displays it.
               onSave={(body) =>
@@ -299,8 +298,10 @@ export function DiffPanel({ ptyId, projectPath, fullWidth, onToggleFullWidth, on
     const additions = files.reduce((s, f) => s + f.additions, 0);
     const deletions = files.reduce((s, f) => s + f.deletions, 0);
 
-    let text = truncated ? `${displayed} of ${totalFileCount} files` : `${displayed} file${displayed !== 1 ? 's' : ''}`;
-    if (untracked > 0) text += ` (${untracked} untracked)`;
+    let text = truncated
+      ? t('diff.panel.filesOf', { shown: displayed, total: totalFileCount })
+      : t('diff.count.files', { count: displayed });
+    if (untracked > 0) text += ` ${t('diff.panel.untracked', { count: untracked })}`;
     if (additions > 0) text += ` +${additions}`;
     if (deletions > 0) text += ` -${deletions}`;
     return text;
@@ -373,7 +374,7 @@ export function DiffPanel({ ptyId, projectPath, fullWidth, onToggleFullWidth, on
           min={DIFF_FILE_LIST_MIN_WIDTH}
           max={DIFF_FILE_LIST_MAX_WIDTH}
           defaultWidth={DIFF_FILE_LIST_DEFAULT_WIDTH}
-          label="Resize the file list"
+          label={t('diff.panel.resizeList')}
         />
       )}
       {/* `relative` so the notes island floats over the diff, not the rail. */}
@@ -382,8 +383,8 @@ export function DiffPanel({ ptyId, projectPath, fullWidth, onToggleFullWidth, on
           <SidebarToggle
             collapsed={sidebarCollapsed}
             onCollapsedChange={(collapsed) => useUIStore.getState().setDiffFileListCollapsed(collapsed)}
-            hideLabel="Hide the file list"
-            showLabel="Show the file list"
+            hideLabel={t('diff.panel.hideList')}
+            showLabel={t('diff.panel.showList')}
           />
           <DiffComparisonPicker
             ptyId={ptyId}
@@ -407,11 +408,13 @@ export function DiffPanel({ ptyId, projectPath, fullWidth, onToggleFullWidth, on
         >
           {loading && (
             <div className="flex-1 flex flex-col items-center justify-center text-text-tertiary gap-2">
-              Loading changes...
+              {t('diff.panel.loading')}
             </div>
           )}
           {!loading && files.length === 0 && (
-            <div className="flex-1 flex flex-col items-center justify-center text-text-tertiary gap-2">No changes</div>
+            <div className="flex-1 flex flex-col items-center justify-center text-text-tertiary gap-2">
+              {t('diff.panel.noChanges')}
+            </div>
           )}
           {!loading && (
             <LensedFileList
@@ -426,7 +429,7 @@ export function DiffPanel({ ptyId, projectPath, fullWidth, onToggleFullWidth, on
           )}
           {!loading && truncated && (
             <div className="mx-6 px-4 py-3 text-xs text-ink/40 text-center">
-              Showing {files.length} of {totalFileCount} changed files
+              {t('diff.panel.truncated', { shown: files.length, total: totalFileCount })}
             </div>
           )}
         </div>

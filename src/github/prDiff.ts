@@ -16,6 +16,7 @@
 import { fetchRefspec, resolveRef, getRangeDiffFiles, getRangeFileDiff, readBlob, gitAsync } from '../git';
 import { getLogger } from '../logger';
 import { describeError } from '../utils/describeError';
+import { t } from '../i18n';
 import type { ChangedFile, FileDiff } from '../types';
 import type { PrFileVersions } from './types';
 
@@ -265,7 +266,7 @@ export async function createPrHeadBranch(
     return { success: true, branch };
   } catch (error) {
     const message = describeError(error);
-    return { success: false, error: `Could not create a branch for #${prNumber}: ${message.split('\n')[0]}` };
+    return { success: false, error: t('github.error.branchFailed', { pr: prNumber, error: message.split('\n')[0] }) };
   }
 }
 

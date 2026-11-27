@@ -1,5 +1,6 @@
 import type { DiffBaseRef, DiffBases } from '../../types';
 import { fuzzyMatch } from '../../utils/fuzzyMatch';
+import { t } from '../../i18n';
 
 export const MAX_BASE_ROWS = 15;
 
@@ -43,11 +44,11 @@ export function groupDiffBases(bases: DiffBases, context: DiffBaseContext): Diff
   const remote = bases.defaultRemote;
   const onRemote = (branch: string | null) => (remote && branch ? `${remote}/${branch}` : null);
 
-  role(context.base, 'base');
-  role(onRemote(context.base), remote ? `base on ${remote}` : 'base');
-  role(context.mainBranch, 'main');
-  role(onRemote(context.mainBranch), remote ? `main on ${remote}` : 'main');
-  role(bases.upstream, 'pushed');
+  role(context.base, t('diff.compare.role.base'));
+  role(onRemote(context.base), remote ? t('diff.compare.role.baseOn', { remote }) : t('diff.compare.role.base'));
+  role(context.mainBranch, t('diff.compare.role.main'));
+  role(onRemote(context.mainBranch), remote ? t('diff.compare.role.mainOn', { remote }) : t('diff.compare.role.main'));
+  role(bases.upstream, t('diff.compare.role.pushed'));
 
   const rest = bases.refs.filter((r) => r.ref !== context.branch && !claimed.has(r.ref)).map((r) => ({ ref: r.ref }));
 

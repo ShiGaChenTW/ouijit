@@ -11,6 +11,7 @@ import * as path from 'node:path';
 import { resolveCloneTarget, runClone, type RunningClone } from '../repoCloner';
 import { registerProducedProject } from './projectRegistration';
 import { getLogger } from '../logger';
+import { t } from '../i18n';
 import type { CloneJob, CloneProgress, CloneProjectOptions, StartCloneResult } from '../types';
 
 const registryLog = getLogger().scope('cloneRegistry');
@@ -88,7 +89,7 @@ export async function startClone(options: CloneProjectOptions, replacing?: strin
       name: target.identity.repo,
       identity: target.identity,
       status: 'cloning',
-      phase: 'Connecting',
+      phase: t('system.clone.connecting'),
       percent: null,
       detail: null,
       startedAt: Date.now(),
@@ -137,11 +138,11 @@ export function cancelClone(projectPath: string): void {
 
 export async function retryClone(projectPath: string): Promise<StartCloneResult> {
   const entry = entries.get(projectPath);
-  if (!entry) return { success: false, error: 'That clone is no longer listed' };
+  if (!entry) return { success: false, error: t('system.clone.notListed') };
   // Only a finished run can be replaced. Cancelling a live one settles its
   // `done` on its own schedule, which could drop the entry out from under the
   // run taking its place.
-  if (entry.job.status !== 'failed') return { success: false, error: 'That clone is still running' };
+  if (entry.job.status !== 'failed') return { success: false, error: t('system.clone.stillRunning') };
   return startClone({ repo: entry.job.identity, parentDir: path.dirname(projectPath) }, projectPath);
 }
 

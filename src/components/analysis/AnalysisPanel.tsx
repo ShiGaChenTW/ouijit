@@ -1,14 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import type { HotspotRow, ModuleNode, Owner, PairSignal, Trend, TrendDirection } from '../../analysis/types';
 import { ANALYSIS_WINDOW_MONTHS, monthStart } from '../../analysis/types';
-import {
-  count,
-  describeFrequency,
-  describeNesting,
-  describeTrend,
-  leversFor,
-  mainAuthorOf,
-} from '../../analysis/advice';
+import { describeFrequency, describeNesting, describeTrend, leversFor, mainAuthorOf } from '../../analysis/advice';
 import { recentCut } from '../../analysis/trend';
 import { basename, dirname } from '../../analysis/paths';
 import { useAnalysisStore } from '../../stores/analysisStore';
@@ -20,6 +13,7 @@ import { Section } from '../issues/Sections';
 import { PanelFrame } from '../ui/PanelFrame';
 import { RefreshButton } from '../issues/RefreshButton';
 import { Loading } from '../issues/Loading';
+import { getLanguage, t } from '../../i18n';
 import { BarSeries, LEVER_ICON, OwnershipBar, ScoreMeter, Sparkline, TIER_COLOR, Track } from './Signals';
 
 interface AnalysisPanelProps {
@@ -42,10 +36,14 @@ export function AnalysisPanel({ projectPath }: AnalysisPanelProps) {
       <div className="flex-1 min-w-0 min-h-0 flex flex-col">
         <div className="pane-ledge relative z-30 shrink-0 h-12 flex items-center gap-2 px-4">
           <Icon name="binoculars" className="w-4 h-4 text-git/80" />
-          <span className="text-[13px] font-medium text-text-primary">Analysis</span>
+          <span className="text-[13px] font-medium text-text-primary">{t('diff.analysis.title')}</span>
           <span className="ml-auto text-[11px] text-text-tertiary truncate">
             {overview &&
-              `${overview.commitCount} commits · ${overview.fileCount} files · last ${ANALYSIS_WINDOW_MONTHS} months`}
+              t('diff.analysis.summary', {
+                commits: overview.commitCount,
+                files: overview.fileCount,
+                months: ANALYSIS_WINDOW_MONTHS,
+              })}
           </span>
           <RefreshButton
             busy={loading}
@@ -54,11 +52,11 @@ export function AnalysisPanel({ projectPath }: AnalysisPanelProps) {
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto">
-          {!overview && loading && <Loading label="Reading history" />}
+          {!overview && loading && <Loading label={t('diff.analysis.reading')} />}
           {!overview && !loading && (
             <div className="flex-1 flex flex-col items-center justify-center gap-2 px-6 py-16">
               <p className="text-[15px] text-text-secondary max-w-sm text-center">
-                {error ?? 'No history to analyse yet.'}
+                {error ?? t('diff.analysis.noHistory')}
               </p>
             </div>
           )}
@@ -71,40 +69,40 @@ export function AnalysisPanel({ projectPath }: AnalysisPanelProps) {
                 <span className="text-[12px] text-text-secondary">{describeTrend(overview.trend)}</span>
               </div>
 
-              <Section label="Hotspots" count={overview.hotspots.length} defaultOpen>
-                <RowList empty="Nothing runs hot — no file is both frequently changed and complicated.">
+              <Section label={t('diff.analysis.hotspots')} count={overview.hotspots.length} defaultOpen>
+                <RowList empty={t('diff.analysis.hotspots.empty')}>
                   {overview.hotspots.map((row) => (
                     <HotspotEntry key={row.path} projectPath={projectPath} row={row} endMonth={overview.endMonth} />
                   ))}
                 </RowList>
               </Section>
 
-              <Section label="Modules" count={overview.modules.length} defaultOpen>
-                <RowList empty="Every file sits at the repository root.">
+              <Section label={t('diff.analysis.modules')} count={overview.modules.length} defaultOpen>
+                <RowList empty={t('diff.analysis.modules.empty')}>
                   {overview.modules.map((node, i) => (
                     <ModuleRow key={node.path} node={node} depth={0} defaultOpen={i === 0} />
                   ))}
                 </RowList>
               </Section>
 
-              <Section label="Coupled modules" count={overview.moduleCouplings.length}>
-                <RowList empty="No two directories change together often enough to couple.">
+              <Section label={t('diff.analysis.coupledModules')} count={overview.moduleCouplings.length}>
+                <RowList empty={t('diff.analysis.coupledModules.empty')}>
                   {overview.moduleCouplings.map((pair) => (
                     <CouplingRow key={pairId(pair)} pair={pair} directories />
                   ))}
                 </RowList>
               </Section>
 
-              <Section label="Coupled files" count={overview.couplings.length}>
-                <RowList empty="No two files change together often enough to couple.">
+              <Section label={t('diff.analysis.coupledFiles')} count={overview.couplings.length}>
+                <RowList empty={t('diff.analysis.coupledFiles.empty')}>
                   {overview.couplings.map((pair) => (
                     <CouplingRow key={pairId(pair)} pair={pair} />
                   ))}
                 </RowList>
               </Section>
 
-              <Section label="Knowledge" count={overview.owners.length}>
-                <RowList empty="No commits in the window.">
+              <Section label={t('diff.analysis.knowledge')} count={overview.owners.length}>
+                <RowList empty={t('diff.analysis.knowledge.empty')}>
                   {overview.owners.map((owner, i) => (
                     <OwnerRow key={i} {...owner} />
                   ))}
@@ -145,7 +143,7 @@ function HotspotEntry({ projectPath, row, endMonth }: { projectPath: string; row
         </span>
         <TrendMark trend={signal.trend} />
         <span className="w-20 shrink-0 text-right font-mono text-[10px] tabular-nums text-text-tertiary">
-          {count(signal.commits, 'commit')}
+          {t('diff.count.commits', { count: signal.commits })}
         </span>
         <span className="w-24 shrink-0 truncate text-right text-[10px] text-text-tertiary">
           {mainAuthorOf(signal) ?? ''}
@@ -168,28 +166,37 @@ function HotspotDetail({ projectPath, row, endMonth }: { projectPath: string; ro
           <HistoryChart monthly={signal.monthly} endMonth={endMonth} />
           <p className="mt-2.5 text-[11px] text-text-secondary">{describeTrend(signal.trend)}</p>
           <div className="mt-4 flex gap-7">
-            {signal.complexity && <Measure value={signal.complexity.loc} label="lines" />}
-            <Measure value={signal.added + signal.deleted} label="lines changed" />
+            {signal.complexity && <Measure value={signal.complexity.loc} label={t('diff.analysis.lines')} />}
+            <Measure value={signal.added + signal.deleted} label={t('diff.analysis.linesChanged')} />
           </div>
           {signal.topAuthors.length > 0 && (
             <div className="mt-5">
-              <p className="mb-1.5 text-[11px] text-text-secondary">Ownership</p>
+              <p className="mb-1.5 text-[11px] text-text-secondary">{t('diff.analysis.ownership')}</p>
               <OwnershipBar topAuthors={signal.topAuthors} />
             </div>
           )}
         </div>
 
         <div className="w-60 shrink-0 flex flex-col gap-3.5">
-          <ScoreMeter label="Change frequency" rank={signal.freqRank} detail={describeFrequency(signal)} />
+          <ScoreMeter
+            label={t('diff.analysis.changeFrequency')}
+            rank={signal.freqRank}
+            detail={describeFrequency(signal)}
+          />
           {signal.cxRank != null && signal.complexity && (
-            <ScoreMeter label="Nesting" rank={signal.cxRank} detail={describeNesting(signal.complexity)} />
+            <ScoreMeter
+              label={t('diff.analysis.nestingLabel')}
+              rank={signal.cxRank}
+              detail={describeNesting(signal.complexity)}
+            />
           )}
           {row.partner && (
             <div className="flex items-center gap-2 text-[10px] text-text-tertiary" title={row.partner.path}>
               <Icon name="git-fork" className="w-3 h-3 shrink-0 text-ink/30" />
               <span className="min-w-0 truncate">
-                Moves with <span className="font-mono text-text-secondary">{basename(row.partner.path)}</span>{' '}
-                {Math.round(row.partner.degree * 100)}% of the time
+                {t('diff.analysis.movesWith.before')}{' '}
+                <span className="font-mono text-text-secondary">{basename(row.partner.path)}</span>{' '}
+                {t('diff.analysis.movesWith.after', { percent: Math.round(row.partner.degree * 100) })}
               </span>
             </div>
           )}
@@ -210,7 +217,7 @@ function HotspotDetail({ projectPath, row, endMonth }: { projectPath: string; ro
           className="shrink-0 flex items-center gap-1.5 text-[11px] text-text-tertiary hover:text-accent transition-colors duration-100"
           onClick={() => void openFileInEditor(projectPath, projectPath, row.path)}
         >
-          Open in editor
+          {t('diff.analysis.openInEditor')}
           <Icon name="arrow-square-out" className="w-3 h-3" />
         </button>
       </div>
@@ -240,7 +247,7 @@ function HistoryChart({ monthly, endMonth }: { monthly: number[]; endMonth: numb
       <BarSeries
         monthly={monthly}
         className="h-16"
-        title={(n, i) => `${labels[i]} — ${count(n, 'commit')}`}
+        title={(n, i) => `${labels[i]} — ${t('diff.count.commits', { count: n })}`}
         barClassName={(n, i) => `w-6 rounded-t-[4px] ${n === 0 ? 'bg-ink/[0.09]' : i >= cut ? 'bg-git' : 'bg-git/40'}`}
       />
       <div className="mt-1.5 flex justify-between text-[10px] text-text-tertiary">
@@ -253,7 +260,7 @@ function HistoryChart({ monthly, endMonth }: { monthly: number[]; endMonth: numb
 
 function monthLabels(months: number, endMonth: number): string[] {
   return Array.from({ length: months }, (_, i) =>
-    monthStart(endMonth - (months - 1 - i)).toLocaleDateString(undefined, {
+    monthStart(endMonth - (months - 1 - i)).toLocaleDateString(getLanguage(), {
       month: 'short',
       year: 'numeric',
       timeZone: 'UTC',
@@ -288,18 +295,20 @@ function ModuleRow({ node, depth, defaultOpen = false }: { node: ModuleNode; dep
         <Track value={node.share} className="w-20 shrink-0 h-1" />
         <span
           className="w-10 shrink-0 text-right font-mono text-[10px] tabular-nums text-text-tertiary"
-          title={depth === 0 ? 'of the project' : 'of the directory above'}
+          title={depth === 0 ? t('diff.analysis.shareOfProject') : t('diff.analysis.shareOfParent')}
         >
           {Math.round(node.share * 100)}%
         </span>
         <span
           className={`w-14 shrink-0 text-right font-mono text-[10px] tabular-nums ${node.hotspots > 0 ? 'text-git' : 'text-text-tertiary'}`}
         >
-          {node.hotspots > 0 ? `${node.hotspots} hot` : `${node.files} files`}
+          {node.hotspots > 0
+            ? t('diff.analysis.hotCount', { count: node.hotspots })
+            : t('diff.count.files', { count: node.files })}
         </span>
         <TrendMark trend={node.trend} />
         <span className="w-20 shrink-0 text-right font-mono text-[10px] tabular-nums text-text-tertiary">
-          {count(node.commits, 'commit')}
+          {t('diff.count.commits', { count: node.commits })}
         </span>
       </button>
 
@@ -319,7 +328,7 @@ function CouplingRow({ pair, directories = false }: { pair: PairSignal; director
       </span>
       <Track value={pair.degree} className="w-16 shrink-0 h-1" />
       <span className="w-24 shrink-0 text-right font-mono text-[10px] tabular-nums text-text-tertiary">
-        {Math.round(pair.degree * 100)}% · {count(pair.shared, 'commit')}
+        {Math.round(pair.degree * 100)}% · {t('diff.count.commits', { count: pair.shared })}
       </span>
     </div>
   );
@@ -331,7 +340,7 @@ function OwnerRow({ name, mainOf, share }: Owner) {
       <span className="w-44 shrink-0 truncate text-[12px] text-text-secondary">{name}</span>
       <Track value={share} className="flex-1 h-1" />
       <span className="w-36 shrink-0 text-right font-mono text-[10px] tabular-nums text-text-tertiary">
-        main author of {count(mainOf, 'file')}
+        {t('diff.analysis.mainAuthorOf', { count: mainOf })}
       </span>
     </div>
   );

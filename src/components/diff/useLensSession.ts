@@ -6,6 +6,7 @@ import type { LensSummary } from '../../lens/config';
 import { resolveLens, type ResolvedGroup } from '../../lens/lens';
 import { useProjectStore } from '../../stores/projectStore';
 import { describeError } from '../../utils/describeError';
+import { t } from '../../i18n';
 
 const lensLog = log.scope('lens');
 
@@ -175,14 +176,14 @@ export function useLensSession(source: LensSource, diffs: Map<string, FileDiff |
       try {
         const result = await sourceRef.current.write(pick.id);
         if (!result.success) {
-          useProjectStore.getState().addToast(result.error ?? `“${pick.name}” could not read this change`, 'error');
+          useProjectStore.getState().addToast(result.error ?? t('diff.lens.runFailed', { name: pick.name }), 'error');
           return;
         }
         // Read back here rather than waited for on the push, which exists for the
         // other writer: an agent over the CLI, in a process this cannot see.
         if (sourceRef.current.key === at) await refresh(true);
       } catch (error) {
-        useProjectStore.getState().addToast(`Could not write the lens: ${describeError(error)}`, 'error');
+        useProjectStore.getState().addToast(t('diff.lens.writeFailed', { error: describeError(error) }), 'error');
       } finally {
         setRun(at, null);
       }

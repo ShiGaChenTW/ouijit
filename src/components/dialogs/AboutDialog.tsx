@@ -3,6 +3,7 @@ import { DialogOverlay } from './DialogOverlay';
 import { Icon } from '../terminal/Icon';
 import { OuijitLogotype } from '../OuijitLogotype';
 import { WEBSITE_URL, DOCS_URL, REPO_URL } from '../../constants/links';
+import { t } from '../../i18n';
 
 interface AboutDialogProps {
   version: string;
@@ -37,10 +38,10 @@ export function AboutDialog({ version, onClose }: AboutDialogProps) {
     <DialogOverlay visible={visible} onDismiss={dismiss} maxWidth={340}>
       <div className="flex flex-col items-center text-center">
         <OuijitLogotype className="w-[150px] h-auto" />
-        <p className="mt-3 text-xs text-text-tertiary">Version {version}</p>
+        <p className="mt-3 text-xs text-text-tertiary">{t('projectSettings.about.version', { version })}</p>
         <div className="flex flex-wrap justify-center gap-2 mt-5">
-          <LinkPill icon="globe-simple" label="Website" url={WEBSITE_URL} />
-          <LinkPill icon="file-text" label="Docs" url={DOCS_URL} />
+          <LinkPill icon="globe-simple" label={t('projectSettings.about.website')} url={WEBSITE_URL} />
+          <LinkPill icon="file-text" label={t('projectSettings.about.docs')} url={DOCS_URL} />
           <LinkPill icon="github-logo" label="GitHub" url={REPO_URL} />
         </div>
       </div>

@@ -3,9 +3,10 @@
  * GitHub from the panel's Review menu and from the CLI/REST path, so both read
  * this: the panel as the disabled reason, main as the error.
  *
- * Leaf module with one type-only import, so the renderer can import it.
+ * Leaf module importing only i18n and a type, so the renderer can import it.
  */
 
+import { t } from '../i18n';
 import type { ReviewEvent } from './types';
 
 /**
@@ -22,15 +23,15 @@ export function reviewSubmitProblem(
   unplaceable = 0,
 ): string | null {
   if (event === 'COMMENT' && inlineComments === 0 && !body.trim()) {
-    return 'Nothing to submit — add a comment or a review body first.';
+    return t('github.review.problem.empty');
   }
   if (unplaceable > 0) {
-    return `${unplaceable} ${unplaceable === 1 ? 'comment is' : 'comments are'} on code no longer in the diff. GitHub would reject the whole review — discard or rewrite ${unplaceable === 1 ? 'it' : 'them'} first.`;
+    return t('github.review.problem.unplaceable', { count: unplaceable });
   }
   // GitHub takes a wordless review when it approves or carries inline
   // comments, and refuses a wordless REQUEST_CHANGES with a 422.
   if (event === 'REQUEST_CHANGES' && !body.trim()) {
-    return 'GitHub needs a summary to request changes. Write one, or comment instead.';
+    return t('github.review.problem.needsSummary');
   }
   return null;
 }

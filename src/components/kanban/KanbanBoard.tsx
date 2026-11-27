@@ -41,14 +41,10 @@ import { ensureWorktree } from '../../services/worktreeRecovery';
 import { Icon } from '../terminal/Icon';
 import { buildChainMap, isDescendantOf } from '../../utils/taskChain';
 import { focusTerminal, openTaskShell } from '../navigation';
+import { t } from '../../i18n';
 
 const COLUMN_ORDER: TaskStatus[] = ['todo', 'in_progress', 'in_review', 'done'];
-const COLUMNS: { status: TaskStatus; label: string }[] = COLUMN_ORDER.map((status) => ({
-  status,
-  label: STATUS_LABELS[status],
-}));
-
-const COLUMN_IDS: Set<string> = new Set(COLUMNS.map((c) => c.status));
+const COLUMN_IDS: Set<string> = new Set(COLUMN_ORDER);
 const TRASH_ID = 'trash-zone';
 
 const isMac = navigator.platform.toLowerCase().includes('mac');
@@ -113,7 +109,7 @@ export function KanbanBoard({ projectPath, onTerminalOpened }: KanbanBoardProps)
   useEffect(() => {
     if (activeTask) return; // Don't clobber during drag
     const grouped: Record<string, TaskWithWorkspace[]> = {};
-    for (const col of COLUMNS) grouped[col.status] = [];
+    for (const status of COLUMN_ORDER) grouped[status] = [];
     for (const task of storeTasks) {
       if (grouped[task.status]) grouped[task.status].push(task);
     }
@@ -347,7 +343,7 @@ export function KanbanBoard({ projectPath, onTerminalOpened }: KanbanBoardProps)
         if (result.success) {
           loadTasks(projectPath);
         } else {
-          useProjectStore.getState().addToast(result.error || 'Failed to link tasks', 'error');
+          useProjectStore.getState().addToast(result.error || t('kanban.linkFailed'), 'error');
         }
         return;
       }
@@ -374,12 +370,14 @@ export function KanbanBoard({ projectPath, onTerminalOpened }: KanbanBoardProps)
           await Promise.allSettled(multiDragTasks.map((n) => window.api.task.trash(projectPath, n)));
           loadTasks(projectPath);
           useProjectStore.getState().clearSelection();
-          useProjectStore.getState().addToast(`Moved ${multiDragTasks.length} tasks to trash`, 'success');
+          useProjectStore
+            .getState()
+            .addToast(t('kanban.tasksMovedToTrash', { count: multiDragTasks.length }), 'success');
         } else {
           const taskNum = parseInt(activeId.replace('task-', ''), 10);
           await window.api.task.trash(projectPath, taskNum);
           loadTasks(projectPath);
-          useProjectStore.getState().addToast('Task moved to trash', 'success');
+          useProjectStore.getState().addToast(t('kanban.taskMovedToTrash'), 'success');
         }
         return;
       }
@@ -530,7 +528,7 @@ export function KanbanBoard({ projectPath, onTerminalOpened }: KanbanBoardProps)
       const mod = isMac ? event.metaKey : event.ctrlKey;
       const store = useProjectStore.getState();
       if (event.shiftKey && store.selectionAnchor != null) {
-        const allOrdered = COLUMNS.flatMap((col) => (items[col.status] ?? []).map((t) => t.taskNumber));
+        const allOrdered = COLUMN_ORDER.flatMap((status) => (items[status] ?? []).map((task) => task.taskNumber));
         store.selectTaskRange(taskNumber, allOrdered);
       } else if (mod || event.shiftKey) {
         store.toggleTaskSelection(taskNumber);
@@ -601,22 +599,22 @@ export function KanbanBoard({ projectPath, onTerminalOpened }: KanbanBoardProps)
           onOpenHelp={() => useAppStore.getState().setHelpDialogOpen(true)}
         />
         <div className="flex flex-1 min-h-0" style={{ overflowX: 'auto', overflowY: 'hidden' }}>
-          {COLUMNS.map((col) => {
+          {COLUMN_ORDER.map((status) => {
             const hookActive =
-              (col.status === 'in_progress' && !!(projectHooks.start || projectHooks.continue)) ||
-              (col.status === 'in_review' && !!projectHooks.review) ||
-              (col.status === 'done' && !!projectHooks.done);
+              (status === 'in_progress' && !!(projectHooks.start || projectHooks.continue)) ||
+              (status === 'in_review' && !!projectHooks.review) ||
+              (status === 'done' && !!projectHooks.done);
 
             return (
               <KanbanColumn
-                key={col.status}
-                status={col.status}
-                label={col.label}
-                tasks={items[col.status] ?? []}
+                key={status}
+                status={status}
+                label={STATUS_LABELS[status]}
+                tasks={items[status] ?? []}
                 projectPath={projectPath}
                 chainMap={chainMap}
                 settingUpTaskNumbers={startingTaskNumbers}
-                onAddTask={col.status === 'todo' ? handleAddTask : undefined}
+                onAddTask={status === 'todo' ? handleAddTask : undefined}
                 onRenameTask={handleRenameTask}
                 onUpdateDescription={handleUpdateDescription}
                 onOpenTerminal={handleOpenTerminal}
@@ -706,7 +704,7 @@ const KanbanTrashZone = forwardRef<HTMLDivElement, { visible: boolean; isOver: b
       <div className="[&>svg]:w-6 [&>svg]:h-6">
         <Icon name="trash" />
       </div>
-      <span className="text-xs font-medium whitespace-nowrap">Move to Trash</span>
+      <span className="text-xs font-medium whitespace-nowrap">{t('kanban.moveToTrash')}</span>
     </div>
   );
 });

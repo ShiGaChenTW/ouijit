@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { TaskWithWorkspace } from '../../types';
 import { DialogOverlay } from './DialogOverlay';
+import { t } from '../../i18n';
 
 interface MissingWorktreeDialogProps {
   task: TaskWithWorkspace;
@@ -26,31 +27,35 @@ export function MissingWorktreeDialog({ task, branchExists, onClose }: MissingWo
   return (
     <DialogOverlay visible={visible} onDismiss={() => dismiss(null)} maxWidth={420}>
       <h2 data-testid="dialog-title" className="text-lg font-semibold text-text-primary mb-4 text-center">
-        Worktree Not Found
+        {t('projectSettings.missingWorktree.title')}
       </h2>
       <p className="text-sm text-text-secondary text-center">
         {task.worktreePath ? (
           <>
-            The worktree directory for &ldquo;<strong className="text-text-primary">{task.name}</strong>&rdquo; no
-            longer exists on disk.
+            {t('projectSettings.missingWorktree.gone.before')}
+            <strong className="text-text-primary">{task.name}</strong>
+            {t('projectSettings.missingWorktree.gone.after')}
           </>
         ) : (
           <>
-            No worktree has been created for &ldquo;<strong className="text-text-primary">{task.name}</strong>&rdquo;.
+            {t('projectSettings.missingWorktree.none.before')}
+            <strong className="text-text-primary">{task.name}</strong>
+            {t('projectSettings.missingWorktree.none.after')}
           </>
         )}
       </p>
       {task.branch && (
         <p className="text-xs text-text-secondary/70 text-center mt-1">
-          Branch: <code className="font-mono">{task.branch}</code>
+          {t('projectSettings.missingWorktree.branch')}
+          <code className="font-mono">{task.branch}</code>
         </p>
       )}
       <div className="flex gap-2 justify-end mt-4 items-center">
         <button data-testid="dialog-cancel" className="btn-secondary" onClick={() => dismiss(null)}>
-          Cancel
+          {t('projectSettings.common.cancel')}
         </button>
         <button data-testid="dialog-recover" className="btn-primary" onClick={() => dismiss('recover')}>
-          {branchExists ? 'Recreate Worktree' : 'Create Worktree'}
+          {branchExists ? t('projectSettings.missingWorktree.recreate') : t('projectSettings.missingWorktree.create')}
         </button>
       </div>
     </DialogOverlay>

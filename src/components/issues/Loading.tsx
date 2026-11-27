@@ -1,4 +1,6 @@
-export function Loading({ label = 'Loading' }: { label?: string }) {
+import { t } from '../../i18n';
+
+export function Loading({ label = t('github.common.loading') }: { label?: string }) {
   return (
     <div className="flex-1 flex items-center justify-center py-16" role="status" aria-label={label}>
       <span

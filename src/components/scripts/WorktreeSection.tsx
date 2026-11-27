@@ -4,6 +4,7 @@ import { useWorktreeSettingsStore, type WorktreeMode } from '../../stores/worktr
 import { MenuDivider, MenuItem, MenuPopover } from '../ui/Menu';
 import { Icon } from '../terminal/Icon';
 import { MAX_BASE_ROWS, searchDiffBases } from '../diff/diffBaseGroups';
+import { t } from '../../i18n';
 
 interface WorktreeSectionProps {
   projectPath: string;
@@ -15,18 +16,16 @@ interface ModeOption {
   description: string;
 }
 
-const MODE_OPTIONS: ModeOption[] = [
+const modeOptions = (): ModeOption[] => [
   {
     value: 'quick-start',
-    label: 'Quick start',
-    description:
-      'Instant, ready-to-go worktree. Gitignored files (deps, configs, secrets) are copied via Copy-on-Write. Less control over what ends up in the worktree.',
+    label: t('projectSettings.worktree.quickStart.label'),
+    description: t('projectSettings.worktree.quickStart.description'),
   },
   {
     value: 'clean-checkout',
-    label: 'Clean checkout',
-    description:
-      'Just `git worktree add`. Only tracked files appear in the worktree. Configure your setup using the Start hook below.',
+    label: t('projectSettings.worktree.cleanCheckout.label'),
+    description: t('projectSettings.worktree.cleanCheckout.description'),
   },
 ];
 
@@ -41,7 +40,7 @@ export function WorktreeSection({ projectPath }: WorktreeSectionProps) {
   return (
     <div className="flex flex-col gap-3">
       <div className="glass-bevel relative border border-bezel rounded-[14px] overflow-hidden divide-y divide-separator bg-terminal-bg">
-        {MODE_OPTIONS.map((option) => (
+        {modeOptions().map((option) => (
           <ModeRow
             key={option.value}
             label={option.label}
@@ -53,9 +52,9 @@ export function WorktreeSection({ projectPath }: WorktreeSectionProps) {
       </div>
       <div className="glass-bevel relative border border-bezel rounded-[14px] bg-terminal-bg flex items-center gap-4 px-4 py-3">
         <span className="flex-1 min-w-0">
-          <span className="block text-sm text-text-primary">Branch from</span>
+          <span className="block text-sm text-text-primary">{t('projectSettings.worktree.branchFrom.label')}</span>
           <span className="block text-xs text-text-tertiary mt-0.5">
-            Where new tasks start. A remote branch is fetched first.
+            {t('projectSettings.worktree.branchFrom.description')}
           </span>
         </span>
         <BasePicker projectPath={projectPath} />
@@ -64,7 +63,6 @@ export function WorktreeSection({ projectPath }: WorktreeSectionProps) {
   );
 }
 
-const CHECKED_OUT = 'Checked-out branch';
 const NO_BASES: DiffBases = { refs: [], upstream: null, defaultRemote: null, lastFetch: null };
 
 function BasePicker({ projectPath }: { projectPath: string }) {
@@ -113,7 +111,9 @@ function BasePicker({ projectPath }: { projectPath: string }) {
           className="btn-secondary btn-compact shrink-0 max-w-[14rem] flex items-center gap-1.5"
           onClick={() => setOpen(!open)}
         >
-          <span className={`truncate ${base ? 'font-mono text-[13px]' : ''}`}>{base ?? CHECKED_OUT}</span>
+          <span className={`truncate ${base ? 'font-mono text-[13px]' : ''}`}>
+            {base ?? t('projectSettings.worktree.checkedOut')}
+          </span>
           <Icon name="caret-down" className="w-3 h-3 shrink-0" />
         </button>
       )}
@@ -132,7 +132,7 @@ function BasePicker({ projectPath }: { projectPath: string }) {
               }
               if (e.key === 'Enter' && rows.length > 0) choose(rows[0]);
             }}
-            placeholder="Find a branch"
+            placeholder={t('projectSettings.worktree.findBranch')}
             className="flex-1 min-w-0 bg-transparent border-none outline-none text-sm text-text-primary placeholder:text-text-tertiary"
           />
         </label>
@@ -140,17 +140,25 @@ function BasePicker({ projectPath }: { projectPath: string }) {
     >
       {!query && (
         <>
-          <MenuItem label={CHECKED_OUT} selected={base == null} onClick={() => choose(null)} />
+          <MenuItem
+            label={t('projectSettings.worktree.checkedOut')}
+            selected={base == null}
+            onClick={() => choose(null)}
+          />
           {rows.length > 0 && <MenuDivider />}
         </>
       )}
       {rows.slice(0, MAX_BASE_ROWS).map((ref) => (
         <MenuItem key={ref} label={ref} selected={ref === base} onClick={() => choose(ref)} />
       ))}
-      {query && rows.length === 0 && <div className="px-2.5 py-1.5 text-sm text-text-tertiary">No branch matches</div>}
+      {query && rows.length === 0 && (
+        <div className="px-2.5 py-1.5 text-sm text-text-tertiary">{t('projectSettings.worktree.noMatch')}</div>
+      )}
       {rows.length > MAX_BASE_ROWS && (
         <div className="px-2.5 py-1.5 text-[11px] text-text-tertiary">
-          +{rows.length - MAX_BASE_ROWS} more{query ? ' matching' : ' — type to filter'}
+          {t(query ? 'projectSettings.worktree.moreMatching' : 'projectSettings.worktree.moreToFilter', {
+            count: rows.length - MAX_BASE_ROWS,
+          })}
         </div>
       )}
     </MenuPopover>

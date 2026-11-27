@@ -5,6 +5,7 @@ import { LensAgentRow } from '../scripts/LensAgentRow';
 import { Icon } from '../terminal/Icon';
 import { Tooltip } from '../ui/Tooltip';
 import { DialogOverlay } from './DialogOverlay';
+import { t } from '../../i18n';
 
 interface LensDialogProps {
   projectPath: string;
@@ -31,16 +32,12 @@ export function LensDialog({ projectPath, onRun, running, onClose }: LensDialogP
       <div className="space-y-5">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-text-primary">
           <Icon name="aperture" className="w-5 h-5 text-accent" />
-          Lenses
-          <Tooltip
-            text="A lens groups a diff into named parts, so you review by change instead of by file. It works on any diff in the project."
-            wrapAt={280}
-            placement="bottom-start"
-          >
+          {t('projectSettings.lens.dialogTitle')}
+          <Tooltip text={t('projectSettings.lens.about')} wrapAt={280} placement="bottom-start">
             <span
               tabIndex={0}
               role="note"
-              aria-label="What a lens is"
+              aria-label={t('projectSettings.lens.aboutLabel')}
               className="text-text-tertiary hover:text-text-secondary focus-visible:text-text-secondary transition-colors duration-150"
             >
               <Icon name="info" className="w-4 h-4" />
@@ -61,7 +58,7 @@ export function LensDialog({ projectPath, onRun, running, onClose }: LensDialogP
           <LensAgentRow projectPath={projectPath} />
           <div className="flex-1" />
           <button className={QUIET_BUTTON} onClick={dismiss}>
-            Done
+            {t('projectSettings.lens.done')}
           </button>
         </div>
       </div>

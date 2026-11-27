@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react';
+import { t } from '../../i18n';
 
 export interface HookRowViewProps {
   label: string;
@@ -18,7 +19,7 @@ export interface HookRowViewProps {
  * and by the marketing site's Automation demo.
  */
 export function HookRowView({ label, description, command, sandboxLabel, onAction, actionLabel }: HookRowViewProps) {
-  const buttonLabel = actionLabel ?? (command ? 'Edit' : '+ Configure');
+  const buttonLabel = actionLabel ?? t(command ? 'projectSettings.common.edit' : 'projectSettings.common.configure');
   return (
     <div className="group flex items-center gap-3 px-3 py-2 hover:bg-ink/[0.04] transition-colors duration-100">
       <div className="flex-1 min-w-0">

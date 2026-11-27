@@ -8,6 +8,7 @@ import { Dot, Section, TaskFact } from './Sections';
 import { Tab, TabBar } from './Tabs';
 import { TimelineEntries } from './TimelineEntries';
 import { since } from './since';
+import { t } from '../../i18n';
 
 interface IssueDetailViewProps {
   title: string;
@@ -100,10 +101,10 @@ export function IssueDetailView({
         tabs={
           <TabBar className="mx-auto shrink-0 self-stretch items-center">
             <Tab active={pane === 'summary'} onClick={() => setPane('summary')}>
-              Summary
+              {t('github.common.summary')}
             </Tab>
             <Tab active={pane === 'timeline'} count={timeline.length} onClick={() => setPane('timeline')}>
-              Timeline
+              {t('github.common.timeline')}
             </Tab>
           </TabBar>
         }
@@ -118,7 +119,7 @@ export function IssueDetailView({
                 <Avatar login={author} url={authorAvatarUrl} size={22} />
                 <span className="text-text-primary">{author}</span>
                 <Dot />
-                <span>opened {since(createdAt)}</span>
+                <span>{t('github.issue.opened', { since: since(createdAt) })}</span>
                 <Dot />
                 <span>{identifier}</span>
                 <Dot />
@@ -131,25 +132,25 @@ export function IssueDetailView({
                 task={linkedTask}
                 openTaskLabel={openTaskLabel}
                 onOpenTask={onOpenTask}
-                createLabel="Create task"
-                createTitle="Create a task from this issue"
-                {...(creatingTask && { creatingLabel: 'Creating task…' })}
+                createLabel={t('github.common.createTask')}
+                createTitle={t('github.issue.createTaskTitle')}
+                {...(creatingTask && { creatingLabel: t('github.common.creatingTask') })}
                 onCreate={onCreateTask}
               />
               {facts}
             </dl>
 
-            <Section label="Description" defaultOpen>
+            <Section label={t('github.common.description')} defaultOpen>
               {body.trim() ? (
                 <Markdown body={body} />
               ) : (
-                <p className="text-[15px] text-text-tertiary">No description was written</p>
+                <p className="text-[15px] text-text-tertiary">{t('github.common.noDescription')}</p>
               )}
             </Section>
 
-            <Section label="Comments" count={comments.length} defaultOpen>
+            <Section label={t('github.fact.comments')} count={comments.length} defaultOpen>
               <div className="flex flex-col gap-5">
-                <TimelineEntries items={comments} empty="No comments yet" />
+                <TimelineEntries items={comments} empty={t('github.common.noCommentsYet')} />
                 {drafts}
                 {composer}
               </div>
@@ -160,10 +161,10 @@ export function IssueDetailView({
             <section className="flex flex-col gap-5">
               {timeline.length > 0 && (
                 <h2 className="text-[19px] font-medium text-text-primary pb-2.5 border-b border-ink/[0.08]">
-                  Timeline
+                  {t('github.common.timeline')}
                 </h2>
               )}
-              <TimelineEntries items={timeline} empty="Nothing has been said about this issue" />
+              <TimelineEntries items={timeline} empty={t('github.issue.empty')} />
             </section>
             {drafts}
             {composer}

@@ -26,6 +26,7 @@ import {
   type TaskMetadata,
 } from './db';
 import { fetchDiffBase, mergeWorktreeBranch } from './git';
+import { t } from './i18n';
 
 const worktreeLog = getLogger().scope('worktree');
 
@@ -472,27 +473,27 @@ export async function validateBranchName(
   branchName: string,
 ): Promise<{ valid: boolean; error?: string }> {
   if (!branchName) {
-    return { valid: false, error: 'Branch name is required' };
+    return { valid: false, error: t('system.branch.required') };
   }
 
   if (branchName.length > 100) {
-    return { valid: false, error: 'Branch name must be 100 characters or less' };
+    return { valid: false, error: t('system.branch.tooLong') };
   }
 
   if (branchName === 'HEAD') {
-    return { valid: false, error: 'HEAD is a reserved name' };
+    return { valid: false, error: t('system.branch.reserved') };
   }
 
   try {
     await execAsync(`git check-ref-format --branch ${shellEscape(branchName)}`, { cwd: projectPath });
   } catch {
-    return { valid: false, error: 'Invalid branch name' };
+    return { valid: false, error: t('system.branch.invalid') };
   }
 
   try {
     const { stdout } = await execAsync(`git branch --list ${shellEscape(branchName)}`, { cwd: projectPath });
     if (stdout.trim()) {
-      return { valid: false, error: 'Branch already exists' };
+      return { valid: false, error: t('system.branch.exists') };
     }
   } catch {
     // If git branch --list fails, skip conflict check
@@ -914,8 +915,8 @@ export function recoverTaskWorktree(projectPath: string, taskNumber: number): Pr
 async function recoverTaskWorktreeImpl(projectPath: string, taskNumber: number): Promise<TaskWorktreeResult> {
   try {
     const task = await getTaskByNumber(projectPath, taskNumber);
-    if (!task) return { success: false, error: 'Task not found' };
-    if (!task.branch) return { success: false, error: 'Task has no branch' };
+    if (!task) return { success: false, error: t('system.task.notFound') };
+    if (!task.branch) return { success: false, error: t('system.task.noBranch') };
 
     worktreeLog.info('recovering', { taskNumber, branch: task.branch, oldPath: task.worktreePath });
 
@@ -926,7 +927,7 @@ async function recoverTaskWorktreeImpl(projectPath: string, taskNumber: number):
     try {
       await execAsync(`git rev-parse --verify refs/heads/${shellEscape(task.branch)}`, { cwd: projectPath });
     } catch {
-      return { success: false, error: 'Branch not found' };
+      return { success: false, error: t('system.branch.notFound') };
     }
 
     // Check if the branch is already checked out in another worktree
@@ -989,7 +990,7 @@ async function recoverTaskWorktreeImpl(projectPath: string, taskNumber: number):
     return { success: true, task: updated || undefined, worktreePath };
   } catch (error) {
     worktreeLog.error('recover failed', { taskNumber, error: error instanceof Error ? error.message : String(error) });
-    return { success: false, error: error instanceof Error ? error.message : 'Failed to recover worktree' };
+    return { success: false, error: error instanceof Error ? error.message : t('system.worktree.recoverFailed') };
   }
 }
 
@@ -1014,7 +1015,7 @@ export async function shipWorktree(
       if (status.trim().length > 0) {
         return {
           success: false,
-          error: 'Uncommitted changes in worktree. Commit or stash first.',
+          error: t('system.worktree.uncommitted'),
         };
       }
     } catch {

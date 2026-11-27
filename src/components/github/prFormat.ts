@@ -1,6 +1,7 @@
 /** Presentation helpers for pull request state, checks, and reviews. */
 
 import type { PullRequestSummary } from '../../github/types';
+import { t } from '../../i18n';
 
 export interface StateBadge {
   label: string;
@@ -14,7 +15,7 @@ export interface StateBadge {
 export function stateBadge(pr: Pick<PullRequestSummary, 'state' | 'isDraft'>): StateBadge {
   if (pr.state === 'merged') {
     return {
-      label: 'Merged',
+      label: t('github.state.merged'),
       icon: 'git-merge',
       className: 'bg-vcs-renamed/15 text-vcs-renamed',
       tone: 'text-vcs-renamed',
@@ -22,7 +23,7 @@ export function stateBadge(pr: Pick<PullRequestSummary, 'state' | 'isDraft'>): S
   }
   if (pr.state === 'closed') {
     return {
-      label: 'Closed',
+      label: t('github.state.closed'),
       icon: 'x-circle',
       className: 'bg-vcs-deleted/15 text-vcs-deleted',
       tone: 'text-vcs-deleted',
@@ -30,14 +31,14 @@ export function stateBadge(pr: Pick<PullRequestSummary, 'state' | 'isDraft'>): S
   }
   if (pr.isDraft) {
     return {
-      label: 'Draft',
+      label: t('github.state.draft'),
       icon: 'git-pull-request',
       className: 'bg-ink/[0.08] text-ink/50',
       tone: 'text-text-tertiary',
     };
   }
   return {
-    label: 'Open',
+    label: t('github.state.open'),
     icon: 'git-pull-request',
     className: 'bg-vcs-added/15 text-vcs-added',
     tone: 'text-vcs-added',
@@ -90,12 +91,12 @@ export function checkRunAppearance(
 export function reviewStateLabel(state: string | undefined): string {
   switch (state) {
     case 'APPROVED':
-      return 'approved these changes';
+      return t('github.review.approved');
     case 'CHANGES_REQUESTED':
-      return 'requested changes';
+      return t('github.review.changesRequested');
     case 'DISMISSED':
-      return 'had their review dismissed';
+      return t('github.review.dismissed');
     default:
-      return 'reviewed';
+      return t('github.review.reviewed');
   }
 }

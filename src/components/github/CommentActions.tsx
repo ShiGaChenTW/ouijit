@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { CommentKind } from '../../github/types';
 import { useGithubStore } from '../../stores/githubStore';
 import { useProjectStore } from '../../stores/projectStore';
+import { t } from '../../i18n';
 
 interface CommentActionsProps {
   url?: string;
@@ -27,7 +28,7 @@ export function CommentActions({ url, deletable }: CommentActionsProps) {
     try {
       const result = await window.api.github.deleteComment(projectPath, deletable.kind, deletable.commentId);
       if (!result.success) {
-        useProjectStore.getState().addToast(result.error ?? 'Could not delete the comment', 'error');
+        useProjectStore.getState().addToast(result.error ?? t('github.comment.deleteFailed'), 'error');
         setConfirming(false);
         return;
       }
@@ -45,14 +46,18 @@ export function CommentActions({ url, deletable }: CommentActionsProps) {
     >
       {confirming ? (
         <>
-          <span>Delete this comment?</span>
-          <Action label={busy ? 'Deleting…' : 'Delete'} danger onClick={() => void remove()} />
-          <Action label="Cancel" onClick={() => setConfirming(false)} />
+          <span>{t('github.comment.confirmDelete')}</span>
+          <Action
+            label={busy ? t('github.common.deleting') : t('github.common.delete')}
+            danger
+            onClick={() => void remove()}
+          />
+          <Action label={t('github.common.cancel')} onClick={() => setConfirming(false)} />
         </>
       ) : (
         <>
-          {url && <Action label="View on GitHub" onClick={() => void window.api.openExternal(url)} />}
-          {deletable && <Action label="Delete" onClick={() => setConfirming(true)} />}
+          {url && <Action label={t('github.common.viewOnGithub')} onClick={() => void window.api.openExternal(url)} />}
+          {deletable && <Action label={t('github.common.delete')} onClick={() => setConfirming(true)} />}
         </>
       )}
     </span>

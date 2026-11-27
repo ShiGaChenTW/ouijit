@@ -1,4 +1,5 @@
 import type { LeverId } from '../../analysis/advice';
+import { t } from '../../i18n';
 import type { HotspotTier } from '../../analysis/types';
 
 /** How hot a file runs, as a colour: `chip` tints a filled badge, `glyph` a bare icon. */
@@ -20,7 +21,7 @@ export const LEVER_ICON: Record<LeverId, string> = {
 
 /** Rank as a percentile: 1 is the top of the project, 0 the bottom. */
 function topPercent(rank: number): string {
-  return `top ${Math.max(1, Math.round((1 - rank) * 100))}%`;
+  return t('diff.analysis.topPercent', { percent: Math.max(1, Math.round((1 - rank) * 100)) });
 }
 
 /**
@@ -136,7 +137,7 @@ export function OwnershipBar({ topAuthors }: { topAuthors: Array<{ name: string;
         {rest > OWNER_REST_MIN && (
           <span className="flex items-center gap-1.5">
             <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${OWNER_REST}`} />
-            others
+            {t('diff.analysis.others')}
           </span>
         )}
       </div>

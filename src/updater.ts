@@ -3,6 +3,7 @@ import { getLogger } from './logger';
 import { typedPush } from './ipc/helpers';
 import { getGlobalSetting, setGlobalSetting } from './db';
 import { semverGt } from './utils/semver';
+import { t } from './i18n';
 
 const updaterLog = getLogger().scope('updater');
 
@@ -58,12 +59,12 @@ function promptRestart(version: string | null): void {
   dialog
     .showMessageBox({
       type: 'info',
-      buttons: ['Restart', 'Later'],
+      buttons: [t('system.update.restart'), t('system.update.later')],
       defaultId: 0,
       cancelId: 1,
-      title: 'Update Ready',
-      message: version ? `Ouijit ${version} is ready to install` : 'A new version is ready to install',
-      detail: 'Restart to finish updating.',
+      title: t('system.update.title'),
+      message: version ? t('system.update.versionReady', { version }) : t('system.update.ready'),
+      detail: t('system.update.detail'),
     })
     .then(({ response }) => {
       if (response === 0) autoUpdater.quitAndInstall();

@@ -3,6 +3,7 @@ import type { LinearIssueGroups, LinearIssueSummary } from '../../linear/types';
 import type { IssueGroup, IssuePage, IssueRow } from '../../issues/types';
 import type { TaskWithWorkspace } from '../../types';
 import { stateGlyph } from '../linear/stateGlyph';
+import { t } from '../../i18n';
 
 export interface GroupInput {
   github: GithubIssueList | null;
@@ -47,7 +48,7 @@ export function linearIssueRow(issue: LinearIssueSummary, tasks: Record<string, 
     identifier: issue.identifier,
     title: issue.title,
     updatedAt: issue.updatedAt,
-    author: person?.displayName ?? 'Unassigned',
+    author: person?.displayName ?? t('github.groups.unassigned'),
     ...(person?.avatarUrl ? { authorAvatarUrl: person.avatarUrl } : {}),
     // Linear's own glyph and colour for the state, so a row reads as the
     // state it is in rather than as one more circle.
@@ -75,24 +76,29 @@ export function issueGroups({
   const linearMore = (group: 'triage' | 'started' | 'assigned' | 'cycle') =>
     linear?.next[group] != null && ({ source: 'linear', group } as const);
 
-  if (linear?.triageEnabled) add('Triage', linear.triage.map(lin), [linearMore('triage')]);
-  if (linear) add('In progress', linear.started.map(lin), [linearMore('started')]);
+  if (linear?.triageEnabled) add(t('github.groups.triage'), linear.triage.map(lin), [linearMore('triage')]);
+  if (linear) add(t('github.groups.inProgress'), linear.started.map(lin), [linearMore('started')]);
 
-  add('Assigned to you', byRecency([...(linear?.assigned ?? []).map(lin), ...(github?.assigned ?? []).map(gh)]), [
-    linearMore('assigned'),
-    github?.assignedNext != null && { source: 'github', group: 'assigned' },
-  ]);
+  add(
+    t('github.groups.assignedToYou'),
+    byRecency([...(linear?.assigned ?? []).map(lin), ...(github?.assigned ?? []).map(gh)]),
+    [linearMore('assigned'), github?.assignedNext != null && { source: 'github', group: 'assigned' }],
+  );
 
   if (linear) {
     // With no active cycle the group is everything unfinished in scope, which
     // is the mirror of the repo's group below rather than a cycle.
-    const label = linear.cycleIsFallback ? `Open in ${linearScopeName ?? 'Linear'}` : 'Current cycle';
+    const label = linear.cycleIsFallback
+      ? t('github.groups.openIn', { name: linearScopeName ?? 'Linear' })
+      : t('github.groups.currentCycle');
     add(label, linear.cycle.map(lin), [linearMore('cycle')]);
   }
 
-  add(githubSlug ? `Open on ${githubSlug}` : 'Open', (github?.open ?? []).map(gh), [
-    github?.openNext != null && { source: 'github', group: 'open' },
-  ]);
+  add(
+    githubSlug ? t('github.groups.openOn', { slug: githubSlug }) : t('github.state.open'),
+    (github?.open ?? []).map(gh),
+    [github?.openNext != null && { source: 'github', group: 'open' }],
+  );
 
   return groups;
 }

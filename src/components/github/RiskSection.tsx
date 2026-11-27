@@ -6,6 +6,7 @@ import { describeFrequency, describePartner, mainAuthorOf } from '../../analysis
 import type { DiffSignals } from '../../analysis/types';
 import { Icon } from '../terminal/Icon';
 import { Section } from '../issues/Sections';
+import { t } from '../../i18n';
 
 interface RiskRow {
   key: string;
@@ -30,7 +31,7 @@ function riskRows(signals: DiffSignals): RiskRow[] {
         key: path,
         path,
         kind: 'hotspot',
-        text: author ? `${frequency} · most edits by ${author}` : frequency,
+        text: author ? t('github.risk.mostEditsBy', { frequency, author }) : frequency,
       });
     }
     for (const partner of missing) {
@@ -38,7 +39,7 @@ function riskRows(signals: DiffSignals): RiskRow[] {
         key: `${path}\u0000${partner.path}`,
         path,
         kind: 'uncoupled',
-        text: `${describePartner(partner.path)} — not in this pull request`,
+        text: t('github.risk.notInPr', { partner: describePartner(partner.path) }),
       });
     }
   }
@@ -53,7 +54,7 @@ export function RiskSection({ detail }: { detail: PullRequestDetail }) {
   if (rows.length === 0) return null;
 
   return (
-    <Section label="Risk" count={rows.length}>
+    <Section label={t('github.risk.label')} count={rows.length}>
       <div className="py-2">
         {rows.map((row) => (
           <div key={row.key} className="flex items-center gap-2.5 px-4 py-1">

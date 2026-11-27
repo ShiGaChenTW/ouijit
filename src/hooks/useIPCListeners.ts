@@ -9,6 +9,7 @@ import {
   type TaskWithWorkspace,
 } from '../types';
 import { useProjectStore } from '../stores/projectStore';
+import { t } from '../i18n';
 import { useTerminalStore } from '../stores/terminalStore';
 import { projectDefaultSandbox, refreshProjectData } from '../stores/projectDataStore';
 import { isActiveSandbox } from '../sandbox/types';
@@ -168,10 +169,10 @@ export function useIPCListeners() {
     // App update available (Linux — macOS uses native Squirrel dialog)
     cleanups.push(
       window.api.onUpdateAvailable((info) => {
-        useProjectStore.getState().addToast(`Version ${info.version} is available`, {
+        useProjectStore.getState().addToast(t('shell.update.available', { version: info.version }), {
           type: 'info',
           persistent: true,
-          actionLabel: 'Download',
+          actionLabel: t('shell.update.download'),
           onAction: () => window.api.openExternal(info.url),
         });
       }),
@@ -179,8 +180,11 @@ export function useIPCListeners() {
 
     cleanups.push(
       window.api.onSandboxLaunchFailed(({ provider, exitCode, error }) => {
-        const reason = error ? `: ${error}` : ` (exit ${exitCode}). See the terminal output.`;
-        useProjectStore.getState().addToast(`${SANDBOX_LABELS[provider]} failed to start${reason}`, {
+        const sandbox = SANDBOX_LABELS[provider];
+        const message = error
+          ? t('shell.sandbox.launchFailed', { sandbox, error })
+          : t('shell.sandbox.launchExited', { sandbox, exitCode: exitCode ?? null });
+        useProjectStore.getState().addToast(message, {
           type: 'error',
           persistent: true,
         });
@@ -204,17 +208,12 @@ export function useIPCListeners() {
         const issueUrl = `https://github.com/ouijit/ouijit/issues/new?labels=shell-support&title=${encodeURIComponent(
           title,
         )}&body=${encodeURIComponent(body)}`;
-        useProjectStore
-          .getState()
-          .addToast(
-            `${name} isn't a fully supported shell yet. Tasks still run, but the bundled claude and ouijit commands and command status indicators may not work.`,
-            {
-              type: 'info',
-              persistent: true,
-              actionLabel: 'Open GitHub issue',
-              onAction: () => window.api.openExternal(issueUrl),
-            },
-          );
+        useProjectStore.getState().addToast(t('shell.shellUnsupported', { name }), {
+          type: 'info',
+          persistent: true,
+          actionLabel: t('shell.shellUnsupported.request'),
+          onAction: () => window.api.openExternal(issueUrl),
+        });
       }),
     );
 

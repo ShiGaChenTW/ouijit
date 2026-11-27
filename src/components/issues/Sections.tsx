@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import type { TaskWithWorkspace } from '../../types';
 import { Icon } from '../terminal/Icon';
 import { STATUS_LABELS } from '../kanban/statusLabels';
+import { t } from '../../i18n';
 
 export function Dot() {
   return <span className="text-text-tertiary opacity-60">·</span>;
@@ -43,7 +44,7 @@ export function TaskFact({
   onCreate: () => void;
 }) {
   return (
-    <Fact icon="user-circle" label="Task">
+    <Fact icon="user-circle" label={t('github.fact.task')}>
       {creatingLabel ? (
         <span role="status" className="flex items-center gap-2 text-[15px] text-text-secondary">
           <Spinner />

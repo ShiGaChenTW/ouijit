@@ -32,11 +32,7 @@ import { AnalysisChip, worthAChip } from '../diff/AnalysisChip';
 import type { FileAnalysis } from '../../analysis/types';
 
 import { Loading } from '../issues/Loading';
-
-/** Nothing reaches GitHub until the review is submitted as a batch. */
-const DRAFT_HINT = 'Saved locally until you submit the review.';
-
-const UNPLACEABLE_HINT = 'The code this was written on is not in the diff any more. Sending will fail the review.';
+import { t } from '../../i18n';
 
 /** Passes the analysis through unchanged, so `FileSection`'s memo still holds. */
 function chipworthy(analysis: FileAnalysis | undefined): FileAnalysis | undefined {
@@ -122,9 +118,9 @@ const FileSection = memo(function FileSection({
           {file.oldPath && (
             <span
               className="shrink-0 font-mono text-[11px] text-text-tertiary truncate"
-              title={`Renamed from ${file.oldPath}`}
+              title={t('github.files.renamedFrom', { path: file.oldPath })}
             >
-              from {file.oldPath}
+              {t('github.files.from', { path: file.oldPath })}
             </span>
           )}
           {analysis && <AnalysisChip signal={analysis.signal} missing={analysis.missing} />}
@@ -151,7 +147,7 @@ const FileSection = memo(function FileSection({
         collapsed={viewed}
         sectionId={sectionId}
         onCollapsedChange={setViewed}
-        collapseLabel="Viewed"
+        collapseLabel={t('github.files.viewed')}
       />
     </DeferredMount>
   );
@@ -257,7 +253,7 @@ export function FilesSection({ projectPath, detail, order, groups, revealing }: 
         });
       } catch (error) {
         // Leave the box open: closing it on a failed save discards the text.
-        useProjectStore.getState().addToast(`Could not save the comment: ${describeError(error)}`, 'error');
+        useProjectStore.getState().addToast(t('github.files.saveFailed', { error: describeError(error) }), 'error');
         return;
       }
       useGithubStore.getState().setComposingAt(null);
@@ -272,7 +268,7 @@ export function FilesSection({ projectPath, detail, order, groups, revealing }: 
       try {
         await window.api.github.discardDraft(projectPath, draft.id);
       } catch (error) {
-        useProjectStore.getState().addToast(`Could not discard the comment: ${describeError(error)}`, 'error');
+        useProjectStore.getState().addToast(t('github.files.discardFailed', { error: describeError(error) }), 'error');
         return;
       }
       setEditingDraftId(null);
@@ -308,15 +304,15 @@ export function FilesSection({ projectPath, detail, order, groups, revealing }: 
               {editingDraftId === draft.id ? (
                 <InlineCommentBox
                   initialBody={draft.body}
-                  saveLabel="Update comment"
+                  saveLabel={t('github.files.updateComment')}
                   onSave={(body) => saveDraft({ id: draft.id, path, line: draft.line, side: draft.side, body })}
                   onCancel={() => setEditingDraftId(null)}
                   onDiscard={() => discardDraft(draft)}
-                  hint={draft.unplaceable ? UNPLACEABLE_HINT : DRAFT_HINT}
+                  hint={draft.unplaceable ? t('github.files.unplaceableHint') : t('github.files.draftHint')}
                 />
               ) : (
                 <InlineCommentCard
-                  label={`Unsent comment · ${describeLines(draft.startLine, draft.line)}`}
+                  label={t('github.files.unsentComment', { lines: describeLines(draft.startLine, draft.line) })}
                   body={draft.body}
                   onClick={() => setEditingDraftId(draft.id)}
                 />
@@ -336,7 +332,7 @@ export function FilesSection({ projectPath, detail, order, groups, revealing }: 
                 })
               }
               onCancel={() => useGithubStore.getState().setComposingAt(null)}
-              hint={DRAFT_HINT}
+              hint={t('github.files.draftHint')}
             />
           )}
         </div>
@@ -432,14 +428,13 @@ export function FilesSection({ projectPath, detail, order, groups, revealing }: 
     <>
       {filesFromGit && (
         <div className="px-3 py-2 font-mono text-[11px] text-text-tertiary border-b border-separator">
-          File list read from git — GitHub&apos;s list was unavailable
-          {filesError ? `: ${filesError}` : ''}.
+          {t('github.files.fromGit', { error: filesError })}
         </div>
       )}
-      {filesLoading && files.length === 0 && <Loading label="Loading files" />}
+      {filesLoading && files.length === 0 && <Loading label={t('github.files.loading')} />}
       {!filesLoading && files.length === 0 && (
         <div className="px-3 py-8 text-center font-mono text-[11px] text-text-tertiary">
-          {filesError ?? 'No files changed'}
+          {filesError ?? t('github.files.none')}
         </div>
       )}
 
@@ -458,7 +453,7 @@ export function FilesSection({ projectPath, detail, order, groups, revealing }: 
       {orphanThreads.length > 0 && (
         <>
           <div className="px-3 py-2 font-mono text-[11px] text-text-tertiary border-t border-separator">
-            {orphanThreads.length} {orphanThreads.length === 1 ? 'thread' : 'threads'} not anchored in this diff
+            {t('github.files.orphanThreads', { count: orphanThreads.length })}
           </div>
           {orphanThreads.map((thread) => (
             <ReviewThreadView
@@ -474,7 +469,7 @@ export function FilesSection({ projectPath, detail, order, groups, revealing }: 
       {detail.changedFiles > files.length && (
         <div className="flex items-center justify-center gap-1.5 px-3 py-3 font-mono text-[11px] text-text-tertiary border-t border-separator">
           <Icon name="warning" className="w-3 h-3" />
-          Showing {files.length} of {detail.changedFiles} changed files
+          {t('github.files.partial', { shown: files.length, total: detail.changedFiles })}
         </div>
       )}
     </>

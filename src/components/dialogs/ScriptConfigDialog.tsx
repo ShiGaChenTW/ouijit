@@ -5,6 +5,7 @@ import { DialogOverlay } from './DialogOverlay';
 import { DIALOG_INPUT_CLASS, DIALOG_MONO_INPUT_CLASS } from './dialogStyles';
 import { Checkbox } from '../ui/Checkbox';
 import { scriptFromDraft } from '../scripts/scriptFromDraft';
+import { t } from '../../i18n';
 
 interface ScriptConfigDialogProps {
   projectPath: string;
@@ -48,13 +49,13 @@ export function ScriptConfigDialog({ projectPath, existing, onClose }: ScriptCon
   return (
     <DialogOverlay visible={visible} onDismiss={() => dismiss(null)}>
       <h2 className="text-lg font-semibold text-text-primary mb-4 text-center">
-        {existing ? 'Edit Script' : 'New Script'}
+        {existing ? t('projectSettings.script.editTitle') : t('projectSettings.script.newTitle')}
       </h2>
 
       <div className="mb-6 flex flex-col gap-3">
         <div className="flex flex-col gap-1">
           <label className="text-sm font-medium text-text-secondary" htmlFor="script-name">
-            Name
+            {t('projectSettings.common.name')}
           </label>
           <input
             ref={nameRef}
@@ -68,7 +69,7 @@ export function ScriptConfigDialog({ projectPath, existing, onClose }: ScriptCon
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-sm font-medium text-text-secondary" htmlFor="script-command">
-            Command
+            {t('projectSettings.common.command')}
           </label>
           <input
             id="script-command"
@@ -82,16 +83,16 @@ export function ScriptConfigDialog({ projectPath, existing, onClose }: ScriptCon
         <Checkbox
           checked={restartIfRunning}
           onChange={setRestartIfRunning}
-          label="Restart if it's already running in the task"
+          label={t('projectSettings.common.restartIfRunning')}
         />
       </div>
 
       <div className="flex gap-2 justify-end mt-4">
         <button className="btn-secondary" onClick={() => dismiss(null)}>
-          Cancel
+          {t('projectSettings.common.cancel')}
         </button>
         <button className="btn-primary" disabled={!draft || saving} onClick={() => void handleSave()}>
-          Save
+          {t('projectSettings.common.save')}
         </button>
       </div>
     </DialogOverlay>

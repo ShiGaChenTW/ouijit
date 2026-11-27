@@ -31,6 +31,7 @@ import { PanelFrame } from '../ui/PanelFrame';
 import { useEscape } from '../../hooks/useEscape';
 import { RefreshButton } from '../issues/RefreshButton';
 import { Loading } from '../issues/Loading';
+import { t } from '../../i18n';
 
 interface PullRequestsPanelProps {
   projectPath: string;
@@ -250,7 +251,8 @@ export function PullRequestsPanel({ projectPath }: PullRequestsPanelProps) {
     [githubPaging, linearPaging],
   );
   const failedToPage = useCallback(
-    (error: unknown) => useProjectStore.getState().addToast(`Couldn't load more: ${describeError(error)}`, 'error'),
+    (error: unknown) =>
+      useProjectStore.getState().addToast(t('github.panel.loadMoreFailed', { error: describeError(error) }), 'error'),
     [],
   );
   const showMoreIssues = useCallback(
@@ -300,7 +302,7 @@ export function PullRequestsPanel({ projectPath }: PullRequestsPanelProps) {
             ? await window.api.linear.taskFromIssue(projectPath, row.identifier)
             : await window.api.github.taskFromIssue(projectPath, Number(row.key));
         if (!result.success) {
-          useProjectStore.getState().addToast(result.error ?? "Couldn't create the task", 'error');
+          useProjectStore.getState().addToast(result.error ?? t('github.panel.createTaskFailed'), 'error');
           return;
         }
         await loadTasks(projectPath);
@@ -308,8 +310,14 @@ export function PullRequestsPanel({ projectPath }: PullRequestsPanelProps) {
         // Offer the jump rather than taking it: creating several tasks from a
         // list of issues in one pass is the common case.
         const created = getProjectTasks(projectPath).find((t) => t.taskNumber === result.taskNumber);
-        const from = row.source === 'github' ? `issue ${row.identifier}` : row.identifier;
-        useProjectStore.getState().addToast(`Created task #${result.taskNumber} from ${from}`, {
+        const message = t(
+          row.source === 'github' ? 'github.panel.createdFromGithubIssue' : 'github.panel.createdFromIssue',
+          {
+            task: String(result.taskNumber),
+            identifier: row.identifier,
+          },
+        );
+        useProjectStore.getState().addToast(message, {
           type: 'success',
           ...(created && project
             ? {
@@ -329,7 +337,7 @@ export function PullRequestsPanel({ projectPath }: PullRequestsPanelProps) {
     await usePanelStore.getState().whileCreating(creatingKey(projectPath, 'github-pr', number), async () => {
       const result = await window.api.github.taskFromPr(projectPath, number);
       if (!result.success || result.taskNumber == null) {
-        useProjectStore.getState().addToast(result.error ?? "Couldn't create the task", 'error');
+        useProjectStore.getState().addToast(result.error ?? t('github.panel.createTaskFailed'), 'error');
         return;
       }
       // `headRef` is a local branch the main process just created at the PR's
@@ -341,12 +349,12 @@ export function PullRequestsPanel({ projectPath }: PullRequestsPanelProps) {
         useProjectStore
           .getState()
           .addToast(
-            `Created task #${result.taskNumber}, but the worktree failed: ${start.error ?? ''}`.trim(),
+            t('github.panel.worktreeFailed', { task: result.taskNumber, error: start.error ?? '' }).trim(),
             'error',
           );
         return;
       }
-      useProjectStore.getState().addToast(`Checked out #${number} as task #${result.taskNumber}`, 'success');
+      useProjectStore.getState().addToast(t('github.panel.checkedOut', { number, task: result.taskNumber }), 'success');
       await useGithubStore.getState().loadInbox(projectPath);
     });
   }, [projectPath]);
@@ -388,7 +396,7 @@ export function PullRequestsPanel({ projectPath }: PullRequestsPanelProps) {
           <Icon name="warning" className="w-6 h-6 text-vcs-modified opacity-70" />
           <p className="text-[15px] text-text-secondary max-w-sm text-center">{error}</p>
           <button type="button" className="btn-secondary btn-compact" onClick={refresh}>
-            Try again
+            {t('github.panel.tryAgain')}
           </button>
         </Centred>
       );
@@ -398,7 +406,7 @@ export function PullRequestsPanel({ projectPath }: PullRequestsPanelProps) {
         <Centred>
           <p className="text-[15px] text-text-secondary">{detailProblem}</p>
           <button type="button" className="btn-secondary btn-compact" onClick={closeOpenItem}>
-            Close
+            {t('github.common.close')}
           </button>
         </Centred>
       );
@@ -443,13 +451,13 @@ export function PullRequestsPanel({ projectPath }: PullRequestsPanelProps) {
         />
       );
     }
-    if (detailLoading) return <Loading label="Loading pull request" />;
-    if (issueLoading || linearIssueLoading) return <Loading label="Loading issue" />;
-    if (!inbox && inboxLoading) return <Loading label="Loading pull requests" />;
+    if (detailLoading) return <Loading label={t('github.panel.loadingPr')} />;
+    if (issueLoading || linearIssueLoading) return <Loading label={t('github.panel.loadingIssue')} />;
+    if (!inbox && inboxLoading) return <Loading label={t('github.panel.loadingPrs')} />;
     return (
       <Centred>
         <Icon name="git-pull-request" className="w-8 h-8 text-text-tertiary opacity-30" />
-        <p className="text-[15px] text-text-tertiary">Pick something from the list</p>
+        <p className="text-[15px] text-text-tertiary">{t('github.panel.pickSomething')}</p>
         <span className="flex items-center gap-2 text-[13px] text-text-tertiary">
           {availability.identity ? `${availability.identity.owner}/${availability.identity.repo}` : ''}
           <RefreshButton busy={inboxLoading || issuesLoading || linearLoading} onClick={refresh} />
@@ -481,7 +489,7 @@ export function PullRequestsPanel({ projectPath }: PullRequestsPanelProps) {
             },
           })}
           loading={listView === 'issues' ? issuesLoading || linearLoading : inboxLoading}
-          {...(available ? {} : { unavailable: availability.message ?? 'GitHub is not available for this project.' })}
+          {...(available ? {} : { unavailable: availability.message ?? t('github.panel.unavailable') })}
           onShow={(next) => usePanelStore.getState().setListView(next)}
           onOpenPullRequest={(n) => void useGithubStore.getState().openPullRequest(projectPath, n)}
           onOpenTask={openLinkedTask}
@@ -520,7 +528,7 @@ export function PullRequestsPanel({ projectPath }: PullRequestsPanelProps) {
           min={SIDEBAR_MIN_WIDTH}
           max={SIDEBAR_MAX_WIDTH}
           defaultWidth={SIDEBAR_DEFAULT_WIDTH}
-          label="Resize the list"
+          label={t('github.panel.resizeList')}
         />
       )}
 
@@ -533,8 +541,8 @@ export function PullRequestsPanel({ projectPath }: PullRequestsPanelProps) {
             <SidebarToggle
               collapsed={sidebarCollapsed}
               onCollapsedChange={(collapsed) => usePanelStore.getState().setSidebarCollapsed(collapsed)}
-              hideLabel="Hide the list"
-              showLabel="Show the list"
+              hideLabel={t('github.common.hideList')}
+              showLabel={t('github.common.showList')}
               className="-ml-1"
             />
           </div>
@@ -554,16 +562,14 @@ function UnavailableNotice({ message, reason }: { message?: string; reason?: str
   return (
     <Centred>
       <Icon name="git-pull-request" className="w-8 h-8 text-text-tertiary opacity-40" />
-      <p className="text-[15px] text-text-secondary max-w-sm text-center">
-        {message ?? 'GitHub is not available for this project.'}
-      </p>
+      <p className="text-[15px] text-text-secondary max-w-sm text-center">{message ?? t('github.panel.unavailable')}</p>
       {reason === 'gh-missing' && (
         <button
           type="button"
           className="btn-secondary btn-compact"
           onClick={() => void window.api.openExternal('https://cli.github.com')}
         >
-          Get the GitHub CLI
+          {t('github.panel.getCli')}
         </button>
       )}
     </Centred>

@@ -10,6 +10,7 @@ import { trackWindowFocus, useTerminalStore } from './stores/terminalStore';
 import { useWaitingStore } from './stores/waitingStore';
 import { setTerminalLinkOpener } from './links/terminalLinkOpener';
 import { openTerminalLink } from './links/terminalLink';
+import { setLanguage } from './i18n';
 
 // Apply the cached theme before first render (no dark flash for light-mode
 // users), then reconcile with the persisted settings asynchronously.
@@ -28,5 +29,7 @@ setTerminalLinkOpener(openTerminalLink);
 
 const root = document.getElementById('root');
 if (root) {
+  setLanguage(window.api.i18n.language);
+  document.documentElement.lang = window.api.i18n.language;
   createRoot(root).render(<App />);
 }

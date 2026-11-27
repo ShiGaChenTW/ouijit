@@ -17,6 +17,7 @@ import { buildXtermTheme } from '../../theme/xtermTheme';
 import type { PtyId, PtySpawnOptions, DiffDefaults, GitFileStatus, SandboxProviderId } from '../../types';
 import { isActiveSandbox } from '../../types';
 import { notifyReady, readyBody } from '../../utils/notifications';
+import { getLanguage, t } from '../../i18n';
 import { generateId } from '../../utils/ids';
 import { useTerminalStore, type TerminalStatus } from '../../stores/terminalStore';
 import { diffBaseSettingKey } from '../../diffSource';
@@ -192,7 +193,9 @@ export function formatBranchNameForDisplay(branch: string): string {
   if (agentMatch) {
     const timestamp = parseInt(agentMatch[1], 10);
     const date = new Date(timestamp);
-    return `Untitled ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+    return t('terminal.untitledBranch', {
+      date: date.toLocaleDateString(getLanguage(), { month: 'short', day: 'numeric' }),
+    });
   }
   const namedMatch = branch.match(/^(.+)-\d{10,}$/);
   if (namedMatch) return namedMatch[1].replace(/-/g, ' ');
@@ -612,8 +615,10 @@ export class OuijitTerminal implements RegisteredTerminal {
     const result = await window.api.pty.spawn(options);
 
     if (!result.success || !result.ptyId) {
-      this.xterm.writeln(`\x1b[31mFailed to start terminal: ${result.error || 'Unknown error'}\x1b[0m`);
-      this.xterm.writeln(`\x1b[90mThis card will close in 10 seconds.\x1b[0m`);
+      this.xterm.writeln(
+        `\x1b[31m${t('terminal.startFailed', { error: result.error || t('terminal.unknownError') })}\x1b[0m`,
+      );
+      this.xterm.writeln(`\x1b[90m${t('terminal.closingSoon')}\x1b[0m`);
       return null;
     }
 

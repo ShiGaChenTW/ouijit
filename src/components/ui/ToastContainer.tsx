@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom';
 import { useProjectStore } from '../../stores/projectStore';
 import { Icon } from '../terminal/Icon';
 import { WaitingToasts } from '../waiting/WaitingToasts';
+import { t } from '../../i18n';
 
 /**
  * Per-type leading badge: a tinted circle with a Phosphor glyph. Success and
@@ -55,7 +56,7 @@ export function ToastContainer() {
               <button
                 className="ml-0.5 shrink-0 flex items-center justify-center w-5 h-5 rounded-full text-text-tertiary hover:text-text-secondary hover:bg-ink/[0.06] active:bg-ink/[0.03] transition-colors duration-150 [-webkit-app-region:no-drag]"
                 onClick={() => removeToast(toast.id)}
-                aria-label="Dismiss"
+                aria-label={t('shell.common.dismiss')}
               >
                 <Icon name="x" className="w-3 h-3" />
               </button>

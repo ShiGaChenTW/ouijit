@@ -4,13 +4,14 @@ import { useAutoResize } from '../../hooks/useAutoResize';
 import { DialogOverlay } from './DialogOverlay';
 import { HookEnvVars } from './HookEnvVars';
 import { SandboxPicker } from '../ui/SandboxPicker';
+import { t } from '../../i18n';
 
-const HOOK_TITLES: Record<string, string> = {
-  start: 'Start Task',
-  continue: 'Continue Task',
-  review: 'Review Task',
-  done: 'Done',
-  run: 'Run',
+const HOOK_TITLES: Record<string, () => string> = {
+  start: () => t('projectSettings.runHook.start'),
+  continue: () => t('projectSettings.runHook.continue'),
+  review: () => t('projectSettings.runHook.review'),
+  done: () => t('projectSettings.runHook.done'),
+  run: () => t('projectSettings.runHook.run'),
 };
 
 interface RunHookDialogProps {
@@ -81,7 +82,7 @@ export function RunHookDialog({
     setTimeout(() => onSkipAll?.(), 200);
   }, [onSkipAll]);
 
-  const title = HOOK_TITLES[hookType] || hookType;
+  const title = HOOK_TITLES[hookType]?.() ?? hookType;
   const queued = queueTotal != null && queueTotal > 1;
 
   return (
@@ -104,7 +105,7 @@ export function RunHookDialog({
 
       {queued && (
         <div data-testid="hook-queue-stepper" className="text-xs text-text-secondary text-center mb-4">
-          Hook {queuePosition} of {queueTotal}
+          {t('projectSettings.runHook.position', { position: queuePosition ?? 0, total: queueTotal })}
           {taskName ? (
             <span className="text-text-tertiary">
               {' '}
@@ -135,7 +136,7 @@ export function RunHookDialog({
       <div className="flex gap-2 justify-end mt-4 items-center">
         <div className="flex gap-2">
           <button data-testid="dialog-cancel" className="btn-secondary" onClick={() => dismiss(null)}>
-            {queued ? 'Skip' : 'Cancel'}
+            {queued ? t('projectSettings.runHook.skip') : t('projectSettings.common.cancel')}
           </button>
           <button
             data-testid="dialog-run-open"
@@ -143,7 +144,7 @@ export function RunHookDialog({
             onClick={() => dismiss({ command: command.trim(), foreground: true, sandbox })}
             disabled={!command.trim()}
           >
-            Run & Open
+            {t('projectSettings.runHook.runAndOpen')}
           </button>
           <button
             data-testid="dialog-run"
@@ -151,20 +152,22 @@ export function RunHookDialog({
             onClick={() => dismiss({ command: command.trim(), foreground: false, sandbox })}
             disabled={!command.trim()}
           >
-            Run
+            {t('projectSettings.common.run')}
           </button>
         </div>
       </div>
 
       {queued && (
         <div className="flex justify-end items-center gap-4 mt-3 pt-3 border-t border-border text-xs">
-          <span className="text-text-tertiary mr-auto">{queueTotal} hooks queued</span>
+          <span className="text-text-tertiary mr-auto">
+            {t('projectSettings.runHook.queued', { count: queueTotal })}
+          </span>
           <button
             data-testid="dialog-skip-all"
             className="text-text-secondary hover:text-text-primary outline-none [-webkit-app-region:no-drag] transition-colors duration-100"
             onClick={dismissSkipAll}
           >
-            Skip all
+            {t('projectSettings.runHook.skipAll')}
           </button>
           <button
             data-testid="dialog-run-all"
@@ -172,7 +175,7 @@ export function RunHookDialog({
             onClick={() => dismissRunAll({ command: command.trim(), foreground: false, sandbox })}
             disabled={!command.trim()}
           >
-            Run all
+            {t('projectSettings.runHook.runAll')}
           </button>
         </div>
       )}

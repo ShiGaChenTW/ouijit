@@ -9,6 +9,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { ScriptRowView } from './ScriptRowView';
 import { Checkbox } from '../ui/Checkbox';
 import { scriptFromDraft } from './scriptFromDraft';
+import { t } from '../../i18n';
 
 const NO_SCRIPTS: Script[] = [];
 
@@ -55,7 +56,7 @@ export function ScriptList({ projectPath, bare }: ScriptListProps) {
       await window.api.scripts.delete(projectPath, scriptId);
       reload();
       setExpandedId(null);
-      useProjectStore.getState().addToast('Script deleted', 'success');
+      useProjectStore.getState().addToast(t('projectSettings.script.deleted'), 'success');
     },
     [projectPath, reload],
   );
@@ -89,7 +90,7 @@ export function ScriptList({ projectPath, bare }: ScriptListProps) {
     <div className="px-3 py-2 hover:bg-ink/[0.04] transition-colors duration-100" onClick={handleAddNew}>
       <span className="flex items-center gap-2 text-xs text-text-tertiary hover:text-text-primary transition-colors duration-150">
         <Icon name="plus" className="w-3.5 h-3.5" />
-        Add Script
+        {t('projectSettings.script.add')}
       </span>
     </div>
   );
@@ -121,7 +122,7 @@ export function ScriptList({ projectPath, bare }: ScriptListProps) {
         }}
       >
         {scripts.length === 0 && !addingNew && (
-          <div className="px-4 py-6 text-center text-xs text-text-tertiary">No scripts yet. Add one below.</div>
+          <div className="px-4 py-6 text-center text-xs text-text-tertiary">{t('projectSettings.script.empty')}</div>
         )}
         {scripts.length > 0 && content}
         {addingNew && <ScriptForm onSave={handleSave} onCancel={handleCancelAdd} />}
@@ -212,30 +213,30 @@ function ScriptForm({
   return (
     <div className="px-4 py-3 space-y-3" onClick={(e) => e.stopPropagation()}>
       <div>
-        <label className="block text-[11px] text-text-tertiary mb-1">Name</label>
+        <label className="block text-[11px] text-text-tertiary mb-1">{t('projectSettings.common.name')}</label>
         <input
           ref={nameRef}
           className="w-full px-2.5 py-1.5 text-xs text-text-primary bg-background-secondary border border-border rounded-md outline-none focus:border-accent transition-colors"
           value={name}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="e.g. Lint, Test, Build"
+          placeholder={t('projectSettings.script.namePlaceholder')}
         />
       </div>
       <div>
-        <label className="block text-[11px] text-text-tertiary mb-1">Command</label>
+        <label className="block text-[11px] text-text-tertiary mb-1">{t('projectSettings.common.command')}</label>
         <input
           className="w-full px-2.5 py-1.5 text-xs text-text-primary bg-background-secondary border border-border rounded-md outline-none focus:border-accent transition-colors font-mono"
           value={command}
           onChange={(e) => setCommand(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="e.g. npm run lint"
+          placeholder={t('projectSettings.script.commandPlaceholder')}
         />
       </div>
       <Checkbox
         checked={restartIfRunning}
         onChange={setRestartIfRunning}
-        label="Restart if it's already running in the task"
+        label={t('projectSettings.common.restartIfRunning')}
         textClassName="text-[11px] text-text-secondary"
       />
       <div className="flex items-center gap-2 pt-1">
@@ -244,7 +245,7 @@ function ScriptForm({
             className="px-3 py-1.5 text-xs text-ansi-red bg-transparent border border-ansi-red/30 rounded-md hover:bg-ansi-red/10 transition-colors duration-150"
             onClick={onDelete}
           >
-            Delete
+            {t('projectSettings.common.delete')}
           </button>
         )}
         <div className="flex-1" />
@@ -252,7 +253,7 @@ function ScriptForm({
           className="px-3 py-1.5 text-xs text-text-secondary bg-transparent border border-border rounded-md hover:bg-background-tertiary transition-colors duration-150"
           onClick={onCancel}
         >
-          Cancel
+          {t('projectSettings.common.cancel')}
         </button>
         <button
           className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 ${
@@ -261,7 +262,7 @@ function ScriptForm({
           disabled={!draft}
           onClick={handleSubmit}
         >
-          Save
+          {t('projectSettings.common.save')}
         </button>
       </div>
     </div>

@@ -24,6 +24,7 @@ import { useComposerStore } from '../stores/composerStore';
 import { useTerminalView, useViewKeys } from './terminal/terminalShortcuts';
 import { terminalInstances } from './terminal/terminalRegistry';
 import { detectPullRequestsForProject } from '../services/githubTaskActions';
+import { t } from '../i18n';
 
 const PROJECT_REFRESH_INTERVAL = 30000;
 
@@ -200,7 +201,7 @@ function NothingSelected() {
       {noProjects ? (
         <div className="absolute inset-0 flex items-center justify-center overflow-hidden p-6">
           <div className="w-full max-w-[36rem]">
-            <ProjectSourceList title="Start a project" onChoose={openAddProject} />
+            <ProjectSourceList title={t('shell.home.startProject')} onChoose={openAddProject} />
           </div>
         </div>
       ) : noRecents ? (
@@ -211,10 +212,10 @@ function NothingSelected() {
           <div className="w-full max-w-[36rem] px-6 empty:hidden">
             <ResumeBanner />
           </div>
-          <div className="text-sm">No tasks yet.</div>
+          <div className="text-sm">{t('shell.home.noTasks')}</div>
           <div className="flex items-center gap-2 text-xs">
             <span className="font-mono text-[13px]">{isMac ? '⌘ I' : '⌃ I'}</span>
-            <span>to open a terminal</span>
+            <span>{t('shell.home.openTerminalHint')}</span>
           </div>
         </div>
       ) : (

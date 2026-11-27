@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { collectActiveTags, useTerminalStore, withTag, withoutTag } from '../../stores/terminalStore';
 import { terminalInstances } from './terminalRegistry';
+import { t } from '../../i18n';
 
 const EMPTY_TAGS: string[] = [];
 
@@ -110,7 +111,7 @@ export function TagInput({ ptyId, onClose }: TagInputProps) {
         type="text"
         className="bg-transparent border-none outline-none font-mono text-[11px] font-medium text-ink/70 min-w-[60px] py-0.5 placeholder:text-ink/25"
         style={{ width: 60 }}
-        placeholder={tags.length ? '' : 'Add tag\u2026'}
+        placeholder={tags.length ? '' : t('terminal.header.addTagPlaceholder')}
         value={inputValue}
         onChange={(e) => handleInput(e.target.value)}
         onKeyDown={handleKeyDown}

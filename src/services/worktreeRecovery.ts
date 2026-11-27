@@ -11,6 +11,7 @@
 import log from 'electron-log/renderer';
 import type { TaskWithWorkspace } from '../types';
 import { useProjectStore } from '../stores/projectStore';
+import { t } from '../i18n';
 import { loadTasks } from '../stores/projectDataStore';
 import { useUIStore } from '../stores/uiStore';
 
@@ -29,7 +30,7 @@ export interface EnsuredWorktree {
 export async function ensureWorktree(projectPath: string, task: TaskWithWorkspace): Promise<EnsuredWorktree | null> {
   const check = await window.api.task.checkWorktree(projectPath, task.taskNumber).catch((err: unknown): null => {
     recoveryLog.error('worktree check failed', { taskNumber: task.taskNumber, error: String(err) });
-    useProjectStore.getState().addToast('Failed to check worktree', 'error');
+    useProjectStore.getState().addToast(t('kanban.worktreeCheckFailed'), 'error');
     return null;
   });
   if (!check) return null;
@@ -47,7 +48,7 @@ export async function ensureWorktree(projectPath: string, task: TaskWithWorkspac
   const result = await window.api.task.recover(projectPath, task.taskNumber);
   if (!result.success || !result.worktreePath) {
     recoveryLog.error('worktree recovery failed', { taskNumber: task.taskNumber, error: result.error });
-    useProjectStore.getState().addToast(result.error || 'Failed to recover worktree', 'error');
+    useProjectStore.getState().addToast(result.error || t('system.worktree.recoverFailed'), 'error');
     return null;
   }
 
