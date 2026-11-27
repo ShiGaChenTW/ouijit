@@ -32,6 +32,7 @@ import { PaletteRow } from './palette/PaletteRow';
 import { Icon } from './terminal/Icon';
 import { KeyHint } from './ui/KeyHint';
 import type { ActiveSession } from '../types';
+import { t } from '../i18n';
 
 /** Per-group cap while browsing, so one crowded group can't bury the others. */
 const GROUP_LIMIT = 8;
@@ -288,7 +289,8 @@ function PaletteBody({ visible }: { visible: boolean }) {
       .sort((a, b) => b.score - a.score)
       .slice(0, RECENT_LIMIT);
     for (const entry of recent) recentKeys.add(entry.item.key);
-    if (recent.length > 0) result.push({ key: 'recent', title: 'Recent', rows: withChildren(recent), hidden: 0 });
+    if (recent.length > 0)
+      result.push({ key: 'recent', title: t('shell.palette.recent'), rows: withChildren(recent), hidden: 0 });
 
     for (const kind of GROUP_ORDER) {
       const rows: RankedItem[] = parents
@@ -381,24 +383,24 @@ function PaletteBody({ visible }: { visible: boolean }) {
               setQuery(e.target.value);
               setSelected(0);
             }}
-            placeholder="Jump to a terminal, project or task"
+            placeholder={t('shell.palette.placeholder')}
             spellCheck={false}
-            aria-label="Search terminals, projects and tasks"
+            aria-label={t('shell.palette.searchLabel')}
             className="flex-1 min-w-0 bg-transparent border-none outline-none text-sm text-text-primary placeholder:text-text-tertiary [-webkit-app-region:no-drag]"
           />
         </div>
 
         {flat.length === 0 ? (
           <div className="px-4 py-10 flex flex-col items-center gap-1.5">
-            <span className="text-xs text-text-secondary">No matches</span>
+            <span className="text-xs text-text-secondary">{t('shell.palette.noMatches')}</span>
             <span className="text-[11px] text-text-tertiary text-center">
-              Nothing in your terminals, projects or tasks matches “{query}”.
+              {t('shell.palette.noMatchesDetail', { query })}
             </span>
           </div>
         ) : (
           <div
             role="listbox"
-            aria-label="Results"
+            aria-label={t('shell.palette.results')}
             // No top padding: it would be 4px of scrollable content above where
             // the sticky group header pins, so rows would show through the gap.
             className="flex-1 min-h-0 overflow-y-auto settings-scrollable pb-1"
@@ -407,7 +409,7 @@ function PaletteBody({ visible }: { visible: boolean }) {
             style={flat.length >= VISIBLE_ROWS ? { height: '22rem' } : undefined}
           >
             {groups.map((group) => (
-              <div key={group.key} role="group" aria-label={group.title ?? 'Results'}>
+              <div key={group.key} role="group" aria-label={group.title ?? t('shell.palette.results')}>
                 {group.title && (
                   <div
                     className="sticky top-0 z-10 px-3 pt-2 pb-1 text-[11px] text-ink/40"
@@ -440,7 +442,7 @@ function PaletteBody({ visible }: { visible: boolean }) {
                     onClick={() => setExpanded((keys) => [...keys, group.key])}
                     className="w-full text-left px-3 py-1.5 bg-transparent border-none cursor-default text-[11px] text-text-tertiary hover:text-text-secondary [-webkit-app-region:no-drag]"
                   >
-                    Show {group.hidden} more
+                    {t('shell.palette.showMore', { count: group.hidden })}
                   </button>
                 )}
               </div>
@@ -449,10 +451,10 @@ function PaletteBody({ visible }: { visible: boolean }) {
         )}
 
         <div className="shrink-0 flex items-center gap-4 px-3 py-2 border-t border-separator text-[11px] text-ink/40">
-          <KeyHint keys="↑↓" label="Navigate" />
+          <KeyHint keys="↑↓" label={t('shell.palette.navigate')} />
           {action && <KeyHint keys="↵" label={action} />}
           <span className="flex-1" />
-          <KeyHint keys="esc" label="Close" />
+          <KeyHint keys="esc" label={t('shell.common.close')} />
         </div>
       </div>
     </div>,

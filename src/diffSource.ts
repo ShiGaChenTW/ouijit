@@ -5,6 +5,7 @@
  */
 
 import type { ChangedFile, GitFileStatus } from './git';
+import { t } from './i18n';
 
 /** How many files of one change are rendered. Shared with the pull request view. */
 export const MAX_DIFF_FILES = 300;
@@ -31,7 +32,7 @@ export function baseToReadAgainst(base: string | null, status: ChangedFile['stat
 
 /** How a comparison reads in the panel's chip and on the terminal's diff button. */
 export function describeDiffComparison(base: string | null, branch: string | null): string {
-  return isUncommittedBase(base, branch) ? 'Uncommitted changes' : `vs ${base}`;
+  return isUncommittedBase(base, branch) ? t('diff.compare.uncommitted') : t('diff.compare.vs', { base: base ?? '' });
 }
 
 /** The same comparison mid-sentence, for the heading the agent is handed. */

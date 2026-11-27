@@ -4,6 +4,7 @@
 
 import transitionUpUrl from '../assets/sounds/transition_up.wav?url';
 import transitionDownUrl from '../assets/sounds/transition_down.wav?url';
+import { t } from '../i18n';
 
 // Cached Audio elements (created lazily)
 let transitionUpAudio: HTMLAudioElement | null = null;
@@ -31,9 +32,9 @@ export function setReadyAudioDisabled(disabled: boolean): void {
 }
 
 export function readyBody(label: string, oscTitle: string): string {
-  if (label !== 'Shell') return `${label} is ready`;
-  if (oscTitle) return `Ready — ${oscTitle}`;
-  return 'Ready';
+  if (label !== 'Shell') return t('system.notify.agentReady', { label });
+  if (oscTitle) return t('system.notify.readyWithTitle', { title: oscTitle });
+  return t('system.notify.ready');
 }
 
 /** Play the transition-up sound and show an OS notification when unfocused. */

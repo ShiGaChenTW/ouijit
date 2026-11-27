@@ -44,6 +44,7 @@ import type { LensFile, LensSubject } from '../lens/lensPrompt';
 import { GithubError, MIN_GH_VERSION, probeGh, probeGhAuth } from './client';
 import { reviewSubmitProblem } from './reviewRules';
 import { describeError } from '../utils/describeError';
+import { t } from '../i18n';
 import {
   fetchInbox,
   searchPullRequests as searchPullRequestsApi,
@@ -192,10 +193,10 @@ async function loadUserRepos(): Promise<UserReposResult> {
   // below tells the user to go install it.
   const gh = getCachedHealth()?.gh || (await probeGh()).installed;
   if (!gh) {
-    return { repos: [], message: 'Install the GitHub CLI from cli.github.com to browse your repositories.' };
+    return { repos: [], message: t('github.repos.installGh') };
   }
   if (!(await isGhAuthenticated(true))) {
-    return { repos: [], message: 'Run `gh auth login` in a terminal to browse your repositories.' };
+    return { repos: [], message: t('github.repos.signIn') };
   }
   try {
     return { repos: await fetchUserRepos() };
@@ -741,7 +742,7 @@ export async function commentOnPullRequest(
   prNumber: number,
   body: string,
 ): Promise<{ success: boolean; error?: string }> {
-  if (!body.trim()) return { success: false, error: 'Comment is empty' };
+  if (!body.trim()) return { success: false, error: t('github.error.commentEmpty') };
   try {
     const identity = await requireIdentity(projectPath);
     await addIssueComment(identity, prNumber, body);
@@ -775,7 +776,7 @@ export async function replyToThread(
   commentId: number,
   body: string,
 ): Promise<{ success: boolean; error?: string }> {
-  if (!body.trim()) return { success: false, error: 'Reply is empty' };
+  if (!body.trim()) return { success: false, error: t('github.error.replyEmpty') };
   try {
     const identity = await requireIdentity(projectPath);
     await replyToReviewComment(identity, prNumber, commentId, body);
@@ -818,8 +819,8 @@ export async function createPullRequestForTask(
   options: { title?: string; body?: string; base?: string; draft?: boolean } = {},
 ): Promise<CreatePrFromTaskResult> {
   const task = await getTaskByNumber(projectPath, taskNumber);
-  if (!task) return { success: false, error: 'Task not found' };
-  if (!task.branch) return { success: false, error: 'Task has no branch to open a pull request from' };
+  if (!task) return { success: false, error: t('github.error.taskNotFound') };
+  if (!task.branch) return { success: false, error: t('github.error.taskNoBranch') };
 
   let identity: RepoIdentity;
   try {
@@ -904,7 +905,9 @@ export async function createTaskFromIssue(projectPath: string, issueNumber: numb
   }
 
   const claimed = await issueClaimedBy(projectPath, issueNumber);
-  if (claimed != null) return { success: false, error: `Issue #${issueNumber} is already linked to task #${claimed}` };
+  if (claimed != null) {
+    return { success: false, error: t('github.error.issueLinked', { issue: issueNumber, task: claimed }) };
+  }
 
   const taskNumber = await getNextTaskNumber(projectPath);
   const description = issue.body.trim() ? `${issue.body.trim()}\n\n${issue.url}` : issue.url;
@@ -934,7 +937,7 @@ export async function prepareTaskFromPullRequest(projectPath: string, prNumber: 
 
   const existing = (await getProjectTasks(projectPath)).find((t) => t.githubPrNumber === prNumber);
   if (existing) {
-    return { success: false, error: `Task #${existing.taskNumber} is already linked to pull request #${prNumber}` };
+    return { success: false, error: t('github.error.prLinked', { task: existing.taskNumber, pr: prNumber }) };
   }
 
   // Before the task exists: a worktree can only be built at the PR head once

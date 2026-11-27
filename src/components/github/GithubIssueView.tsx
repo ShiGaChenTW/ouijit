@@ -6,6 +6,7 @@ import { Avatar } from '../issues/Avatar';
 import { Fact, LabelChips } from '../issues/Sections';
 import { IssueDetailView } from '../issues/IssueDetailView';
 import { GithubCommentComposer } from './GithubCommentComposer';
+import { t } from '../../i18n';
 
 interface GithubIssueViewProps {
   projectPath: string;
@@ -54,9 +55,9 @@ export function GithubIssueView({
       composer={<GithubCommentComposer projectPath={projectPath} number={issue.number} subject="issue" />}
       facts={
         <>
-          <Fact icon="users" label="Assignees">
+          <Fact icon="users" label={t('github.fact.assignees')}>
             {issue.assignees.length === 0 ? (
-              <span className="text-text-tertiary">Nobody</span>
+              <span className="text-text-tertiary">{t('github.fact.nobody')}</span>
             ) : (
               issue.assignees.map((login) => (
                 <span key={login} className="flex items-center gap-1.5 text-text-primary">
@@ -67,19 +68,19 @@ export function GithubIssueView({
             )}
           </Fact>
 
-          <Fact icon="tag" label="Labels">
+          <Fact icon="tag" label={t('github.fact.labels')}>
             {issue.labels.length === 0 ? (
-              <span className="text-text-tertiary">None</span>
+              <span className="text-text-tertiary">{t('github.fact.none')}</span>
             ) : (
               <LabelChips labels={issue.labels} />
             )}
           </Fact>
 
-          <Fact icon="chat-circle" label="Comments">
+          <Fact icon="chat-circle" label={t('github.fact.comments')}>
             <span className={comments.length === 0 ? 'text-text-tertiary' : 'text-text-primary'}>
               {comments.length === 0
-                ? 'No comments'
-                : `${comments.length} ${comments.length === 1 ? 'comment' : 'comments'}`}
+                ? t('github.fact.noComments')
+                : t('github.fact.commentCount', { count: comments.length })}
             </span>
           </Fact>
         </>
@@ -89,6 +90,6 @@ export function GithubIssueView({
 }
 
 function stateLabel(issue: IssueDetail): string {
-  if (issue.state === 'open') return 'Open';
-  return issue.stateReason === 'NOT_PLANNED' ? 'Closed as not planned' : 'Closed';
+  if (issue.state === 'open') return t('github.state.open');
+  return issue.stateReason === 'NOT_PLANNED' ? t('github.state.closedNotPlanned') : t('github.state.closed');
 }

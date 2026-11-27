@@ -20,6 +20,7 @@ import { KanbanTrackerBadgeView } from './KanbanTrackerBadgeView';
 import { useExperimentalStore } from '../../stores/experimentalStore';
 import { openGithubIssueInPanel, openPullRequestInPanel } from '../../services/githubTaskActions';
 import { openLinearIssueInPanel } from '../../services/linearTaskActions';
+import { getLanguage, t } from '../../i18n';
 
 interface KanbanCardProps {
   task: TaskWithWorkspace;
@@ -89,7 +90,7 @@ export const KanbanCard = memo(function KanbanCard({
   );
 
   const formattedDate = task.createdAt
-    ? new Date(task.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    ? new Date(task.createdAt).toLocaleDateString(getLanguage(), { month: 'short', day: 'numeric', year: 'numeric' })
     : '';
 
   const handleCommitRenameTerminal = useCallback((ptyId: string, label: string) => {
@@ -133,7 +134,7 @@ export const KanbanCard = memo(function KanbanCard({
     if (!terminalContextMenu) return [];
     return [
       {
-        label: 'Rename',
+        label: t('kanban.menu.rename'),
         icon: 'pencil-simple',
         onClick: () => startRenamingTerminal(terminalContextMenu.ptyId),
       },
@@ -149,21 +150,26 @@ export const KanbanCard = memo(function KanbanCard({
           await Promise.allSettled(selected.map((n) => window.api.task.setStatus(projectPath, n, status)));
           loadTasks(projectPath);
           useProjectStore.getState().clearSelection();
-          useProjectStore.getState().addToast(`Moved ${selected.length} tasks to ${STATUS_LABELS[status]}`, 'success');
+          useProjectStore
+            .getState()
+            .addToast(
+              t('kanban.tasksMovedToStatus', { count: selected.length, status: STATUS_LABELS[status] }),
+              'success',
+            );
         },
         trash: async () => {
           const selected = [...useProjectStore.getState().selectedTaskNumbers];
           await Promise.allSettled(selected.map((n) => window.api.task.trash(projectPath, n)));
           loadTasks(projectPath);
           useProjectStore.getState().clearSelection();
-          useProjectStore.getState().addToast(`Moved ${selected.length} tasks to trash`, 'success');
+          useProjectStore.getState().addToast(t('kanban.tasksMovedToTrash', { count: selected.length }), 'success');
         },
       };
       const items: ContextMenuEntry[] = [
         moveToEntry(bulkActions),
         { separator: true },
         {
-          label: 'Resume',
+          label: t('kanban.menu.resume'),
           icon: 'play',
           onClick: () => {
             const store = useProjectStore.getState();
@@ -211,7 +217,7 @@ export const KanbanCard = memo(function KanbanCard({
       <KanbanTrackerBadgeView
         key="pr"
         icon="github-logo"
-        title={`Pull request #${prNumber}`}
+        title={t('kanban.menu.pullRequest', { number: prNumber })}
         onClick={() => openPullRequestInPanel(projectPath, prNumber)}
       >
         <span className="opacity-50">#</span>
@@ -360,13 +366,13 @@ function DraggableBadge({
       <div className="flex flex-col gap-0.5">
         {task.parentTaskNumber != null && (
           <span>
-            Branches from <span className="opacity-50">#</span>
+            {t('kanban.card.branchesFrom')} <span className="opacity-50">#</span>
             {task.parentTaskNumber}
           </span>
         )}
         {chainInfo.childTaskNumbers.length > 0 && (
           <span>
-            Parent of{' '}
+            {t('kanban.card.parentOf')}{' '}
             {chainInfo.childTaskNumbers.map((n, i) => (
               <span key={n}>
                 {i > 0 && ', '}
@@ -379,14 +385,14 @@ function DraggableBadge({
       </div>
     ) : (
       <span>
-        Task <span className="opacity-50">#</span>
+        {t('kanban.card.task')} <span className="opacity-50">#</span>
         {task.taskNumber}
       </span>
     );
 
   const detachButton =
     task.parentTaskNumber != null ? (
-      <Tooltip text={`Detach from #${task.parentTaskNumber}`} placement="bottom" delay={300}>
+      <Tooltip text={t('kanban.card.detachFrom', { number: task.parentTaskNumber })} placement="bottom" delay={300}>
         <button
           className="w-0 overflow-hidden group-hover/badge:w-4 flex items-center justify-center border-none bg-transparent text-ink/30 hover:text-error transition-all duration-150 [-webkit-app-region:no-drag] [&>svg]:w-2.5 [&>svg]:h-2.5 shrink-0 p-0"
           onPointerDown={(e) => e.stopPropagation()}

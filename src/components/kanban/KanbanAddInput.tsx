@@ -13,6 +13,7 @@ import { useAppStore } from '../../stores/appStore';
 import { useComposerStore } from '../../stores/composerStore';
 import { resolveAttachmentPath } from '../../utils/taskAttachments';
 import { isModKey, MOD_LABEL } from '../../utils/modKey';
+import { t } from '../../i18n';
 
 const isMac = typeof navigator !== 'undefined' && navigator.platform.toLowerCase().includes('mac');
 
@@ -284,17 +285,17 @@ export function KanbanAddInput({ onAdd }: KanbanAddInputProps) {
           type="button"
           className="kanban-add-rest"
           onClick={openForm}
-          aria-label={hasDraft ? 'Resume draft task' : 'New task'}
+          aria-label={hasDraft ? t('kanban.add.resumeDraft') : t('kanban.add.newTask')}
         >
           {hasDraft ? (
             <>
               <Icon name="file-dashed" className="kanban-add-draft-icon" />
-              <span className="kanban-add-draft-label">{name.trim() || 'Untitled draft'}</span>
+              <span className="kanban-add-draft-label">{name.trim() || t('kanban.add.untitledDraft')}</span>
             </>
           ) : (
             <>
               <span className="kanban-add-rest-plus">+</span>
-              <span>New task</span>
+              <span>{t('kanban.add.newTask')}</span>
               <span className="kanban-add-button-hint kanban-add-button-hint-text">{MOD_LABEL}N</span>
             </>
           )}
@@ -305,7 +306,7 @@ export function KanbanAddInput({ onAdd }: KanbanAddInputProps) {
         <>
           <div
             className="kanban-add-grip"
-            title={pinnedHeight != null ? 'Drag to set the height, double-click to reset' : 'Drag to set the height'}
+            title={pinnedHeight != null ? t('kanban.add.gripResettable') : t('kanban.add.grip')}
             onPointerDown={handleGripPointerDown}
             onPointerMove={handleGripPointerMove}
             onPointerUp={handleGripPointerUp}
@@ -318,7 +319,7 @@ export function KanbanAddInput({ onAdd }: KanbanAddInputProps) {
             type="text"
             className="kanban-add-input w-full text-[15px] text-text-primary bg-transparent px-3 py-3 outline-none transition-all duration-150 ease-out border-none focus:bg-ink/[0.04]"
             style={{ borderBottom: '1px solid color-mix(in srgb, var(--color-ink) 6%, transparent)' }}
-            placeholder="New task..."
+            placeholder={t('kanban.add.namePlaceholder')}
             value={name}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={handleNameKeyDown}
@@ -333,7 +334,7 @@ export function KanbanAddInput({ onAdd }: KanbanAddInputProps) {
               onChange={setDescription}
               onAttachFile={resolveAttachmentPath}
               onMetrics={setMetrics}
-              placeholder="Description (optional)"
+              placeholder={t('kanban.add.descriptionPlaceholder')}
               onKeyDown={handleDescriptionKeyDown}
               onFocus={handleDescriptionFocus}
               className="kanban-add-description w-full text-sm leading-relaxed text-text-secondary bg-transparent px-3 py-2.5 outline-none transition-all duration-150 ease-out border-none focus:bg-ink/[0.04]"
@@ -351,7 +352,7 @@ export function KanbanAddInput({ onAdd }: KanbanAddInputProps) {
               placement="left"
               text={
                 <span className="flex items-center gap-2">
-                  {metrics.overflowing ? 'Expand to the full sheet' : 'Expand'}
+                  {metrics.overflowing ? t('kanban.add.expandToSheet') : t('kanban.expand')}
                   <span className="kanban-add-button-hint kanban-add-button-hint-text">{MOD_LABEL}E</span>
                 </span>
               }
@@ -360,7 +361,7 @@ export function KanbanAddInput({ onAdd }: KanbanAddInputProps) {
               <button
                 type="button"
                 className="kanban-add-expand"
-                aria-label="Expand the description"
+                aria-label={t('kanban.expandDescription')}
                 // Keep focus in the editor so the sheet can read its caret.
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={expand}
@@ -379,7 +380,7 @@ export function KanbanAddInput({ onAdd }: KanbanAddInputProps) {
               disabled={!canSubmit}
               className="kanban-add-button text-accent hover:bg-accent/10 disabled:text-text-tertiary"
             >
-              Create
+              {t('kanban.add.create')}
               <SubmitHint withModifier={focusedField === 'description'} />
             </button>
             <button
@@ -388,14 +389,14 @@ export function KanbanAddInput({ onAdd }: KanbanAddInputProps) {
               disabled={!canSubmit || !boardProject}
               className="kanban-add-button text-accent hover:bg-accent/10 disabled:text-text-tertiary"
             >
-              Start
+              {t('kanban.add.start')}
             </button>
             <button
               type="button"
               onClick={discard}
               className="kanban-add-button text-text-tertiary hover:text-text-primary hover:bg-ink/[0.04]"
             >
-              Discard
+              {t('kanban.discard')}
             </button>
           </div>
         </>

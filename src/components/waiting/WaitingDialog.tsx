@@ -9,16 +9,25 @@ import { isActiveSandbox } from '../../types';
 import { ScriptPreview, scriptRisks } from './ScriptPreview';
 import { StageIcon } from '../sidebar/StageIcon';
 import { Icon } from '../terminal/Icon';
+import { t } from '../../i18n';
 
 const isMac = navigator.platform.toLowerCase().includes('mac');
 
-/** What running a held hook does to its task, in a word. */
-export const HOOK_VERB: Record<string, string> = {
-  start: 'Start',
-  continue: 'Resume',
-  review: 'Review',
-  done: 'Finish',
-};
+export function moveTitle(hookType: string, task: string | null): string {
+  const params = { task: task ?? '' };
+  switch (hookType) {
+    case 'start':
+      return t('terminal.waiting.move.start', params);
+    case 'continue':
+      return t('terminal.waiting.move.continue', params);
+    case 'review':
+      return t('terminal.waiting.move.review', params);
+    case 'done':
+      return t('terminal.waiting.move.done', params);
+    default:
+      return t('terminal.waiting.move.other', params);
+  }
+}
 
 /** Runs what the user picked: an ask in a runner on its terminal, a move's hook with no dialog of its own. */
 export function runWaiting(item: Waiting, privately = false): void {
@@ -48,7 +57,7 @@ export function useAsker(ptyId: string) {
       : undefined,
   );
   return {
-    name: task?.name ?? display?.label ?? 'A terminal',
+    name: task?.name ?? display?.label ?? t('terminal.waiting.aTerminal'),
     number: display?.taskId != null ? `T-${display.taskId}` : null,
     icon: task ? <StageIcon status={task.status} /> : <Icon name="terminal-window" className="w-3.5 h-3.5" />,
   };
@@ -75,21 +84,21 @@ function Detail({ item, titleId }: { item: Waiting; titleId: string }) {
           data-testid="dialog-title"
           className={`${ownTask ? '' : 'mt-3.5 '}text-[17px] font-semibold text-text-primary`}
         >
-          {HOOK_VERB[item.hookType] ?? 'Move'} {taskName}
+          {moveTitle(item.hookType, taskName)}
         </h2>
         <div className="mt-4">
           <CodePreview
             testId="waiting-command"
             code={item.command}
             lang="bash"
-            path={item.hookName || 'Hook'}
+            path={item.hookName || t('terminal.waiting.hook')}
             showLang={false}
             lineNumbers={false}
             maxHeight="max-h-32"
           />
         </div>
         {item.outsideSandbox && (
-          <p className="mt-4 text-xs text-text-tertiary">Runs on your computer, outside the sandbox.</p>
+          <p className="mt-4 text-xs text-text-tertiary">{t('terminal.waiting.outsideTheSandbox')}</p>
         )}
       </>
     );
@@ -97,6 +106,12 @@ function Detail({ item, titleId }: { item: Waiting; titleId: string }) {
 
   const { ask } = item;
   const risks = scriptRisks(ask.file);
+  const separator = t('terminal.waiting.sentenceSeparator');
+  const caveats = [
+    sandboxed ? t('terminal.waiting.outsideItsSandbox') : t('terminal.waiting.onYourComputer'),
+    ask.runCommand && t('terminal.waiting.scriptFrozen'),
+    t('terminal.waiting.privately'),
+  ].filter(Boolean);
   return (
     <>
       <h2 id={titleId} data-testid="dialog-title">
@@ -124,10 +139,13 @@ function Detail({ item, titleId }: { item: Waiting; titleId: string }) {
         </div>
       )}
       <p className="mt-4 text-xs leading-[17px] text-text-tertiary">
-        {sandboxed ? 'Runs on your computer, outside its sandbox.' : 'Runs on your computer.'}
-        {ask.runCommand && ' The script runs as it was when asked, even if the file changes.'}
-        {' Run privately and the agent learns only whether it succeeded.'}
-        {risks.length > 0 && <span className="text-error"> {risks.join('. ')}.</span>}
+        {caveats.join(separator)}
+        {risks.length > 0 && (
+          <span className="text-error">
+            {separator}
+            {risks.join(separator)}
+          </span>
+        )}
       </p>
     </>
   );
@@ -162,10 +180,10 @@ function ListEntry({ item, selected, onPick }: { item: Waiting; selected: boolea
         </>
       ) : (
         <>
-          <span className="text-[13px] text-text-primary truncate">
-            {HOOK_VERB[item.hookType] ?? 'Move'} {taskName}
+          <span className="text-[13px] text-text-primary truncate">{moveTitle(item.hookType, taskName)}</span>
+          <span className="text-[11.5px] text-text-tertiary truncate">
+            {item.hookName || t('terminal.waiting.hook')}
           </span>
-          <span className="text-[11.5px] text-text-tertiary truncate">{item.hookName || 'Hook'}</span>
         </>
       )}
     </button>
@@ -206,15 +224,15 @@ export function WaitingDialog({ ptyId }: { ptyId: string }) {
   const footer = (
     <div className="flex flex-wrap items-center justify-end gap-2 mt-4 shrink-0 [&>button]:whitespace-nowrap">
       <button data-testid="waiting-decline" className="btn-secondary" onClick={() => remove(item.id)}>
-        {item.kind === 'ask' ? 'Decline' : 'Skip'}
+        {item.kind === 'ask' ? t('terminal.waiting.decline') : t('terminal.waiting.skip')}
       </button>
       {item.kind === 'ask' && (
         <button data-testid="waiting-run-private" className="btn-secondary" onClick={() => runWaiting(item, true)}>
-          Run privately
+          {t('terminal.waiting.runPrivately')}
         </button>
       )}
       <button data-testid="waiting-run" className="btn-primary" onClick={() => runWaiting(item)}>
-        Run <kbd className="ml-1 font-sans opacity-60">{isMac ? '⌘↵' : 'Ctrl+↵'}</kbd>
+        {t('terminal.waiting.run')} <kbd className="ml-1 font-sans opacity-60">{isMac ? '⌘↵' : 'Ctrl+↵'}</kbd>
       </button>
     </div>
   );
@@ -233,11 +251,13 @@ export function WaitingDialog({ ptyId }: { ptyId: string }) {
           className="bg-surface rounded-[32px] shadow-lg w-full max-w-[880px] h-[min(36rem,100%)] border border-border shrink-0 my-auto overflow-hidden flex"
         >
           <nav
-            aria-label="Waiting"
+            aria-label={t('terminal.waiting.list')}
             className="w-44 @xl:w-56 shrink-0 flex flex-col gap-0.5 px-2.5 py-5 overflow-y-auto"
             style={{ background: 'color-mix(in srgb, var(--color-surface) 22%, var(--color-background))' }}
           >
-            <div className="px-2.5 pb-2 text-xs text-text-tertiary">{items.length} waiting on you</div>
+            <div className="px-2.5 pb-2 text-xs text-text-tertiary">
+              {t('terminal.waiting.count', { count: items.length })}
+            </div>
             {items.map((i) => (
               <ListEntry key={i.id} item={i} selected={i.id === item.id} onPick={() => setSelected(i.id)} />
             ))}

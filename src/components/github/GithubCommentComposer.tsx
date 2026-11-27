@@ -1,6 +1,7 @@
 import { useGithubStore } from '../../stores/githubStore';
 import { useProjectStore } from '../../stores/projectStore';
 import { CommentComposer } from '../issues/CommentComposer';
+import { t } from '../../i18n';
 
 interface GithubCommentComposerProps {
   projectPath: string;
@@ -24,7 +25,7 @@ export function GithubCommentComposer({ projectPath, number, subject }: GithubCo
   const post = async (body: string) => {
     const result = await window.api.github.comment(projectPath, number, body);
     if (!result.success) {
-      useProjectStore.getState().addToast(result.error ?? 'Could not post the comment', 'error');
+      useProjectStore.getState().addToast(result.error ?? t('github.comment.postFailed'), 'error');
       return false;
     }
     const store = useGithubStore.getState();

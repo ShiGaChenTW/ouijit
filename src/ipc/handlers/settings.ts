@@ -2,6 +2,9 @@ import { BrowserWindow } from 'electron';
 import { typedHandle } from '../helpers';
 import { getGlobalSetting, setGlobalSetting } from '../../db';
 import { WINDOW_BACKGROUND_KEY, isWindowBackgroundColor } from '../../theme/themes';
+import { getLanguage, LANGUAGE_SETTING_KEY } from '../../i18n';
+import { applyLanguageSetting } from '../../i18n/mainLanguage';
+import { rebuildAppMenu } from '../../appMenu';
 
 export function isAllowedKey(key: string): boolean {
   return (
@@ -30,7 +33,7 @@ export function registerSettingsHandlers(): void {
     if (!isAllowedKey(key)) return undefined;
     return getGlobalSetting(key);
   });
-  typedHandle('settings:set-global', (key, value) => {
+  typedHandle('settings:set-global', async (key, value) => {
     if (!isAllowedKey(key)) return { success: false };
     if (value.length > MAX_VALUE_LENGTH) return { success: false };
     // The renderer mirrors the resolved theme background here (see
@@ -41,6 +44,12 @@ export function registerSettingsHandlers(): void {
         window.setBackgroundColor(value);
       }
     }
-    return setGlobalSetting(key, value);
+    const result = await setGlobalSetting(key, value);
+    if (key === LANGUAGE_SETTING_KEY) {
+      await applyLanguageSetting();
+      rebuildAppMenu();
+    }
+    return result;
   });
+  typedHandle('i18n:get-language', () => getLanguage());
 }

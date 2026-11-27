@@ -7,13 +7,20 @@ import { FullWidthToggle, MinimizeButton, PanelCloseButton } from './FullWidthTo
 import { SANDBOX_LABELS } from '../../types';
 import { RunnerDot } from './StatusDot';
 import type { RunnerStatus } from './panelTypes';
+import { t } from '../../i18n';
 
-const RUNNER_LABELS: Record<RunnerStatus, string> = {
-  running: 'Running',
-  success: 'Exited',
-  error: 'Failed',
-  idle: 'Stopped',
-};
+function runnerStatusLabel(status: RunnerStatus): string {
+  switch (status) {
+    case 'running':
+      return t('terminal.runner.running');
+    case 'success':
+      return t('terminal.runner.exited');
+    case 'error':
+      return t('terminal.runner.failed');
+    case 'idle':
+      return t('terminal.runner.idle');
+  }
+}
 
 interface RunnerPanelProps {
   ptyId: string;
@@ -41,14 +48,15 @@ export function RunnerPanel({
   const runner = instance?.runnerChildren.get(panelId);
   const runnerPtyId = runner?.ptyId;
 
-  const panelTitle = (panel?.kind === 'runner' ? panel.command || panel.scriptName : null) || 'Runner';
+  const panelTitle =
+    (panel?.kind === 'runner' ? panel.command || panel.scriptName : null) || t('terminal.runner.title');
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
       <div className="flex items-center gap-2 px-3 py-1.5 shrink-0">
         {panel?.kind === 'runner' && (
           <Tooltip
-            text={[RUNNER_LABELS[panel.status], panel.sandboxProvider && SANDBOX_LABELS[panel.sandboxProvider]]
+            text={[runnerStatusLabel(panel.status), panel.sandboxProvider && SANDBOX_LABELS[panel.sandboxProvider]]
               .filter(Boolean)
               .join(' · ')}
             placement="top"
@@ -59,7 +67,7 @@ export function RunnerPanel({
         )}
         <span className="text-[13px] text-ink/50 truncate flex-1 font-mono">{panelTitle}</span>
         {runnerPtyId && (
-          <Tooltip text="Kill">
+          <Tooltip text={t('terminal.runner.kill')}>
             <button
               className="w-7 h-7 flex items-center justify-center p-0 bg-transparent border-none rounded-md text-ink/40 shrink-0 transition-all duration-150 ease-out hover:bg-error/20 hover:text-ansi-red [&>svg]:w-3.5 [&>svg]:h-3.5"
               onClick={(e) => {
@@ -71,7 +79,7 @@ export function RunnerPanel({
             </button>
           </Tooltip>
         )}
-        <Tooltip text="Restart">
+        <Tooltip text={t('terminal.runner.restart')}>
           <button
             className="w-7 h-7 flex items-center justify-center p-0 bg-transparent border-none rounded-md text-ink/60 shrink-0 transition-all duration-150 ease-out hover:bg-ink/10 hover:text-ink/90 [&>svg]:w-3.5 [&>svg]:h-3.5"
             onClick={(e) => {
@@ -91,7 +99,7 @@ export function RunnerPanel({
           <XTermContainer ptyId={runnerPtyId} className="runner-xterm-container w-full h-full overflow-hidden" />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-ink/40">
-            <div className="font-mono text-sm">Runner stopped</div>
+            <div className="font-mono text-sm">{t('terminal.runner.stopped')}</div>
             <button
               className="px-3 py-1 rounded-md bg-ink/10 hover:bg-ink/15 text-ink/80 text-xs border-none transition-colors flex items-center gap-1.5 [&>svg]:w-3.5 [&>svg]:h-3.5"
               onClick={(e) => {
@@ -100,7 +108,7 @@ export function RunnerPanel({
               }}
             >
               <Icon name="arrow-counter-clockwise" />
-              Restart
+              {t('terminal.runner.restart')}
             </button>
           </div>
         )}

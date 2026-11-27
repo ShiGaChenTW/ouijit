@@ -4,6 +4,7 @@ import { SidebarToggle } from '../common/SidebarToggle';
 import { usePanelStore } from '../../stores/panelStore';
 import { RefreshButton } from './RefreshButton';
 import { Tooltip } from '../ui/Tooltip';
+import { t } from '../../i18n';
 
 interface DetailChromeProps {
   icon: string;
@@ -53,8 +54,8 @@ export function DetailChrome({
       <SidebarToggle
         collapsed={sidebarCollapsed}
         onCollapsedChange={(collapsed) => usePanelStore.getState().setSidebarCollapsed(collapsed)}
-        hideLabel="Hide the list"
-        showLabel="Show the list"
+        hideLabel={t('github.common.hideList')}
+        showLabel={t('github.common.showList')}
         className="-ml-1"
       />
       <button
@@ -78,14 +79,18 @@ export function DetailChrome({
         {/* Fires on tooltip open, not on hover: the tooltip's delay debounces
             it, so a mouse crossing the bar asks GitHub nothing. */}
         <Tooltip
-          text={refreshTip ?? 'Refresh'}
+          text={refreshTip ?? t('github.common.refresh')}
           delay={250}
           onHoverChange={(hovering) => hovering && onRefreshHover?.()}
         >
           <RefreshButton busy={busy} onClick={onRefresh} title="" />
         </Tooltip>
-        <IconButton icon="arrow-square-out" label="Open on GitHub" onClick={() => void window.api.openExternal(url)} />
-        <IconButton icon="x" label="Close" onClick={onClose} />
+        <IconButton
+          icon="arrow-square-out"
+          label={t('github.common.openOnGithub')}
+          onClick={() => void window.api.openExternal(url)}
+        />
+        <IconButton icon="x" label={t('github.common.close')} onClick={onClose} />
       </div>
     </header>
   );

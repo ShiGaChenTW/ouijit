@@ -1,6 +1,7 @@
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { resolveBundledBinary, isBundledBinaryInstalled } from '../../paths';
+import { t } from '../../i18n';
 
 /**
  * Resolve the nono binary: the bundled copy under the app's resources if it
@@ -42,7 +43,10 @@ export function checkPlatformSupport(): { supported: boolean; reason?: string } 
   const ok = major > minMajor || (major === minMajor && minor >= minMinor);
   return ok
     ? { supported: true }
-    : { supported: false, reason: `Linux kernel ${minMajor}.${minMinor}+ required (found ${major}.${minor})` };
+    : {
+        supported: false,
+        reason: t('system.sandbox.kernelRequired', { required: `${minMajor}.${minMinor}`, found: `${major}.${minor}` }),
+      };
 }
 
 /** Whether the nono binary is present (bundled or on PATH). */

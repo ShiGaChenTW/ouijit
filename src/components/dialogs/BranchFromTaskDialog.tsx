@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import type { TaskWithWorkspace } from '../../types';
 import { useProjectStore } from '../../stores/projectStore';
 import { DialogOverlay } from './DialogOverlay';
+import { t } from '../../i18n';
 
 interface BranchFromTaskDialogProps {
   projectPath: string;
@@ -44,21 +45,25 @@ export function BranchFromTaskDialog({ projectPath, parentTask, onClose }: Branc
     if (result.success) {
       dismiss(true, result.task?.taskNumber);
     } else {
-      useProjectStore.getState().addToast(result.error || 'Failed to create task', 'error');
+      useProjectStore.getState().addToast(result.error || t('projectSettings.branchFromTask.failed'), 'error');
     }
   }, [projectPath, parentTask.taskNumber, name, submitting, dismiss]);
 
   return (
     <DialogOverlay visible={visible} onDismiss={() => dismiss(false)} maxWidth={420}>
-      <h2 className="text-lg font-semibold text-text-primary mb-1 text-center">Branch from #{parentTask.taskNumber}</h2>
+      <h2 className="text-lg font-semibold text-text-primary mb-1 text-center">
+        {t('projectSettings.branchFromTask.title', { number: parentTask.taskNumber })}
+      </h2>
       <p className="text-xs text-text-secondary/70 text-center mb-4">
-        New task will branch from <code className="font-mono">{parentTask.branch}</code>
+        {t('projectSettings.branchFromTask.before')}
+        <code className="font-mono">{parentTask.branch}</code>
+        {t('projectSettings.branchFromTask.after')}
       </p>
       <input
         ref={inputRef}
         type="text"
         className="w-full px-3 py-2 rounded-lg bg-black/20 border border-border text-sm text-text-primary font-mono outline-none focus:border-accent"
-        placeholder="Task name..."
+        placeholder={t('projectSettings.branchFromTask.placeholder')}
         value={name}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => {
@@ -68,10 +73,10 @@ export function BranchFromTaskDialog({ projectPath, parentTask, onClose }: Branc
       />
       <div className="flex gap-2 justify-end mt-4">
         <button className="btn-secondary" onClick={() => dismiss(false)}>
-          Cancel
+          {t('projectSettings.common.cancel')}
         </button>
         <button className="btn-primary" onClick={handleSubmit} disabled={submitting}>
-          Create
+          {t('projectSettings.common.create')}
         </button>
       </div>
     </DialogOverlay>

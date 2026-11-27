@@ -6,6 +6,7 @@ import { Icon } from '../terminal/Icon';
 import { TooltipButton } from '../ui/TooltipButton';
 import { FullWidthToggle, MinimizeButton, PanelCloseButton } from '../terminal/FullWidthToggle';
 import { openFileInEditor } from '../../services/openInEditor';
+import { t } from '../../i18n';
 
 interface PlanPanelProps {
   ptyId: string;
@@ -222,7 +223,7 @@ export function PlanPanel({
           {filename}
         </button>
         <TooltipButton
-          text={copied ? 'Copied!' : 'Copy to clipboard'}
+          text={copied ? t('diff.plan.copied') : t('diff.plan.copy')}
           placement="bottom"
           className="w-7 h-7 flex items-center justify-center p-0 bg-transparent border-none rounded-md text-ink/40 shrink-0 transition-all duration-150 ease-out hover:bg-ink/10 hover:text-ink/90 [&>svg]:w-3.5 [&>svg]:h-3.5"
           onClick={handleCopy}
@@ -237,9 +238,9 @@ export function PlanPanel({
       {/* Content */}
       <div className="flex-1 overflow-y-auto px-6 py-4" onClick={handleClick}>
         {loading ? (
-          <div className="text-sm text-ink/40">Loading</div>
+          <div className="text-sm text-ink/40">{t('diff.plan.loading')}</div>
         ) : content === null ? (
-          <div className="text-sm text-ink/40">Markdown file not found</div>
+          <div className="text-sm text-ink/40">{t('diff.plan.notFound')}</div>
         ) : (
           <div
             ref={contentRef}

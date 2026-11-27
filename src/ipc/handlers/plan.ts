@@ -5,6 +5,7 @@ import { typedHandle } from '../helpers';
 import { getLogger } from '../../logger';
 import { resolveWithinBase, isSymlinkEscapeError } from '../../utils/pathSafety';
 import { readMarkdownImage } from '../../markdownImages';
+import { t } from '../../i18n';
 
 const planLog = getLogger().scope('plan');
 
@@ -112,8 +113,8 @@ export function registerPlanHandlers(mainWindow: BrowserWindow): void {
       properties: ['openFile', 'showHiddenFiles'],
       filters: [{ name: 'Markdown', extensions: ['md'] }],
       defaultPath: defaultPath ?? undefined,
-      title: 'Select Markdown File',
-      buttonLabel: 'Open',
+      title: t('system.dialog.markdownFile.title'),
+      buttonLabel: t('system.dialog.markdownFile.button'),
     });
     return {
       canceled: result.canceled,

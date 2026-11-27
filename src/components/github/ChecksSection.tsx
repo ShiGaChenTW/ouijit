@@ -1,10 +1,11 @@
 import type { CheckRun } from '../../github/types';
 import { Icon } from '../terminal/Icon';
 import { checkRunAppearance } from './prFormat';
+import { t } from '../../i18n';
 
 export function ChecksSection({ checks }: { checks: CheckRun[] }) {
   if (checks.length === 0) {
-    return <p className="px-4 py-4 font-mono text-[11px] text-text-tertiary">Nothing has reported on this change</p>;
+    return <p className="px-4 py-4 font-mono text-[11px] text-text-tertiary">{t('github.checks.empty')}</p>;
   }
 
   return (
@@ -24,7 +25,7 @@ export function ChecksSection({ checks }: { checks: CheckRun[] }) {
               <button
                 type="button"
                 className="shrink-0 w-5 h-5 rounded flex items-center justify-center text-text-tertiary opacity-0 group-hover:opacity-100 hover:text-text-primary transition-opacity duration-100"
-                title="Open details"
+                title={t('github.checks.openDetails')}
                 onClick={() => void window.api.openExternal(check.url!)}
               >
                 <Icon name="arrow-square-out" className="w-3.5 h-3.5" />

@@ -4,6 +4,7 @@ import { type TerminalNode as TerminalNodeType } from '../../stores/canvasStore'
 import { TerminalBody } from '../terminal/TerminalBody';
 import { TerminalHeader } from '../terminal/TerminalHeader';
 import { closeProjectTerminal } from '../terminal/terminalActions';
+import { t } from '../../i18n';
 
 const INSET_TOP = 8;
 const INSET_SIDE = 10;
@@ -31,7 +32,7 @@ function LoadingNode({ label }: { label?: string }) {
         className="w-5 h-5 rounded-full border-2 border-ink/20 border-t-accent"
         style={{ animation: 'spin 0.8s linear infinite' }}
       />
-      <span className="font-mono text-sm text-ink/40">{label || 'Setting up workspace\u2026'}</span>
+      <span className="font-mono text-sm text-ink/40">{label || t('terminal.settingUpWorkspace')}</span>
     </div>
   );
 }

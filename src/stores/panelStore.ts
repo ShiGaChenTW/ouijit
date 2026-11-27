@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { IssueRow } from '../issues/types';
+import { t } from '../i18n';
 
 /**
  * What the panel has open. One slot, so two sources cannot both think they are
@@ -15,8 +16,12 @@ export type OpenItem =
 export type PanelList = 'pulls' | 'issues';
 
 export const LIST_TITLES: Record<PanelList, string> = {
-  pulls: 'Pull requests',
-  issues: 'Issues',
+  get pulls() {
+    return t('shell.kind.pullRequests');
+  },
+  get issues() {
+    return t('shell.kind.issues');
+  },
 };
 
 interface PanelStoreState {

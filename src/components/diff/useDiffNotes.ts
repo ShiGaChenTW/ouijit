@@ -3,6 +3,7 @@ import type { DiffNote, SaveDiffNoteInput } from '../../diffNotes';
 import { anchorKey, type DiffAnchor } from '../../diffAnchor';
 import { useProjectStore } from '../../stores/projectStore';
 import { describeError } from '../../utils/describeError';
+import { t } from '../../i18n';
 
 /**
  * Notes on one worktree's diff, kept in the database so a half-written review
@@ -39,11 +40,11 @@ export function useDiffNotes(worktreePath: string, revision: string) {
    * an open box open, so a save that did not land keeps what was typed.
    */
   const mutate = useCallback(
-    async (verb: string, write: () => Promise<unknown>, settle?: () => void) => {
+    async (failed: (error: string) => string, write: () => Promise<unknown>, settle?: () => void) => {
       try {
         await write();
       } catch (error) {
-        useProjectStore.getState().addToast(`Could not ${verb}: ${describeError(error)}`, 'error');
+        useProjectStore.getState().addToast(failed(describeError(error)), 'error');
         return;
       }
       settle?.();
@@ -55,7 +56,7 @@ export function useDiffNotes(worktreePath: string, revision: string) {
   const save = useCallback(
     (input: Omit<SaveDiffNoteInput, 'worktreePath'>) =>
       mutate(
-        'save the note',
+        (error) => t('diff.notes.saveFailed', { error }),
         () => window.api.diffNotes.save({ ...input, worktreePath }),
         () => {
           setComposingAt(null);
@@ -68,7 +69,7 @@ export function useDiffNotes(worktreePath: string, revision: string) {
   const discard = useCallback(
     (id: string) =>
       mutate(
-        'discard the note',
+        (error) => t('diff.notes.discardFailed', { error }),
         () => window.api.diffNotes.discard(id),
         () => setEditingId(null),
       ),
@@ -76,7 +77,11 @@ export function useDiffNotes(worktreePath: string, revision: string) {
   );
 
   const clear = useCallback(
-    () => mutate('clear the notes', () => window.api.diffNotes.clear(worktreePath)),
+    () =>
+      mutate(
+        (error) => t('diff.notes.clearFailed', { error }),
+        () => window.api.diffNotes.clear(worktreePath),
+      ),
     [worktreePath, mutate],
   );
 

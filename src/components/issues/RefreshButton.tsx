@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../terminal/Icon';
+import { t } from '../../i18n';
 
 /** Minimum spin, so a refresh that returns instantly still shows as one. */
 const MIN_SPIN_MS = 450;
@@ -15,7 +16,7 @@ interface RefreshButtonProps {
  * A warm `gh` call can return inside a frame, so the spin is held past the
  * response rather than flashing.
  */
-export function RefreshButton({ busy, onClick, title = 'Refresh' }: RefreshButtonProps) {
+export function RefreshButton({ busy, onClick, title = t('github.common.refresh') }: RefreshButtonProps) {
   const [spinning, setSpinning] = useState(busy);
   const startedAt = useRef<number | null>(null);
 
@@ -41,7 +42,7 @@ export function RefreshButton({ busy, onClick, title = 'Refresh' }: RefreshButto
       title={title || undefined}
       // Always labelled: wrapped in a tooltip it has no title, and a glyph-only
       // button has no other accessible name.
-      aria-label="Refresh"
+      aria-label={t('github.common.refresh')}
       aria-busy={spinning}
       onClick={onClick}
     >

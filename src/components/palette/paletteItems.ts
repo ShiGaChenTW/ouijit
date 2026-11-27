@@ -25,16 +25,27 @@ import { STATUS_LABELS } from '../kanban/statusLabels';
 import { activateTask, focusTerminal, openProject, TASK_OPEN_LABEL } from '../navigation';
 import { openPullRequestInPanel } from '../../services/githubTaskActions';
 import { openLinearIssueInPanel } from '../../services/linearTaskActions';
+import { t } from '../../i18n';
 import { issueKey, projectKey, pullKey, taskKey, terminalKey, terminalTaskNumber } from '../../utils/paletteFrecency';
 
 export type PaletteKind = 'terminal' | 'project' | 'task' | 'pull' | 'issue';
 
 export const KIND_LABEL: Record<PaletteKind, string> = {
-  terminal: 'Terminals',
-  project: 'Projects',
-  task: 'Tasks',
-  pull: 'Pull requests',
-  issue: 'Issues',
+  get terminal() {
+    return t('shell.kind.terminals');
+  },
+  get project() {
+    return t('shell.kind.projects');
+  },
+  get task() {
+    return t('shell.kind.tasks');
+  },
+  get pull() {
+    return t('shell.kind.pullRequests');
+  },
+  get issue() {
+    return t('shell.kind.issues');
+  },
 };
 
 export interface PaletteItem {
@@ -128,7 +139,7 @@ function collectTerminals(input: PaletteInput): LiveTerminal[] {
       terminals.push({
         ptyId,
         projectPath,
-        label: display.label || 'Terminal',
+        label: display.label || t('shell.terminal.defaultLabel'),
         taskId: display.taskId,
         tags: display.tags,
         branch: display.worktreeBranch,
@@ -146,7 +157,7 @@ function collectTerminals(input: PaletteInput): LiveTerminal[] {
     terminals.push({
       ptyId: session.ptyId,
       projectPath: session.projectPath,
-      label: session.label || 'Terminal',
+      label: session.label || t('shell.terminal.defaultLabel'),
       taskId: session.taskId ?? null,
       tags: [],
       branch: null,
@@ -164,7 +175,7 @@ function collectTerminals(input: PaletteInput): LiveTerminal[] {
 
 function taskFields(task: TaskWithWorkspace, project: Project, live: LiveTerminal[]): SearchField[] {
   const fields: SearchField[] = [
-    { key: 'name', text: task.name || 'Untitled', weight: 1 },
+    { key: 'name', text: task.name || t('shell.task.untitled'), weight: 1 },
     // Both forms, so "t-517" and "517" are each an exact hit rather than a
     // scattered subsequence of the name.
     { key: 'number', text: `T-${task.taskNumber}`, weight: 1 },
@@ -226,10 +237,10 @@ export function buildPaletteItems(input: PaletteInput): PaletteItem[] {
       project,
       taskNumber: terminal.taskId ?? undefined,
       tags: terminal.tags,
-      meta: terminal.exited ? 'exited' : undefined,
+      meta: terminal.exited ? t('shell.palette.exited') : undefined,
       dimmed: terminal.exited,
       shell: { ptyId: terminal.ptyId, status: terminal.status, sandboxProvider: terminal.sandboxProvider },
-      action: 'Focus terminal',
+      action: t('shell.task.focusTerminal'),
       run: () => void focusTerminal(terminal.ptyId, { projectPath: terminal.projectPath }),
     });
   }
@@ -253,7 +264,7 @@ export function buildPaletteItems(input: PaletteInput): PaletteItem[] {
         { key: 'path', text: displayPath, weight: 0.6 },
       ],
       project,
-      action: 'Open',
+      action: t('shell.palette.open'),
       run: () => void openProject(project.path),
     });
   }
@@ -278,7 +289,7 @@ export function buildPaletteItems(input: PaletteInput): PaletteItem[] {
       id: taskId,
       key: taskId,
       kind: 'task',
-      title: task.name || 'Untitled',
+      title: task.name || t('shell.task.untitled'),
       context: project.name,
       fields: taskFields(task, project, live),
       project,
@@ -309,7 +320,7 @@ export function buildPaletteItems(input: PaletteInput): PaletteItem[] {
         parentId: taskId,
         branch: i === live.length - 1 ? 'last' : 'mid',
         shell: { ptyId: terminal.ptyId, status: terminal.status, sandboxProvider: terminal.sandboxProvider },
-        action: 'Focus terminal',
+        action: t('shell.task.focusTerminal'),
         run: () => void focusTerminal(terminal.ptyId, { projectPath: terminal.projectPath }),
       });
     });
@@ -349,8 +360,13 @@ export function buildPaletteItems(input: PaletteInput): PaletteItem[] {
         ],
         project,
         prNumber: pr.number,
-        meta: pr.reviewRequested && !pr.isMine ? 'needs review' : pr.isMine ? 'yours' : undefined,
-        action: 'Open pull request',
+        meta:
+          pr.reviewRequested && !pr.isMine
+            ? t('shell.palette.needsReview')
+            : pr.isMine
+              ? t('shell.palette.yours')
+              : undefined,
+        action: t('shell.palette.openPullRequest'),
         run: () => openPullRequestInPanel(projectPath, pr.number),
       });
     }
@@ -381,7 +397,7 @@ export function buildPaletteItems(input: PaletteInput): PaletteItem[] {
         ],
         project,
         meta: issue.state.name,
-        action: 'Open issue',
+        action: t('shell.palette.openIssue'),
         run: () => openLinearIssueInPanel(projectPath, issue.id),
       });
     }

@@ -6,6 +6,7 @@ import { scoreFields } from '../../utils/paletteScore';
 import { ProjectLocationField, useProjectLocation } from './ProjectLocationField';
 import { DIALOG_INPUT_CLASS } from './dialogStyles';
 import type { GithubRepoSummary, RepoIdentity, ResolvedRepo } from '../../types';
+import { t } from '../../i18n';
 
 interface CloneFromGithubFormProps {
   onCancel: () => void;
@@ -58,7 +59,7 @@ export function CloneFromGithubForm({ onCancel, onStarted }: CloneFromGithubForm
         setListNote(result.message ?? null);
       })
       .catch(() => {
-        if (!cancelled) setListNote('Could not load your repositories.');
+        if (!cancelled) setListNote(t('projectSettings.clone.loadFailed'));
       })
       .finally(() => {
         if (!cancelled) setListLoading(false);
@@ -194,14 +195,14 @@ export function CloneFromGithubForm({ onCancel, onStarted }: CloneFromGithubForm
       <div className="mb-6 flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <label className="text-sm font-medium text-text-secondary" htmlFor="clone-repo">
-            Repository
+            {t('projectSettings.clone.repository')}
           </label>
           <input
             ref={inputRef}
             id="clone-repo"
             className={DIALOG_INPUT_CLASS}
             type="text"
-            placeholder="owner/name or a GitHub URL"
+            placeholder={t('projectSettings.clone.placeholder')}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -214,16 +215,16 @@ export function CloneFromGithubForm({ onCancel, onStarted }: CloneFromGithubForm
 
         <div ref={listRef} className="max-h-56 overflow-y-auto rounded-md border border-border bg-background">
           {listLoading ? (
-            <p className="px-3 py-2 text-xs text-text-tertiary">Loading your repositories…</p>
+            <p className="px-3 py-2 text-xs text-text-tertiary">{t('projectSettings.clone.loading')}</p>
           ) : listNote ? (
             <p className="px-3 py-2 text-xs text-text-tertiary">{listNote}</p>
           ) : matches.length === 0 ? (
             <p className="px-3 py-2 text-xs text-text-tertiary">
               {resolution.status === 'not-found'
-                ? `${resolvedSlug} was not found on GitHub.`
+                ? t('projectSettings.clone.notFound', { slug: resolvedSlug ?? '' })
                 : query.trim()
-                  ? `No repository matches “${query.trim()}”.`
-                  : 'No repositories found.'}
+                  ? t('projectSettings.clone.noMatch', { query: query.trim() })
+                  : t('projectSettings.clone.none')}
             </p>
           ) : (
             matches.map((repo, index) => (
@@ -240,7 +241,9 @@ export function CloneFromGithubForm({ onCancel, onStarted }: CloneFromGithubForm
                   />
                 )}
                 <span className="text-xs text-text-primary shrink-0">{repo.slug}</span>
-                {repo.isPrivate && <span className="text-[10px] text-text-tertiary shrink-0">Private</span>}
+                {repo.isPrivate && (
+                  <span className="text-[10px] text-text-tertiary shrink-0">{t('projectSettings.clone.private')}</span>
+                )}
                 {repo.description && (
                   <span className="text-[11px] text-text-tertiary truncate">{repo.description}</span>
                 )}
@@ -254,7 +257,7 @@ export function CloneFromGithubForm({ onCancel, onStarted }: CloneFromGithubForm
       </div>
       <div className="flex gap-2 justify-end mt-4 items-center">
         <button className="btn-secondary" onClick={onCancel} disabled={cloning}>
-          Cancel
+          {t('projectSettings.common.cancel')}
         </button>
         <button
           className="btn-primary flex items-center gap-1.5"
@@ -262,7 +265,7 @@ export function CloneFromGithubForm({ onCancel, onStarted }: CloneFromGithubForm
           disabled={!canClone || cloning}
         >
           <Icon name="github-logo" className="w-3.5 h-3.5" />
-          {cloning ? 'Starting…' : 'Clone'}
+          {cloning ? t('projectSettings.clone.starting') : t('projectSettings.clone.clone')}
         </button>
       </div>
     </>

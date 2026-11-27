@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { SettingsDropdown, SettingsDropdownOption, SettingsDropdownDivider } from './ui/SettingsDropdown';
+import { t } from '../i18n';
 import log from 'electron-log/renderer';
 
 const fontPickerLog = log.scope('fontPicker');
@@ -127,7 +128,7 @@ export function FontPickerRow({ label, description, value, defaultLabel, onCommi
 
   const trimmedValue = value.trim();
   const selectedOption = useMemo(() => options.find((o) => o.value === trimmedValue) ?? null, [options, trimmedValue]);
-  const triggerLabel = selectedOption?.label ?? (trimmedValue ? 'Custom' : defaultLabel);
+  const triggerLabel = selectedOption?.label ?? (trimmedValue ? t('shell.font.custom') : defaultLabel);
   const triggerFont = selectedOption?.value ?? (trimmedValue || undefined);
 
   const select = (next: string) => {
@@ -145,20 +146,20 @@ export function FontPickerRow({ label, description, value, defaultLabel, onCommi
         open={open}
         onOpenChange={setOpen}
         widthClass="w-[16rem]"
-        ariaLabel="Choose terminal font"
+        ariaLabel={t('shell.font.choose')}
         triggerLabel={triggerLabel}
         triggerStyle={triggerFont ? { fontFamily: triggerFont } : undefined}
       >
         <SettingsDropdownOption
           label={defaultLabel}
-          hint="System default"
+          hint={t('shell.font.default')}
           selected={!trimmedValue}
           onClick={() => select('')}
         />
         <SettingsDropdownDivider />
-        {loading && <div className="px-2.5 py-2 text-xs text-text-tertiary">Loading installed fonts…</div>}
+        {loading && <div className="px-2.5 py-2 text-xs text-text-tertiary">{t('shell.font.loading')}</div>}
         {!loading && options.length === 0 && (
-          <div className="px-2.5 py-2 text-xs text-text-tertiary">No monospace fonts found.</div>
+          <div className="px-2.5 py-2 text-xs text-text-tertiary">{t('shell.font.none')}</div>
         )}
         {!loading &&
           options.map((opt) => (
@@ -172,7 +173,7 @@ export function FontPickerRow({ label, description, value, defaultLabel, onCommi
           ))}
         {!loading && usingFallback && (
           <div className="px-2.5 pt-2 pb-1 text-[11px] text-text-tertiary border-t border-separator mt-1">
-            Showing fallback list — allow font access to see your installed fonts.
+            {t('shell.font.fallback')}
           </div>
         )}
       </SettingsDropdown>

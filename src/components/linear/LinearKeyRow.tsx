@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { LinearConnection } from '../../linear/types';
 import { useProjectStore } from '../../stores/projectStore';
+import { t } from '../../i18n';
 
 interface LinearKeyRowProps {
   /** Null while it is still being checked. */
@@ -38,7 +39,7 @@ export function LinearKeyRow({
   connection,
   projectPath,
   onSaved,
-  replaceLabel = 'Replace API key',
+  replaceLabel = t('github.linear.replaceKey'),
   clear,
   hint,
   showScope,
@@ -56,7 +57,7 @@ export function LinearKeyRow({
     try {
       const result = await window.api.linear.setCredential(apiKey, projectPath);
       if (!result.success) {
-        useProjectStore.getState().addToast(result.error ?? "Couldn't save the key", 'error');
+        useProjectStore.getState().addToast(result.error ?? t('github.linear.saveKeyFailed'), 'error');
         return;
       }
       setValue('');
@@ -71,7 +72,7 @@ export function LinearKeyRow({
     <div className="px-4 py-3 flex flex-col gap-2">
       <div className="flex items-start gap-4">
         <div className="flex-1 min-w-0">
-          <div className="text-sm text-text-primary">API key</div>
+          <div className="text-sm text-text-primary">{t('github.linear.apiKey')}</div>
           {/* First, and in mono: a row about a key should look like it holds
               one before it says whose it is. */}
           {connection?.masked && (
@@ -124,7 +125,7 @@ export function LinearKeyRow({
               disabled={busy || !value.trim()}
               onClick={() => void save(value)}
             >
-              {busy ? 'Checking…' : 'Save'}
+              {busy ? t('github.linear.checking') : t('github.common.save')}
             </button>
             {connected && (
               <button
@@ -135,7 +136,7 @@ export function LinearKeyRow({
                   setEditing(false);
                 }}
               >
-                Cancel
+                {t('github.common.cancel')}
               </button>
             )}
           </div>
@@ -147,13 +148,15 @@ export function LinearKeyRow({
 
 /** Who the key is, and — where the caller asks for it — where it applies. */
 function describe(connection: LinearConnection | null, showScope?: boolean): string | undefined {
-  if (!connection) return 'Checking…';
-  if (connection.reason === 'flag-off') return 'Turn on Linear under Experimental.';
+  if (!connection) return t('github.linear.checking');
+  if (connection.reason === 'flag-off') return t('github.linear.flagOff');
   if (!connection.connected) return connection.message;
 
   const viewer = connection.viewer;
-  const who = viewer ? `${viewer.name} in ${viewer.workspaceName}` : '';
-  if (connection.storage === 'environment') return `${who} · From LINEAR_API_KEY`;
+  const who = viewer ? t('github.linear.viewer', { name: viewer.name, workspace: viewer.workspaceName }) : '';
+  if (connection.storage === 'environment') return t('github.linear.fromEnv', { who });
   if (!showScope) return who;
-  return connection.source === 'project' ? `${who} · This project only` : `${who} · Shared with every project`;
+  return connection.source === 'project'
+    ? t('github.linear.projectOnly', { who })
+    : t('github.linear.sharedKey', { who });
 }

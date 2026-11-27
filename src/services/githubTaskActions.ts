@@ -13,6 +13,7 @@ import type { TaskWithWorkspace } from '../types';
 import { describeError } from '../utils/describeError';
 import { useAppStore } from '../stores/appStore';
 import { useProjectStore } from '../stores/projectStore';
+import { t } from '../i18n';
 import { loadTasks } from '../stores/projectDataStore';
 import { usePanelStore } from '../stores/panelStore';
 import { useGithubStore } from '../stores/githubStore';
@@ -39,7 +40,7 @@ export function openGithubIssueInPanel(projectPath: string, issueNumber: number)
 export async function unlinkGithubIssue(projectPath: string, taskNumber: number): Promise<void> {
   const result = await window.api.github.linkTaskIssue(projectPath, taskNumber, null);
   if (!result.success) {
-    useProjectStore.getState().addToast(result.error ?? "Couldn't unlink the issue", 'error');
+    useProjectStore.getState().addToast(result.error ?? t('github.task.unlinkFailed'), 'error');
     return;
   }
   await loadTasks(projectPath);
@@ -55,26 +56,29 @@ export async function unlinkGithubIssue(projectPath: string, taskNumber: number)
 export async function createPullRequestForTask(projectPath: string, task: TaskWithWorkspace): Promise<void> {
   const toast = useProjectStore.getState().addToast;
   if (!task.branch) {
-    toast('This task has no branch to open a pull request from', 'error');
+    toast(t('github.error.taskNoBranch'), 'error');
     return;
   }
 
-  toast(`Pushing ${task.branch}…`);
+  toast(t('github.task.pushing', { branch: task.branch }));
   const result = await window.api.github.createPr(projectPath, task.taskNumber, {});
   if (!result.success) {
-    toast(result.error ?? 'Could not create the pull request', 'error');
+    toast(result.error ?? t('github.task.createPrFailed'), 'error');
     return;
   }
 
   await loadTasks(projectPath);
-  toast(result.prNumber != null ? `Opened pull request #${result.prNumber}` : 'Opened pull request', {
-    type: 'success',
-    actionLabel: 'View',
-    onAction: () => {
-      if (result.prNumber != null) openPullRequestInPanel(projectPath, result.prNumber);
-      else if (result.url) void window.api.openExternal(result.url);
+  toast(
+    result.prNumber != null ? t('github.task.prOpenedNumber', { number: result.prNumber }) : t('github.task.prOpened'),
+    {
+      type: 'success',
+      actionLabel: t('github.task.view'),
+      onAction: () => {
+        if (result.prNumber != null) openPullRequestInPanel(projectPath, result.prNumber);
+        else if (result.url) void window.api.openExternal(result.url);
+      },
     },
-  });
+  );
 }
 
 export async function detectPullRequestForTask(projectPath: string, taskNumber: number): Promise<void> {

@@ -15,6 +15,7 @@
 import log from 'electron-log/renderer';
 import { addProjectTerminal, closeProjectTerminal } from '../components/terminal/terminalActions';
 import { useProjectStore } from '../stores/projectStore';
+import { t } from '../i18n';
 import { loadTasks, moveTask, projectDefaultSandbox } from '../stores/projectDataStore';
 import { useTerminalStore } from '../stores/terminalStore';
 import { headlessHookRun, hookSandbox, type HookControl } from './hookRun';
@@ -146,7 +147,7 @@ async function completeTaskInner(opts: CompleteTaskOptions): Promise<void> {
       // explicitly so they can re-run the hook manually if it matters.
       const message = err instanceof Error ? err.message : String(err);
       completionLog.error('done-hook spawn failed', { taskNumber, error: message });
-      useProjectStore.getState().addToast(`Done hook failed to start: ${message}`, 'error');
+      useProjectStore.getState().addToast(t('kanban.doneHookFailed', { error: message }), 'error');
     }
   }
 

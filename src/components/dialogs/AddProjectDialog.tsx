@@ -4,6 +4,7 @@ import { Icon } from '../terminal/Icon';
 import { NewProjectForm } from './NewProjectForm';
 import { CloneFromGithubForm } from './CloneFromGithubForm';
 import { ProjectSourceList, type ProjectSourceKind } from '../projectSources';
+import { t } from '../../i18n';
 
 /**
  * What the caller has to act on. Opening a folder is handed back rather than
@@ -15,10 +16,10 @@ export type AddProjectResult =
 
 export type AddProjectStep = 'choose' | 'create' | 'clone';
 
-const TITLES: Record<AddProjectStep, string> = {
-  choose: 'Add a project',
-  create: 'New project',
-  clone: 'Clone from GitHub',
+const TITLES: Record<AddProjectStep, () => string> = {
+  choose: () => t('projectSettings.addProject.choose'),
+  create: () => t('projectSettings.addProject.create'),
+  clone: () => t('projectSettings.addProject.clone'),
 };
 
 export function AddProjectDialog({
@@ -61,13 +62,13 @@ export function AddProjectDialog({
         {canGoBack && (
           <button
             className="absolute left-0 w-7 h-7 flex items-center justify-center rounded-md text-text-tertiary hover:text-text-primary hover:bg-ink/[0.06] transition-colors duration-100"
-            aria-label="Back"
+            aria-label={t('projectSettings.addProject.back')}
             onClick={() => setStep('choose')}
           >
             <Icon name="arrow-left" className="w-4 h-4" />
           </button>
         )}
-        <h2 className="text-lg font-semibold text-text-primary text-center">{TITLES[step]}</h2>
+        <h2 className="text-lg font-semibold text-text-primary text-center">{TITLES[step]()}</h2>
       </div>
 
       {step === 'choose' && <ProjectSourceList onChoose={choose} />}

@@ -9,6 +9,7 @@ import { PendingRow } from '../ui/PendingRow';
 import { ActionMenu } from '../ui/ActionMenu';
 import { MenuDivider, MenuField, MenuItem } from '../ui/Menu';
 import { SegmentedGroup } from '../ui/SegmentedGroup';
+import { t } from '../../i18n';
 
 interface ReviewActionsProps {
   projectPath: string;
@@ -17,10 +18,10 @@ interface ReviewActionsProps {
   onJumpToDraft: (draft: ReviewDraft) => void;
 }
 
-const METHODS: Array<{ value: MergeMethod; label: string }> = [
-  { value: 'squash', label: 'Squash and merge' },
-  { value: 'merge', label: 'Create a merge commit' },
-  { value: 'rebase', label: 'Rebase and merge' },
+const METHODS: Array<{ value: MergeMethod; label: () => string }> = [
+  { value: 'squash', label: () => t('github.actions.squash') },
+  { value: 'merge', label: () => t('github.actions.mergeCommit') },
+  { value: 'rebase', label: () => t('github.actions.rebase') },
 ];
 
 /**
@@ -59,10 +60,10 @@ export function ReviewActions({ projectPath, detail, onJumpToDraft }: ReviewActi
     try {
       const result = await window.api.github.submitReview(projectPath, detail.number, event, summary);
       if (!result.success) {
-        useProjectStore.getState().addToast(result.error ?? 'Could not submit the review', 'error');
+        useProjectStore.getState().addToast(result.error ?? t('github.actions.submitFailed'), 'error');
         return;
       }
-      useProjectStore.getState().addToast('Review submitted', 'success');
+      useProjectStore.getState().addToast(t('github.actions.submitted'), 'success');
       setSummary('');
       await useGithubStore.getState().reloadDetail(projectPath);
       // The sidebar's unsent count comes from the inbox, not the detail, so it
@@ -83,10 +84,10 @@ export function ReviewActions({ projectPath, detail, onJumpToDraft }: ReviewActi
     try {
       const result = await window.api.github.mergePr(projectPath, detail.number, { method, deleteBranch, bypass });
       if (!result.success) {
-        useProjectStore.getState().addToast(result.error ?? 'Merge failed', 'error');
+        useProjectStore.getState().addToast(result.error ?? t('github.actions.mergeFailed'), 'error');
         return;
       }
-      useProjectStore.getState().addToast(`Merged #${detail.number}`, 'success');
+      useProjectStore.getState().addToast(t('github.actions.merged', { number: detail.number }), 'success');
       await useGithubStore.getState().reloadDetail(projectPath);
       await useGithubStore.getState().loadInbox(projectPath);
     } finally {
@@ -98,7 +99,11 @@ export function ReviewActions({ projectPath, detail, onJumpToDraft }: ReviewActi
     <SegmentedGroup>
       {drafts.length > 0 && <DraftsPopover drafts={drafts} onJump={onJumpToDraft} onDiscard={discardDraft} />}
 
-      <ActionMenu label={submitting ? 'Submitting…' : 'Review'} disabled={submitting} accent={!isOpen}>
+      <ActionMenu
+        label={submitting ? t('github.actions.submitting') : t('github.actions.review')}
+        disabled={submitting}
+        accent={!isOpen}
+      >
         {(close) => (
           <>
             <MenuField>
@@ -106,14 +111,14 @@ export function ReviewActions({ projectPath, detail, onJumpToDraft }: ReviewActi
                 rows={3}
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
-                placeholder="Summary"
+                placeholder={t('github.common.summary')}
                 className="field resize-y"
               />
             </MenuField>
             <MenuDivider />
             <MenuItem
-              label="Comment"
-              hint={drafts.length > 0 ? `sends ${drafts.length}` : undefined}
+              label={t('github.common.comment')}
+              hint={drafts.length > 0 ? t('github.actions.sends', { count: drafts.length }) : undefined}
               disabled={Boolean(commentProblem)}
               title={commentProblem ?? undefined}
               onClick={() => {
@@ -122,24 +127,18 @@ export function ReviewActions({ projectPath, detail, onJumpToDraft }: ReviewActi
               }}
             />
             <MenuItem
-              label="Approve"
+              label={t('github.actions.approve')}
               disabled={detail.isMine || Boolean(approveProblem)}
-              title={
-                detail.isMine ? 'GitHub does not allow approving your own pull request' : (approveProblem ?? undefined)
-              }
+              title={detail.isMine ? t('github.actions.cannotApproveOwn') : (approveProblem ?? undefined)}
               onClick={() => {
                 close();
                 void submitReview('APPROVE');
               }}
             />
             <MenuItem
-              label="Request changes"
+              label={t('github.actions.requestChanges')}
               disabled={detail.isMine || Boolean(changesProblem)}
-              title={
-                detail.isMine
-                  ? 'GitHub does not allow requesting changes on your own pull request'
-                  : (changesProblem ?? undefined)
-              }
+              title={detail.isMine ? t('github.actions.cannotRequestChangesOwn') : (changesProblem ?? undefined)}
               onClick={() => {
                 close();
                 void submitReview('REQUEST_CHANGES');
@@ -151,7 +150,7 @@ export function ReviewActions({ projectPath, detail, onJumpToDraft }: ReviewActi
 
       {isOpen && (
         <ActionMenu
-          label={merging ? 'Merging…' : 'Merge'}
+          label={merging ? t('github.actions.merging') : t('github.actions.merge')}
           accent
           disabled={merging || detail.merge.hardBlock != null}
           title={detail.merge.hardBlock ?? undefined}
@@ -172,7 +171,7 @@ export function ReviewActions({ projectPath, detail, onJumpToDraft }: ReviewActi
               )}
               {detail.merge.canBypass && (
                 <MenuItem
-                  label="Merge without meeting requirements"
+                  label={t('github.actions.bypass')}
                   selected={bypassRequested}
                   onClick={() => setBypassRequested(!bypassRequested)}
                 />
@@ -181,14 +180,14 @@ export function ReviewActions({ projectPath, detail, onJumpToDraft }: ReviewActi
               {METHODS.map((m) => (
                 <MenuItem
                   key={m.value}
-                  label={m.label}
+                  label={m.label()}
                   selected={m.value === method}
                   onClick={() => setMethod(m.value)}
                 />
               ))}
               <MenuDivider />
               <MenuItem
-                label="Delete branch after merge"
+                label={t('github.actions.deleteBranch')}
                 selected={deleteBranch}
                 onClick={() => setDeleteBranch(!deleteBranch)}
               />
@@ -202,7 +201,7 @@ export function ReviewActions({ projectPath, detail, onJumpToDraft }: ReviewActi
                     void merge();
                   }}
                 >
-                  {METHODS.find((m) => m.value === method)?.label}
+                  {METHODS.find((m) => m.value === method)?.label()}
                 </button>
               </MenuField>
             </>
@@ -223,7 +222,7 @@ function DraftsPopover({
   onDiscard: (draft: ReviewDraft) => Promise<void>;
 }) {
   return (
-    <ActionMenu label={`${drafts.length} unsent`} dot>
+    <ActionMenu label={t('github.common.unsentCount', { count: drafts.length })} dot>
       {(close) =>
         drafts.map((draft) => (
           <PendingRow
@@ -231,12 +230,12 @@ function DraftsPopover({
             path={draft.path}
             line={describeLines(draft.startLine, draft.line)}
             body={draft.body}
-            discardTitle="Discard this comment"
+            discardTitle={t('github.actions.discardComment')}
             /* A review goes up under the user's name, so anything they did not
                type is marked. The origin is caller-supplied, hence the clamp. */
             badge={
               draft.unplaceable ? (
-                <span className="shrink-0 px-1 rounded bg-error/15 text-error">not in the diff</span>
+                <span className="shrink-0 px-1 rounded bg-error/15 text-error">{t('github.actions.notInDiff')}</span>
               ) : draft.origin !== 'human' ? (
                 <span className="shrink-0 px-1 rounded bg-ink/[0.08] text-text-secondary">
                   {draft.origin.slice(0, 16)}

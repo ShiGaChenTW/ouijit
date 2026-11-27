@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useProjectConfig } from '../../stores/projectDataStore';
 import { SANDBOX_BACKEND_IDS, SANDBOX_LABELS, type SandboxProviderId } from '../../types';
 import { QuietPicker } from './QuietPicker';
+import { t } from '../../i18n';
 
 /**
  * Host plus each backend that can run. A chosen backend stays listed after it
@@ -16,7 +17,7 @@ export function useSandboxOptions(projectPath: string, value: SandboxProviderId 
 function Row({ children }: { children: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-sm font-medium text-text-secondary">Run in</span>
+      <span className="text-sm font-medium text-text-secondary">{t('shell.sandbox.runIn')}</span>
       {children}
     </div>
   );
@@ -39,10 +40,12 @@ export function SandboxPicker({
   return (
     <Row>
       <QuietPicker
-        label="Run in"
+        label={t('shell.sandbox.runIn')}
         value={value}
         options={ordered}
-        optionLabel={(id) => (id === projectDefault ? `Default (${SANDBOX_LABELS[id]})` : SANDBOX_LABELS[id])}
+        optionLabel={(id) =>
+          id === projectDefault ? t('shell.sandbox.default', { sandbox: SANDBOX_LABELS[id] }) : SANDBOX_LABELS[id]
+        }
         onChange={onChange}
       />
     </Row>
@@ -65,10 +68,14 @@ export function HookSandboxPicker({
   return (
     <Row>
       <QuietPicker<SandboxProviderId | 'default'>
-        label="Run in"
+        label={t('shell.sandbox.runIn')}
         value={value ?? 'default'}
         options={['default', ...options]}
-        optionLabel={(id) => (id === 'default' ? `Default (${SANDBOX_LABELS[projectDefault]})` : SANDBOX_LABELS[id])}
+        optionLabel={(id) =>
+          id === 'default'
+            ? t('shell.sandbox.default', { sandbox: SANDBOX_LABELS[projectDefault] })
+            : SANDBOX_LABELS[id]
+        }
         onChange={(id) => onChange(id === 'default' ? undefined : id)}
       />
     </Row>

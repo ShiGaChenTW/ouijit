@@ -34,6 +34,8 @@ import {
 import { seedCaptureFixture } from './capture/fixture';
 import { issueToken, registerStaticToken } from './apiAuth';
 import { buildAppMenu } from './appMenu';
+import { applyLanguageSetting } from './i18n/mainLanguage';
+import { t } from './i18n';
 
 function createElectronLogAdapter(electronLog: typeof log): Logger {
   return {
@@ -243,15 +245,14 @@ const createWindow = (): BrowserWindow => {
     if (count === 0 || process.env.OUIJIT_E2E === '1') return;
 
     e.preventDefault();
-    const s = count === 1 ? 'session' : 'sessions';
     dialog
       .showMessageBox(window, {
         type: 'question',
-        buttons: ['Quit', 'Cancel'],
+        buttons: [t('system.quit.confirm'), t('system.quit.cancel')],
         defaultId: 1,
         cancelId: 1,
-        message: 'Quit Ouijit?',
-        detail: `You have ${count} active terminal ${s} that will be terminated.`,
+        message: t('system.quit.message'),
+        detail: t('system.quit.detail', { count }),
       })
       .then(({ response }) => {
         if (response === 0) {
@@ -274,6 +275,7 @@ app.on('ready', async () => {
   // the user's real projects (read from ~/Ouijit/added-projects.json) don't
   // end up in the temp DB and displace the fixture.
   const db = initDatabase(getDbPath());
+  await applyLanguageSetting();
   if (!isCaptureMode()) {
     await importAll(db, new ProjectRepo(db), new TaskRepo(db), new HookRepo(db));
   }
@@ -389,15 +391,14 @@ app.on('before-quit', (e) => {
   if (count === 0 || process.env.OUIJIT_E2E === '1') return;
 
   e.preventDefault();
-  const s = count === 1 ? 'session' : 'sessions';
   const parent = mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined;
   const opts = {
     type: 'question' as const,
-    buttons: ['Quit', 'Cancel'],
+    buttons: [t('system.quit.confirm'), t('system.quit.cancel')],
     defaultId: 1,
     cancelId: 1,
-    message: 'Quit Ouijit?',
-    detail: `You have ${count} active terminal ${s} that will be terminated.`,
+    message: t('system.quit.message'),
+    detail: t('system.quit.detail', { count }),
   };
   (parent ? dialog.showMessageBox(parent, opts) : dialog.showMessageBox(opts)).then(({ response }) => {
     if (response === 0) {

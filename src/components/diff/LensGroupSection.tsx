@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { partEnter } from './lensReveal';
 import type { ResolvedGroup } from '../../lens/lens';
-import { count } from '../../analysis/advice';
+import { t } from '../../i18n';
 import { Icon } from '../terminal/Icon';
 
 /**
@@ -54,7 +54,9 @@ export function LensGroupSection({
         <button
           type="button"
           aria-expanded={!collapsed}
-          title={collapsed ? `${group.title} — click to unfold` : `Fold ${group.title} away`}
+          title={
+            collapsed ? t('diff.lens.unfold', { title: group.title }) : t('diff.lens.fold', { title: group.title })
+          }
           className="w-full flex items-center gap-2 h-9 px-3 text-left transition-colors duration-150 ease-out hover:bg-ink/5"
           onClick={() => onCollapsedChange(!collapsed)}
         >
@@ -67,7 +69,9 @@ export function LensGroupSection({
             {group.title}
           </span>
           {collapsed && (
-            <span className="shrink-0 font-mono text-[11px] text-ink/35">{count(group.slices.length, 'file')}</span>
+            <span className="shrink-0 font-mono text-[11px] text-ink/35">
+              {t('diff.count.files', { count: group.slices.length })}
+            </span>
           )}
         </button>
       </div>

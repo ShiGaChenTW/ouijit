@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { DialogOverlay } from './DialogOverlay';
+import { t } from '../../i18n';
 
 interface WhatsNewDialogProps {
   version: string;
@@ -75,7 +76,9 @@ export function WhatsNewDialog({ version, notes, onClose }: WhatsNewDialogProps)
 
   return (
     <DialogOverlay visible={visible} onDismiss={dismiss} maxWidth={480}>
-      <h2 className="text-lg font-semibold text-text-primary mb-1 text-center">What&apos;s New</h2>
+      <h2 className="text-lg font-semibold text-text-primary mb-1 text-center">
+        {t('projectSettings.whatsNew.title')}
+      </h2>
       <p className="text-xs text-text-secondary text-center mb-4">v{version}</p>
       <div
         className="text-sm text-text-secondary leading-relaxed max-h-[60vh] overflow-y-auto pr-1"
@@ -84,7 +87,7 @@ export function WhatsNewDialog({ version, notes, onClose }: WhatsNewDialogProps)
       />
       <div className="flex justify-end mt-5">
         <button className="btn-primary px-5" onClick={dismiss}>
-          Got it
+          {t('projectSettings.common.gotIt')}
         </button>
       </div>
     </DialogOverlay>

@@ -10,6 +10,7 @@ import { IssueDetailView } from '../issues/IssueDetailView';
 import { StateControl } from './StateControl';
 import { stateGlyph } from './stateGlyph';
 import { StagedComments } from './StagedComments';
+import { t } from '../../i18n';
 
 interface LinearIssueViewProps {
   projectPath: string;
@@ -36,7 +37,7 @@ export function LinearIssueView({
   const post = async (body: string) => {
     const result = await window.api.linear.comment(projectPath, issue.id, body);
     if (!result.success) {
-      useProjectStore.getState().addToast(result.error ?? "Couldn't post the comment", 'error');
+      useProjectStore.getState().addToast(result.error ?? t('github.linear.postFailed'), 'error');
       return false;
     }
     await useLinearStore.getState().reloadIssue(projectPath);
@@ -51,7 +52,7 @@ export function LinearIssueView({
       icon={stateGlyph(issue.state.type)}
       iconColor={issue.state.color}
       stateLabel={issue.state.name}
-      author={issue.creator?.displayName ?? 'Unknown'}
+      author={issue.creator?.displayName ?? t('github.linear.unknownAuthor')}
       authorAvatarUrl={issue.creator?.avatarUrl}
       createdAt={issue.createdAt}
       body={issue.description}
@@ -71,44 +72,46 @@ export function LinearIssueView({
       }
       facts={
         <>
-          <Fact icon="user-circle" label="Assignee">
+          <Fact icon="user-circle" label={t('github.fact.assignee')}>
             {issue.assignee ? (
               <span className="flex items-center gap-1.5 text-text-primary">
                 <Avatar login={issue.assignee.displayName} url={issue.assignee.avatarUrl} size={18} />
                 {issue.assignee.displayName}
               </span>
             ) : (
-              <span className="text-text-tertiary">Nobody</span>
+              <span className="text-text-tertiary">{t('github.fact.nobody')}</span>
             )}
           </Fact>
 
-          <Fact icon="flag" label="Priority">
+          <Fact icon="flag" label={t('github.fact.priority')}>
             <span className={issue.priority === 0 ? 'text-text-tertiary' : 'text-text-primary'}>
               {issue.priorityLabel}
             </span>
           </Fact>
 
           {issue.cycle && (
-            <Fact icon="repeat" label="Cycle">
-              <span className="text-text-primary">{issue.cycle.name ?? `Cycle ${issue.cycle.number}`}</span>
+            <Fact icon="repeat" label={t('github.fact.cycle')}>
+              <span className="text-text-primary">
+                {issue.cycle.name ?? t('github.linear.cycleNumber', { number: issue.cycle.number })}
+              </span>
             </Fact>
           )}
 
           {issue.estimate != null && (
-            <Fact icon="ruler" label="Estimate">
+            <Fact icon="ruler" label={t('github.fact.estimate')}>
               <span className="text-text-primary">{issue.estimate}</span>
             </Fact>
           )}
 
-          <Fact icon="users-three" label="Team">
+          <Fact icon="users-three" label={t('github.fact.team')}>
             <span className="text-text-primary">
               {issue.team.key} · {issue.team.name}
             </span>
           </Fact>
 
-          <Fact icon="tag" label="Labels">
+          <Fact icon="tag" label={t('github.fact.labels')}>
             {issue.labels.length === 0 ? (
-              <span className="text-text-tertiary">None</span>
+              <span className="text-text-tertiary">{t('github.fact.none')}</span>
             ) : (
               <LabelChips labels={issue.labels} />
             )}

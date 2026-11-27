@@ -19,6 +19,7 @@ import { PullRequestRail } from './PullRequestRail';
 import { ReviewActions } from './ReviewActions';
 import { SummaryPane } from './SummaryPane';
 import { stateBadge } from './prFormat';
+import { t } from '../../i18n';
 
 interface PullRequestDetailViewProps {
   projectPath: string;
@@ -31,10 +32,10 @@ interface PullRequestDetailViewProps {
 
 type Pane = 'summary' | 'timeline' | 'code';
 
-const PANES: Array<{ id: Pane; label: string }> = [
-  { id: 'summary', label: 'Summary' },
-  { id: 'timeline', label: 'Timeline' },
-  { id: 'code', label: 'Code' },
+const PANES: Array<{ id: Pane; label: () => string }> = [
+  { id: 'summary', label: () => t('github.common.summary') },
+  { id: 'timeline', label: () => t('github.common.timeline') },
+  { id: 'code', label: () => t('github.pr.pane.code') },
 ];
 
 /**
@@ -86,16 +87,16 @@ export function PullRequestDetailView({
     if (detailLoading || asking.current) return;
 
     asking.current = true;
-    setRefreshTip('Checking for changes…');
+    setRefreshTip(t('github.pr.checkingChanges'));
     void window.api.github
       .pullRequestFreshness(projectPath, detail.number)
       .then((remote) => {
         setRefreshTip(
           remote.headSha !== detail.headSha
-            ? 'New commits — refresh to read them'
+            ? t('github.pr.newCommits')
             : remote.updatedAt !== detail.updatedAt
-              ? 'New activity — refresh to see it'
-              : 'Up to date',
+              ? t('github.pr.newActivity')
+              : t('github.pr.upToDate'),
         );
       })
       // Silent: the button still refreshes, and a tooltip is the wrong place
@@ -232,7 +233,7 @@ export function PullRequestDetailView({
                 count={p.id === 'code' ? detail.changedFiles : undefined}
                 onClick={() => setPane(p.id)}
               >
-                {p.label}
+                {p.label()}
               </Tab>
             ))}
           </TabBar>
@@ -258,7 +259,7 @@ export function PullRequestDetailView({
               min={RAIL_MIN_WIDTH}
               max={RAIL_MAX_WIDTH}
               defaultWidth={RAIL_DEFAULT_WIDTH}
-              label="Resize the changed files"
+              label={t('github.pr.resizeFiles')}
             />
           </>
         )}

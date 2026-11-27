@@ -8,6 +8,7 @@ import { useProjectStore } from '../../stores/projectStore';
 import { KanbanCard } from './KanbanCard';
 import { KanbanAddInput } from './KanbanAddInput';
 import { KanbanColumnView } from './KanbanColumnView';
+import { t } from '../../i18n';
 
 /** Hook types each column's config button opens. */
 const COLUMN_HOOK_TYPES: Record<string, HookType[]> = {
@@ -72,7 +73,7 @@ export function KanbanColumn({
       onConfigureHook={onConfigureHook}
       isOver={showOverHighlight}
       bodyRef={setNodeRef}
-      caption={showSkipHookHint ? 'shift to skip hook' : undefined}
+      caption={showSkipHookHint ? t('kanban.column.skipHookHint') : undefined}
       onBodyClick={(e) => {
         if (e.target === e.currentTarget) useProjectStore.getState().clearSelection();
       }}
@@ -96,9 +97,7 @@ export function KanbanColumn({
         ))}
       </SortableContext>
       {status === 'todo' && tasks.length === 0 && (
-        <div className="px-3 py-3 text-xs text-text-tertiary leading-relaxed">
-          No tasks yet. Type a name below to add one.
-        </div>
+        <div className="px-3 py-3 text-xs text-text-tertiary leading-relaxed">{t('kanban.column.empty')}</div>
       )}
     </KanbanColumnView>
   );

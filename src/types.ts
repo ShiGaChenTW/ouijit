@@ -617,6 +617,7 @@ export interface ElectronAPI {
   hostname(): Promise<string>;
   sandbox: SandboxAPI;
   globalSettings: GlobalSettingsAPI;
+  i18n: { getLanguage(): Promise<import('./i18n').Language> };
   onboarding: OnboardingAPI;
   /** Health probe API (git / agent CLI / sandbox detection) */
   health: HealthAPI;

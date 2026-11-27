@@ -33,6 +33,7 @@ import { getChainColor, buildChainMap } from '../../utils/taskChain';
 import { useProjectTasks } from '../../stores/projectDataStore';
 import { readToken } from '../../theme/themeManager';
 import { useThemeEpoch } from '../../hooks/useResolvedTheme';
+import { t } from '../../i18n';
 
 /**
  * Reconcile canvas nodes with the terminal store — add missing, remove stale.
@@ -257,7 +258,7 @@ function TerminalCanvasInner({ projectPath }: TerminalCanvasProps) {
                   backdropFilter: 'blur(12px)',
                 }}
                 onClick={handleToggleMinimap}
-                title="Show minimap"
+                title={t('terminal.canvas.showMinimap')}
               >
                 <svg
                   width="14"

@@ -8,6 +8,7 @@ import { DialogOverlay } from './DialogOverlay';
 import { HookCliHint } from './HookCliHint';
 import { HookEnvVars } from './HookEnvVars';
 import { HookSandboxPicker } from '../ui/SandboxPicker';
+import { t } from '../../i18n';
 
 interface CombinedHookConfigDialogProps {
   projectPath: string;
@@ -76,7 +77,7 @@ export function CombinedHookConfigDialog({
       await deleteHook(projectPath, 'continue');
     }
 
-    useProjectStore.getState().addToast('Hooks saved', 'success');
+    useProjectStore.getState().addToast(t('projectSettings.hookDialog.combinedSaved'), 'success');
     dismiss();
   }, [
     startCommand,
@@ -91,15 +92,17 @@ export function CombinedHookConfigDialog({
 
   return (
     <DialogOverlay visible={visible} onDismiss={dismiss}>
-      <h2 className="text-lg font-semibold text-text-primary mb-4 text-center">Start & Continue Hooks</h2>
+      <h2 className="text-lg font-semibold text-text-primary mb-4 text-center">
+        {t('projectSettings.hookDialog.combinedTitle')}
+      </h2>
 
       <div className="mb-6">
         <div className="flex flex-col gap-1">
           <label className="text-sm font-medium text-text-secondary" htmlFor="hook-start-command">
-            Start
+            {t('projectSettings.hook.start.label')}
           </label>
           <p className="text-sm text-text-secondary leading-snug -mt-2 mb-4">
-            Runs when a task moves from To Do to In Progress
+            {t('projectSettings.hookDialog.start.description')}
           </p>
           <textarea
             ref={startRef}
@@ -121,10 +124,10 @@ export function CombinedHookConfigDialog({
 
         <div className="flex flex-col gap-1 mt-4">
           <label className="text-sm font-medium text-text-secondary" htmlFor="hook-continue-command">
-            Continue
+            {t('projectSettings.hook.continue.label')}
           </label>
           <p className="text-sm text-text-secondary leading-snug -mt-2 mb-4">
-            Runs when reopening a task that is already In Progress
+            {t('projectSettings.hookDialog.continue.description')}
           </p>
           <textarea
             id="hook-continue-command"
@@ -150,10 +153,10 @@ export function CombinedHookConfigDialog({
         <HookCliHint />
         <div className="flex gap-2">
           <button className="btn-secondary" onClick={dismiss}>
-            Cancel
+            {t('projectSettings.common.cancel')}
           </button>
           <button className="btn-primary" onClick={handleSave}>
-            Save
+            {t('projectSettings.common.save')}
           </button>
         </div>
       </div>

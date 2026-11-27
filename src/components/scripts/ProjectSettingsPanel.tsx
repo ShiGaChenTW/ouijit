@@ -15,18 +15,41 @@ import { IconColorSection } from './IconColorSection';
 import { LensList } from './LensList';
 import { LensAgentRow } from './LensAgentRow';
 import { useWorktreeSettingsStore } from '../../stores/worktreeSettingsStore';
+import { t } from '../../i18n';
 
-const LIFECYCLE_HOOKS: HookEntry[] = [
-  { type: 'start', label: 'Start', description: 'Runs when a task moves to In Progress' },
-  { type: 'continue', label: 'Continue', description: 'Runs when reopening an In Progress task' },
-  { type: 'review', label: 'Review', description: 'Runs when a task moves to In Review' },
-  { type: 'done', label: 'Done', description: 'Runs when a task moves to Done' },
+const lifecycleHooks = (): HookEntry[] => [
+  {
+    type: 'start',
+    label: t('projectSettings.hook.start.label'),
+    description: t('projectSettings.hook.start.description'),
+  },
+  {
+    type: 'continue',
+    label: t('projectSettings.hook.continue.label'),
+    description: t('projectSettings.hook.continue.description'),
+  },
+  {
+    type: 'review',
+    label: t('projectSettings.hook.review.label'),
+    description: t('projectSettings.hook.review.description'),
+  },
+  {
+    type: 'done',
+    label: t('projectSettings.hook.done.label'),
+    description: t('projectSettings.hook.done.description'),
+  },
 ];
 
-const RUN_HOOK: HookEntry[] = [{ type: 'run', label: 'Run', description: "Runs from a terminal's + menu" }];
+const runHook = (): HookEntry[] => [
+  { type: 'run', label: t('projectSettings.hook.run.label'), description: t('projectSettings.hook.run.description') },
+];
 
-const EDITOR_HOOK: HookEntry[] = [
-  { type: 'editor', label: 'Editor', description: 'Opens the task worktree in your editor' },
+const editorHook = (): HookEntry[] => [
+  {
+    type: 'editor',
+    label: t('projectSettings.hook.editor.label'),
+    description: t('projectSettings.hook.editor.description'),
+  },
 ];
 
 interface ProjectSettingsPanelProps {
@@ -56,84 +79,85 @@ export function ProjectSettingsPanel({ projectPath }: ProjectSettingsPanelProps)
       <div className="flex-1 overflow-y-auto settings-scrollable">
         <div className="px-6 pt-4 pb-16 min-w-full max-w-2xl space-y-8">
           <div>
-            <h1 className="text-base font-semibold text-text-primary">Project Settings</h1>
+            <h1 className="text-base font-semibold text-text-primary">{t('projectSettings.panel.title')}</h1>
             <p className="text-xs text-text-tertiary mt-1">
-              Settings for this project only. Updates, terminal, and sound are set in{' '}
+              {t('projectSettings.panel.intro.before')}
               <button
                 type="button"
                 onClick={() => useAppStore.getState().select({ kind: 'app-settings' })}
                 className="text-accent underline-offset-2 hover:underline outline-none focus-visible:underline"
               >
-                App Settings
+                {t('projectSettings.panel.intro.link')}
               </button>
-              .
+              {t('projectSettings.panel.intro.after')}
             </p>
           </div>
           <section>
-            <h2 className="text-sm font-semibold text-text-primary mb-2">Appearance</h2>
-            <p className="text-xs text-text-tertiary mb-4">How this project looks in the sidebar.</p>
+            <h2 className="text-sm font-semibold text-text-primary mb-2">
+              {t('projectSettings.panel.appearance.title')}
+            </h2>
+            <p className="text-xs text-text-tertiary mb-4">{t('projectSettings.panel.appearance.description')}</p>
             <IconColorSection projectPath={projectPath} />
           </section>
           <section>
-            <h2 className="text-sm font-semibold text-text-primary mb-2">Worktree</h2>
-            <p className="text-xs text-text-tertiary mb-4">How task worktrees are created from this project.</p>
+            <h2 className="text-sm font-semibold text-text-primary mb-2">
+              {t('projectSettings.panel.worktree.title')}
+            </h2>
+            <p className="text-xs text-text-tertiary mb-4">{t('projectSettings.panel.worktree.description')}</p>
             <WorktreeSection projectPath={projectPath} />
           </section>
           <section>
-            <h2 className="text-sm font-semibold text-text-primary mb-2">Lifecycle Hooks</h2>
-            <p className="text-xs text-text-tertiary mb-4">
-              Commands that run automatically during the task lifecycle.
-            </p>
-            <HookList projectPath={projectPath} hooks={LIFECYCLE_HOOKS} />
+            <h2 className="text-sm font-semibold text-text-primary mb-2">
+              {t('projectSettings.panel.lifecycle.title')}
+            </h2>
+            <p className="text-xs text-text-tertiary mb-4">{t('projectSettings.panel.lifecycle.description')}</p>
+            <HookList projectPath={projectPath} hooks={lifecycleHooks()} />
           </section>
           <section>
-            <h2 className="text-sm font-semibold text-text-primary mb-2">Run Commands</h2>
-            <p className="text-xs text-text-tertiary mb-4">Commands you can launch from a terminal's + menu.</p>
+            <h2 className="text-sm font-semibold text-text-primary mb-2">
+              {t('projectSettings.panel.runCommands.title')}
+            </h2>
+            <p className="text-xs text-text-tertiary mb-4">{t('projectSettings.panel.runCommands.description')}</p>
             <div
               className="glass-bevel relative border border-bezel-panel rounded-[14px] overflow-hidden divide-y divide-separator"
               style={{
                 background: 'var(--color-terminal-bg)',
               }}
             >
-              <HookList projectPath={projectPath} hooks={RUN_HOOK} bare />
+              <HookList projectPath={projectPath} hooks={runHook()} bare />
               <ScriptList projectPath={projectPath} bare />
             </div>
           </section>
           <section>
-            <h2 className="text-sm font-semibold text-text-primary mb-2">Lenses</h2>
-            <p className="text-xs text-text-tertiary mb-4">
-              Ways of reading a diff. Each is a command that reads the change and says what its parts are, so the diff
-              can be shown in that order instead of a list of files.
-            </p>
+            <h2 className="text-sm font-semibold text-text-primary mb-2">{t('projectSettings.panel.lenses.title')}</h2>
+            <p className="text-xs text-text-tertiary mb-4">{t('projectSettings.panel.lenses.description')}</p>
             <LensList projectPath={projectPath} />
             <div className="mt-3 -ml-2.5">
               <LensAgentRow projectPath={projectPath} />
             </div>
           </section>
           <section>
-            <h2 className="text-sm font-semibold text-text-primary mb-2">Editor</h2>
-            <p className="text-xs text-text-tertiary mb-4">Command to open task worktrees in your editor.</p>
-            <HookList projectPath={projectPath} hooks={EDITOR_HOOK} />
+            <h2 className="text-sm font-semibold text-text-primary mb-2">{t('projectSettings.panel.editor.title')}</h2>
+            <p className="text-xs text-text-tertiary mb-4">{t('projectSettings.panel.editor.description')}</p>
+            <HookList projectPath={projectPath} hooks={editorHook()} />
           </section>
           <section>
-            <h2 className="text-sm font-semibold text-text-primary mb-2">Sandbox</h2>
-            <p className="text-xs text-text-tertiary mb-4">
-              Where this project runs things, and what a sandbox can reach.
-            </p>
+            <h2 className="text-sm font-semibold text-text-primary mb-2">{t('projectSettings.panel.sandbox.title')}</h2>
+            <p className="text-xs text-text-tertiary mb-4">{t('projectSettings.panel.sandbox.description')}</p>
             <SandboxSection projectPath={projectPath} />
           </section>
           {linearEnabled && (
             <section>
               <h2 className="text-sm font-semibold text-text-primary mb-2">Linear</h2>
-              <p className="text-xs text-text-tertiary mb-4">Which Linear issues show in this project.</p>
+              <p className="text-xs text-text-tertiary mb-4">{t('projectSettings.panel.linear.description')}</p>
               <LinearScopeSection projectPath={projectPath} />
             </section>
           )}
           <section>
-            <h2 className="text-sm font-semibold text-text-primary mb-2">Experimental</h2>
-            <p className="text-xs text-text-tertiary mb-4">
-              Unstable features that may change or be removed in future releases.
-            </p>
+            <h2 className="text-sm font-semibold text-text-primary mb-2">
+              {t('projectSettings.panel.experimental.title')}
+            </h2>
+            <p className="text-xs text-text-tertiary mb-4">{t('projectSettings.panel.experimental.description')}</p>
             <ExperimentalFeaturesSection projectPath={projectPath} />
           </section>
           <section>

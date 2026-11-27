@@ -4,6 +4,7 @@ import { useLinearStore } from '../../stores/linearStore';
 import { useProjectStore } from '../../stores/projectStore';
 import { LinearKeyRow } from './LinearKeyRow';
 import { ScopePicker } from './ScopePicker';
+import { t } from '../../i18n';
 
 interface LinearScopeSectionProps {
   projectPath: string;
@@ -49,7 +50,7 @@ export function LinearScopeSection({ projectPath }: LinearScopeSectionProps) {
     try {
       const result = await window.api.linear.setScope(projectPath, scope);
       if (!result.success) {
-        useProjectStore.getState().addToast(result.error ?? "Couldn't change which issues show", 'error');
+        useProjectStore.getState().addToast(result.error ?? t('github.linear.scopeChangeFailed'), 'error');
         return;
       }
       await reload(true);
@@ -70,18 +71,18 @@ export function LinearScopeSection({ projectPath }: LinearScopeSectionProps) {
         }}
         showScope
         replaceLabel={
-          availability?.source === 'project' ? 'Replace API key' : 'Use a different API key for this project'
+          availability?.source === 'project' ? t('github.linear.replaceKey') : t('github.linear.useDifferentKey')
         }
         {...(availability?.source === 'project'
-          ? { clear: { label: 'Use the shared API key', title: 'Go back to the API key every other project uses' } }
+          ? { clear: { label: t('github.linear.useSharedKey'), title: t('github.linear.useSharedKeyTitle') } }
           : {})}
-        hint="This API key will be used by this project only. Every other project keeps the shared one."
+        hint={t('github.linear.projectKeyHint')}
       />
 
       {availability?.connected && availability.scope && (
         <div className="flex items-center gap-4 px-4 py-3">
           <div className="flex-1 min-w-0">
-            <div className="text-sm text-text-primary">Issues</div>
+            <div className="text-sm text-text-primary">{t('github.linear.issues')}</div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <ScopePicker
@@ -97,7 +98,7 @@ export function LinearScopeSection({ projectPath }: LinearScopeSectionProps) {
               disabled={busy}
               onClick={() => void setScope(null)}
             >
-              Disconnect
+              {t('github.linear.disconnect')}
             </button>
           </div>
         </div>

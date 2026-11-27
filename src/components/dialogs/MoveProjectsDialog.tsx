@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { DialogOverlay } from './DialogOverlay';
 import type { AffectedProject, ProjectsFolderChangeAction } from '../../types';
+import { t } from '../../i18n';
 
 interface MoveProjectsDialogProps {
   newFolder: string;
@@ -33,21 +34,21 @@ export function MoveProjectsDialog({ newFolder, projects, onClose }: MoveProject
   const options: ActionOption[] = [
     {
       action: 'move',
-      label: 'Move them to the new folder',
+      label: t('projectSettings.moveProjects.move.label'),
       description: moveDisabled
-        ? `Close the running terminals in ${blocked.map((p) => p.name).join(', ')} first.`
-        : `Each project folder moves into ${newFolder}. Tasks, hooks, and settings stay attached.`,
+        ? t('projectSettings.moveProjects.move.blocked', { names: blocked.map((p) => p.name).join(', ') })
+        : t('projectSettings.moveProjects.move.description', { folder: newFolder }),
       disabled: moveDisabled,
     },
     {
       action: 'forget',
-      label: 'Forget them',
-      description: 'Projects are removed from Ouijit. The folders and files stay on disk.',
+      label: t('projectSettings.moveProjects.forget.label'),
+      description: t('projectSettings.moveProjects.forget.description'),
     },
     {
       action: 'keep',
-      label: 'Leave them where they are',
-      description: 'Nothing moves. Only new projects are created in the new folder.',
+      label: t('projectSettings.moveProjects.keep.label'),
+      description: t('projectSettings.moveProjects.keep.description'),
     },
   ];
 
@@ -72,11 +73,10 @@ export function MoveProjectsDialog({ newFolder, projects, onClose }: MoveProject
   return (
     <DialogOverlay visible={visible} onDismiss={() => dismiss(null)} maxWidth={460}>
       <h2 data-testid="dialog-title" className="text-lg font-semibold text-text-primary mb-4 text-center">
-        Existing Projects
+        {t('projectSettings.moveProjects.title')}
       </h2>
       <p className="text-sm text-text-secondary text-center">
-        {projects.length === 1 ? '1 project lives' : `${projects.length} projects live`} in your current projects
-        folder. What should happen to {projects.length === 1 ? 'it' : 'them'}?
+        {t('projectSettings.moveProjects.question', { count: projects.length })}
       </p>
       <div className="mt-4 flex flex-col gap-2">
         {options.map((option) => (
@@ -107,10 +107,16 @@ export function MoveProjectsDialog({ newFolder, projects, onClose }: MoveProject
       </div>
       <div className="flex gap-2 justify-end mt-4 items-center">
         <button data-testid="dialog-cancel" className="btn-secondary" onClick={() => dismiss(null)} disabled={working}>
-          Cancel
+          {t('projectSettings.common.cancel')}
         </button>
         <button data-testid="dialog-apply" className="btn-primary" onClick={handleApply} disabled={working}>
-          {selected === 'move' ? 'Move Projects' : selected === 'forget' ? 'Forget Projects' : 'Change Folder'}
+          {t(
+            selected === 'move'
+              ? 'projectSettings.moveProjects.apply.move'
+              : selected === 'forget'
+                ? 'projectSettings.moveProjects.apply.forget'
+                : 'projectSettings.moveProjects.apply.keep',
+          )}
         </button>
       </div>
     </DialogOverlay>

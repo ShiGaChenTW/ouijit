@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { BlobContent } from '../../types';
 import { imageMime } from '../../utils/imageMime';
+import { t } from '../../i18n';
 
 export interface BinaryFileVersions {
   before: BlobContent | null;
@@ -40,32 +41,32 @@ export function BinaryFileView({ path, load, revision }: BinaryFileViewProps) {
   }, [path, revision]);
 
   if (failed) {
-    return <Note>Could not read this file</Note>;
+    return <Note>{t('diff.file.failed')}</Note>;
   }
   if (!versions) {
-    return <Note>Loading…</Note>;
+    return <Note>{t('diff.binary.loading')}</Note>;
   }
 
   const { before, after } = versions;
   if (!before && !after) {
-    return <Note>Binary file</Note>;
+    return <Note>{t('diff.file.binary')}</Note>;
   }
 
   const mime = imageMime(path);
   if (!mime) {
     return (
       <Note>
-        Binary file
-        {before && ` · ${formatBytes(before.byteSize)} before`}
-        {after && ` · ${formatBytes(after.byteSize)} after`}
+        {t('diff.file.binary')}
+        {before && ` · ${t('diff.binary.sizeBefore', { size: formatBytes(before.byteSize) })}`}
+        {after && ` · ${t('diff.binary.sizeAfter', { size: formatBytes(after.byteSize) })}`}
       </Note>
     );
   }
 
   return (
     <div className="flex flex-wrap items-start gap-8 px-4 py-5">
-      {before && <ImagePane label="Before" blob={before} mime={mime} tone="text-diff-removed" />}
-      {after && <ImagePane label="After" blob={after} mime={mime} tone="text-diff-added" />}
+      {before && <ImagePane label={t('diff.binary.before')} blob={before} mime={mime} tone="text-diff-removed" />}
+      {after && <ImagePane label={t('diff.binary.after')} blob={after} mime={mime} tone="text-diff-added" />}
     </div>
   );
 }
@@ -110,7 +111,7 @@ function ImagePane({ label, blob, mime, tone }: { label: string; blob: BlobConte
           />
         ) : (
           <span className="font-mono text-[11px] text-text-tertiary px-3">
-            {blob.base64 ? 'Could not decode' : 'Too large to preview'}
+            {blob.base64 ? t('diff.binary.undecodable') : t('diff.binary.tooLarge')}
           </span>
         )}
       </div>

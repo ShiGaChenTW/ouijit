@@ -5,9 +5,11 @@ import { setTerminalFontFamily, setTerminalFontSize } from './terminal/terminalR
 import { setReadyAudioDisabled } from '../utils/notifications';
 import { FontPickerRow } from './FontPickerRow';
 import { ThemeSettingsSection } from './ThemeSettingsSection';
+import { LanguageSettingsSection } from './LanguageSettingsSection';
 import { LinearSettingsSection } from './LinearSettingsSection';
 import { MoveProjectsDialog } from './dialogs/MoveProjectsDialog';
 import type { AffectedProject, ProjectsFolderChangeAction } from '../types';
+import { t } from '../i18n';
 import log from 'electron-log/renderer';
 
 const settingsLog = log.scope('globalSettings');
@@ -93,8 +95,8 @@ export function GlobalSettingsPanel() {
 
   const handleChangeProjectsFolder = async () => {
     const result = await window.api.showFolderPicker({
-      title: 'Choose Projects Folder',
-      buttonLabel: 'Choose',
+      title: t('shell.settings.chooseFolderTitle'),
+      buttonLabel: t('shell.settings.choose'),
       defaultPath: projectsFolder ?? undefined,
     });
     if (result.canceled || result.filePaths.length === 0) return;
@@ -106,12 +108,12 @@ export function GlobalSettingsPanel() {
     const { addToast } = useProjectStore.getState();
     if (plan.status === 'unchanged') return;
     if (plan.status === 'invalid') {
-      addToast(plan.error ?? 'That folder cannot be used', 'error');
+      addToast(plan.error ?? t('shell.settings.folderInvalid'), 'error');
       return;
     }
     if (plan.status === 'committed') {
       setProjectsFolder(newFolder);
-      addToast('Projects folder updated', 'success');
+      addToast(t('shell.settings.folderUpdated'), 'success');
       return;
     }
     setMoveDialog({ newFolder, projects: plan.affected });
@@ -125,18 +127,18 @@ export function GlobalSettingsPanel() {
 
     const outcome = await window.api.applyProjectsFolderChange(dialog.newFolder, result.action);
     for (const failure of outcome.failed) {
-      addToast(`Could not move ${failure.path}: ${failure.error}`, 'error');
+      addToast(t('shell.settings.moveFailed', { path: failure.path, error: failure.error }), 'error');
     }
     if (outcome.moved.length > 0) {
-      addToast(`Moved ${outcome.moved.length} ${outcome.moved.length === 1 ? 'project' : 'projects'}`, 'success');
+      addToast(t('shell.settings.movedProjects', { count: outcome.moved.length }), 'success');
     }
     if (result.action === 'forget') {
-      addToast(`Forgot ${dialog.projects.length} ${dialog.projects.length === 1 ? 'project' : 'projects'}`, 'info');
+      addToast(t('shell.settings.forgotProjects', { count: dialog.projects.length }), 'info');
     }
     if (outcome.committed) {
       setProjectsFolder(dialog.newFolder);
     } else {
-      addToast('The projects folder was not changed', 'info');
+      addToast(t('shell.settings.folderUnchanged'), 'info');
     }
 
     if (result.action !== 'keep') {
@@ -159,39 +161,37 @@ export function GlobalSettingsPanel() {
       <div className="flex-1 overflow-y-auto settings-scrollable">
         <div className="px-6 pt-4 pb-16 min-w-full max-w-2xl space-y-8">
           <div>
-            <h1 className="text-base font-semibold text-text-primary">App Settings</h1>
-            <p className="text-xs text-text-tertiary mt-1">
-              Settings that apply to every project. Scripts, hooks, sandbox, and worktree options are set in each
-              project's settings.
-            </p>
+            <h1 className="text-base font-semibold text-text-primary">{t('shell.settings.title')}</h1>
+            <p className="text-xs text-text-tertiary mt-1">{t('shell.settings.description')}</p>
           </div>
           <ThemeSettingsSection />
+          <LanguageSettingsSection />
           <section>
-            <h2 className="text-sm font-semibold text-text-primary mb-4">Projects</h2>
+            <h2 className="text-sm font-semibold text-text-primary mb-4">{t('shell.kind.projects')}</h2>
             <div className="glass-bevel relative border border-bezel-panel rounded-[14px] overflow-hidden divide-y divide-separator bg-terminal-bg">
               <PathRow
-                label="Projects folder"
-                description="New projects are created here. Changing it lets you move or forget existing projects."
+                label={t('shell.settings.projectsFolder')}
+                description={t('shell.settings.projectsFolderDescription')}
                 value={projectsFolder}
-                buttonLabel="Change…"
+                buttonLabel={t('shell.settings.change')}
                 onChoose={handleChangeProjectsFolder}
               />
             </div>
           </section>
 
           <section>
-            <h2 className="text-sm font-semibold text-text-primary mb-4">Terminal</h2>
+            <h2 className="text-sm font-semibold text-text-primary mb-4">{t('shell.settings.terminal')}</h2>
             <div className="glass-bevel relative border border-bezel-panel rounded-[14px] overflow-hidden divide-y divide-separator bg-terminal-bg">
               <FontPickerRow
-                label="Font family"
-                description="Pick a monospace font. Falls back gracefully if not installed."
+                label={t('shell.settings.fontFamily')}
+                description={t('shell.settings.fontFamilyDescription')}
                 value={fontFamily}
                 defaultLabel="Iosevka Term Extended"
                 onCommit={commitFontFamily}
               />
               <NumberRow
-                label="Font size"
-                description={`In pixels. Defaults to ${DEFAULT_TERMINAL_FONT_SIZE}.`}
+                label={t('shell.settings.fontSize')}
+                description={t('shell.settings.fontSizeDescription', { size: DEFAULT_TERMINAL_FONT_SIZE })}
                 value={fontSize}
                 placeholder={String(DEFAULT_TERMINAL_FONT_SIZE)}
                 suffix="px"
@@ -205,11 +205,11 @@ export function GlobalSettingsPanel() {
           <LinearSettingsSection />
 
           <section>
-            <h2 className="text-sm font-semibold text-text-primary mb-4">Updates</h2>
+            <h2 className="text-sm font-semibold text-text-primary mb-4">{t('shell.settings.updates')}</h2>
             <div className="glass-bevel relative border border-bezel-panel rounded-[14px] overflow-hidden divide-y divide-separator bg-terminal-bg">
               <ToggleRow
-                label="Check for updates automatically"
-                description="When off, Ouijit won't contact the update service or download new versions."
+                label={t('shell.settings.autoUpdate')}
+                description={t('shell.settings.autoUpdateDescription')}
                 checked={autoUpdate}
                 onChange={toggleAutoUpdate}
               />
@@ -217,11 +217,11 @@ export function GlobalSettingsPanel() {
           </section>
 
           <section>
-            <h2 className="text-sm font-semibold text-text-primary mb-4">Sound</h2>
+            <h2 className="text-sm font-semibold text-text-primary mb-4">{t('shell.settings.sound')}</h2>
             <div className="glass-bevel relative border border-bezel-panel rounded-[14px] overflow-hidden divide-y divide-separator bg-terminal-bg">
               <ToggleRow
-                label="Play a sound when a task is ready"
-                description="Plays a chime when a terminal returns to the ready state."
+                label={t('shell.settings.readySound')}
+                description={t('shell.settings.readySoundDescription')}
                 checked={readyAudio}
                 onChange={toggleReadyAudio}
               />

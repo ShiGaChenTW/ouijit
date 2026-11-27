@@ -1,4 +1,5 @@
 import { useProjectStore } from '../stores/projectStore';
+import { t } from '../i18n';
 
 /**
  * Resolve a pasted or dropped file to the absolute path that goes into a task
@@ -19,7 +20,7 @@ export async function resolveAttachmentPath(file: File): Promise<string | null> 
   // No source path — bytes only (typically a clipboard-pasted screenshot).
   // Save those to userData so CLI agents have a stable path to read.
   if (!file.type.startsWith('image/')) {
-    useProjectStore.getState().addToast('Only image clipboard content can be attached', 'error');
+    useProjectStore.getState().addToast(t('kanban.attach.imageOnly'), 'error');
     return null;
   }
   const ext = file.type.split('/')[1] || 'png';
@@ -27,6 +28,6 @@ export async function resolveAttachmentPath(file: File): Promise<string | null> 
   const result = await window.api.task.saveAttachment(data, ext);
   if (result.success && result.path) return result.path;
 
-  useProjectStore.getState().addToast(result.error || 'Failed to attach image', 'error');
+  useProjectStore.getState().addToast(result.error || t('kanban.attach.failed'), 'error');
   return null;
 }

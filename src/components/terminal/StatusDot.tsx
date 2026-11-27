@@ -4,6 +4,7 @@ import type { SandboxProviderId } from '../../types';
 import type { TerminalStatus } from '../../stores/terminalDisplay';
 import type { RunnerStatus } from './panelTypes';
 import { SANDBOX_LABELS, isActiveSandbox } from '../../types';
+import { t } from '../../i18n';
 
 interface StatusDotProps {
   status: TerminalStatus;
@@ -24,12 +25,17 @@ const COLORS: Record<TerminalStatus, string> = {
   error: 'var(--color-error)',
 };
 
-const LABELS: Record<TerminalStatus, string> = {
-  thinking: 'Thinking',
-  ready: 'Ready',
-  success: 'Ready',
-  error: 'Failed',
-};
+function statusLabel(status: TerminalStatus): string {
+  switch (status) {
+    case 'thinking':
+      return t('terminal.status.thinking');
+    case 'ready':
+    case 'success':
+      return t('terminal.status.ready');
+    case 'error':
+      return t('terminal.status.failed');
+  }
+}
 
 function Grid({ color }: { color: string }) {
   return (
@@ -87,7 +93,7 @@ export function StatusGlyph({ status, sandboxProvider, size = 6, unread }: Statu
 }
 
 export function StatusDot({ status, sandboxProvider, size = 6, unread }: StatusDotProps) {
-  const label = unread ? 'Finished' : LABELS[status];
+  const label = unread ? t('terminal.status.finished') : statusLabel(status);
   const tooltipText = isActiveSandbox(sandboxProvider) ? `${label} · ${SANDBOX_LABELS[sandboxProvider]}` : label;
   return (
     <Tooltip text={tooltipText} placement="top" delay={300}>

@@ -10,36 +10,46 @@ import { HookCliHint } from './HookCliHint';
 import { HookEnvVars } from './HookEnvVars';
 import { Checkbox } from '../ui/Checkbox';
 import { HookSandboxPicker } from '../ui/SandboxPicker';
+import { t } from '../../i18n';
 
-const HOOK_LABELS: Record<HookType, { title: string; description: string; envVars?: boolean }> = {
+const HOOK_LABELS: Record<
+  HookType,
+  { name: string; title: () => string; description: () => string; envVars?: boolean }
+> = {
   start: {
-    title: 'Start Hook',
-    description: 'Runs when a task moves from To Do to In Progress',
+    name: 'Start Hook',
+    title: () => t('projectSettings.hookDialog.start.title'),
+    description: () => t('projectSettings.hookDialog.start.description'),
     envVars: true,
   },
   continue: {
-    title: 'Continue Hook',
-    description: 'Runs when reopening a task that is already In Progress',
+    name: 'Continue Hook',
+    title: () => t('projectSettings.hookDialog.continue.title'),
+    description: () => t('projectSettings.hookDialog.continue.description'),
     envVars: true,
   },
   run: {
-    title: 'Run',
-    description: "Runs from a terminal's + menu",
+    name: 'Run',
+    title: () => t('projectSettings.hookDialog.run.title'),
+    description: () => t('projectSettings.hook.run.description'),
     envVars: true,
   },
   review: {
-    title: 'Review Hook',
-    description: 'Runs when a task moves to In Review',
+    name: 'Review Hook',
+    title: () => t('projectSettings.hookDialog.review.title'),
+    description: () => t('projectSettings.hook.review.description'),
     envVars: true,
   },
   done: {
-    title: 'Done Hook',
-    description: 'Runs when a task moves to Done',
+    name: 'Done Hook',
+    title: () => t('projectSettings.hookDialog.done.title'),
+    description: () => t('projectSettings.hook.done.description'),
     envVars: true,
   },
   editor: {
-    title: 'Editor',
-    description: 'Opens the task worktree in your preferred code editor',
+    name: 'Editor',
+    title: () => t('projectSettings.hookDialog.editor.title'),
+    description: () => t('projectSettings.hookDialog.editor.description'),
   },
 };
 
@@ -94,7 +104,7 @@ export function HookConfigDialog({ projectPath, hookType, existingHook, onClose 
     const hook: ScriptHook = {
       id: existingHook?.id ?? `hook-${Date.now()}`,
       type: hookType,
-      name: labels.title,
+      name: labels.name,
       command: trimmed,
       ...(isRunHook && { restartIfRunning }),
       ...(sandboxable && sandbox && { sandbox }),
@@ -102,7 +112,7 @@ export function HookConfigDialog({ projectPath, hookType, existingHook, onClose 
 
     await saveHook(projectPath, hook);
 
-    useProjectStore.getState().addToast(`${labels.title} saved`, 'success');
+    useProjectStore.getState().addToast(t('projectSettings.hookDialog.saved', { name: labels.title() }), 'success');
     dismiss(hook);
   }, [
     command,
@@ -119,13 +129,13 @@ export function HookConfigDialog({ projectPath, hookType, existingHook, onClose 
 
   return (
     <DialogOverlay visible={visible} onDismiss={() => dismiss(null)}>
-      <h2 className="text-lg font-semibold text-text-primary mb-4 text-center">{labels.title}</h2>
-      <p className="text-sm text-text-secondary leading-snug -mt-2 mb-4">{labels.description}</p>
+      <h2 className="text-lg font-semibold text-text-primary mb-4 text-center">{labels.title()}</h2>
+      <p className="text-sm text-text-secondary leading-snug -mt-2 mb-4">{labels.description()}</p>
 
       <div className="mb-6">
         <div className="flex flex-col gap-1">
           <label className="text-sm font-medium text-text-secondary" htmlFor="hook-command">
-            Command
+            {t('projectSettings.common.command')}
           </label>
           <textarea
             ref={textareaRef}
@@ -147,7 +157,7 @@ export function HookConfigDialog({ projectPath, hookType, existingHook, onClose 
             <Checkbox
               checked={restartIfRunning}
               onChange={setRestartIfRunning}
-              label="Restart if it's already running in the task"
+              label={t('projectSettings.common.restartIfRunning')}
             />
           </div>
         )}
@@ -165,10 +175,10 @@ export function HookConfigDialog({ projectPath, hookType, existingHook, onClose 
         {labels.envVars ? <HookCliHint /> : <div />}
         <div className="flex gap-2">
           <button className="btn-secondary" onClick={() => dismiss(null)}>
-            Cancel
+            {t('projectSettings.common.cancel')}
           </button>
           <button className="btn-primary" onClick={handleSave}>
-            Save
+            {t('projectSettings.common.save')}
           </button>
         </div>
       </div>

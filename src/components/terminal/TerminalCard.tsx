@@ -5,6 +5,7 @@ import { terminalInstances } from './terminalRegistry';
 import { TerminalHeader } from './TerminalHeader';
 import { TerminalBody } from './TerminalBody';
 import { TerminalCardView } from './TerminalCardView';
+import { t } from '../../i18n';
 
 interface TerminalCardProps {
   ptyId: string;
@@ -46,7 +47,7 @@ export const TerminalCard = memo(function TerminalCard({ ptyId, depth, stackPosi
       onMouseLeave={() => setHovered(false)}
     >
       {isLoading ? (
-        <LoadingContents label={label || 'New task'} isFront={isFront} />
+        <LoadingContents label={label || t('terminal.newTask')} isFront={isFront} />
       ) : (
         <>
           <TerminalHeader
@@ -79,7 +80,7 @@ function LoadingContents({ label, isFront }: { label: string; isFront: boolean }
       {isFront && (
         <div className="relative flex-1 flex flex-row min-h-0 overflow-hidden">
           <div className="flex-1 flex items-center justify-center">
-            <div className="font-mono text-sm text-ink/40">Setting up workspace{'…'}</div>
+            <div className="font-mono text-sm text-ink/40">{t('terminal.settingUpWorkspace')}</div>
           </div>
         </div>
       )}

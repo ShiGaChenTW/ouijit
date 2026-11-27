@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { LinearConnection } from '../linear/types';
 import { LinearKeyRow } from './linear/LinearKeyRow';
+import { t } from '../i18n';
 
 /**
  * The API key every project reads Linear with, unless it keeps its own.
@@ -18,12 +19,12 @@ export function LinearSettingsSection() {
   return (
     <section>
       <h2 className="text-sm font-semibold text-text-primary mb-2">Linear</h2>
-      <p className="text-xs text-text-tertiary mb-4">Shared with every project, and encrypted by your OS keychain.</p>
+      <p className="text-xs text-text-tertiary mb-4">{t('shell.linear.description')}</p>
       <div className="glass-bevel relative border border-bezel-panel rounded-[14px] overflow-hidden divide-y divide-separator bg-terminal-bg">
         <LinearKeyRow
           connection={connection}
           onSaved={async () => setConnection(await window.api.linear.connection(undefined, true))}
-          {...(connection?.storage === 'keychain' ? { clear: { label: 'Clear' } } : {})}
+          {...(connection?.storage === 'keychain' ? { clear: { label: t('shell.linear.clear') } } : {})}
         />
       </div>
     </section>

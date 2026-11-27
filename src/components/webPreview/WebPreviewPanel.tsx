@@ -3,6 +3,7 @@ import { Icon } from '../terminal/Icon';
 import { TooltipButton } from '../ui/TooltipButton';
 import { FullWidthToggle, MinimizeButton, PanelCloseButton } from '../terminal/FullWidthToggle';
 import { normalizeUrl } from './urlHelpers';
+import { t } from '../../i18n';
 
 interface WebPreviewPanelProps {
   ptyId: string;
@@ -95,7 +96,7 @@ export function WebPreviewPanel({
       // -3 is ERR_ABORTED (usually user navigation away); ignore it.
       if (failEvent.errorCode === -3) return;
       setLoading(false);
-      setLoadError(failEvent.errorDescription || 'Failed to load page');
+      setLoadError(failEvent.errorDescription || t('terminal.webPreview.failedToLoad'));
     };
 
     node.addEventListener('did-start-loading', handleStart);
@@ -179,7 +180,7 @@ export function WebPreviewPanel({
       {/* Header */}
       <div className="flex items-center gap-1 px-2 py-1.5 shrink-0">
         <TooltipButton
-          text="Back"
+          text={t('terminal.webPreview.back')}
           placement="bottom"
           className="w-7 h-7 flex items-center justify-center p-0 bg-transparent border-none rounded-md text-ink/60 shrink-0 transition-all duration-150 ease-out hover:bg-ink/10 hover:text-ink/90 disabled:text-ink/20 disabled:hover:bg-transparent [&>svg]:w-3.5 [&>svg]:h-3.5"
           onClick={handleBack}
@@ -188,7 +189,7 @@ export function WebPreviewPanel({
           <Icon name="arrow-left" />
         </TooltipButton>
         <TooltipButton
-          text="Forward"
+          text={t('terminal.webPreview.forward')}
           placement="bottom"
           className="w-7 h-7 flex items-center justify-center p-0 bg-transparent border-none rounded-md text-ink/60 shrink-0 transition-all duration-150 ease-out hover:bg-ink/10 hover:text-ink/90 disabled:text-ink/20 disabled:hover:bg-transparent [&>svg]:w-3.5 [&>svg]:h-3.5"
           onClick={handleForward}
@@ -197,7 +198,7 @@ export function WebPreviewPanel({
           <Icon name="arrow-right" />
         </TooltipButton>
         <TooltipButton
-          text={loading ? 'Stop' : 'Reload'}
+          text={loading ? t('terminal.webPreview.stop') : t('terminal.webPreview.reload')}
           placement="bottom"
           className="w-7 h-7 flex items-center justify-center p-0 bg-transparent border-none rounded-md text-ink/60 shrink-0 transition-all duration-150 ease-out hover:bg-ink/10 hover:text-ink/90 [&>svg]:w-3.5 [&>svg]:h-3.5"
           onClick={loading ? () => webviewRef.current?.stop() : handleReload}
@@ -226,7 +227,7 @@ export function WebPreviewPanel({
             title={currentUrl}
             onClick={startEditingUrl}
           >
-            {currentUrl || 'Enter URL…'}
+            {currentUrl || t('terminal.webPreview.enterUrl')}
           </button>
         )}
         <FullWidthToggle fullWidth={fullWidth} onToggle={onToggleFullWidth} />
@@ -250,7 +251,7 @@ export function WebPreviewPanel({
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center text-sm text-ink/40 bg-terminal-bg">
-            Enter a URL above to preview it
+            {t('terminal.webPreview.empty')}
           </div>
         )}
         {loadError && (
@@ -262,7 +263,7 @@ export function WebPreviewPanel({
               className="mt-2 px-3 py-1 rounded-md bg-ink/10 hover:bg-ink/15 text-ink/80 text-xs border-none transition-colors"
               onClick={handleReload}
             >
-              Retry
+              {t('terminal.webPreview.retry')}
             </button>
           </div>
         )}

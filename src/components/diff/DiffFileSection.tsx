@@ -8,6 +8,7 @@ import { anchorForRange } from '../../diffAnchor';
 import { estimateHunkHeight } from './diffMetrics';
 import { badgeColorClass, statusLabel, type DiffFileStatus } from './diffStatus';
 import { Icon } from '../terminal/Icon';
+import { t } from '../../i18n';
 
 /**
  * One file's diff. The review slots — `renderBelowLine` and `onAddComment` —
@@ -65,13 +66,13 @@ export const DiffFileSection = memo(function DiffFileSection({
   markLine,
   headerRight,
   binaryView,
-  loadingLabel = 'Loading...',
-  emptyLabel = 'No diff available',
-  failedLabel = 'Could not read this file',
+  loadingLabel = t('diff.file.loading'),
+  emptyLabel = t('diff.file.empty'),
+  failedLabel = t('diff.file.failed'),
   collapsed,
   sectionId,
   onCollapsedChange,
-  collapseLabel = 'Collapse',
+  collapseLabel = t('diff.file.collapse'),
 }: DiffFileSectionProps) {
   // Skip tokenizing a folded file: nothing below the header renders.
   const tokens = useSyntaxHighlight(collapsed ? undefined : diff, path);
@@ -99,7 +100,7 @@ export const DiffFileSection = memo(function DiffFileSection({
         {onCollapsedChange && (
           <button
             type="button"
-            title={collapsed ? `${collapseLabel} — click to unfold` : collapseLabel}
+            title={collapsed ? t('diff.file.unfold', { label: collapseLabel }) : collapseLabel}
             aria-label={collapseLabel}
             aria-pressed={Boolean(collapsed)}
             className={`shrink-0 w-4 h-4 rounded border flex items-center justify-center transition-colors duration-150 [&>svg]:w-3 [&>svg]:h-3 ${
@@ -137,7 +138,9 @@ export const DiffFileSection = memo(function DiffFileSection({
           <div className="flex-1 flex flex-col items-center justify-center text-text-tertiary gap-2">{failedLabel}</div>
         ) : diff.binary ? (
           (binaryView ?? (
-            <div className="px-4 py-6 text-center font-mono text-[11px] text-text-tertiary">Binary file</div>
+            <div className="px-4 py-6 text-center font-mono text-[11px] text-text-tertiary">
+              {t('diff.file.binary')}
+            </div>
           ))
         ) : diff.hunks.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-text-tertiary gap-2">{emptyLabel}</div>

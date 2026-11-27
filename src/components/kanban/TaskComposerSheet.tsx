@@ -4,6 +4,7 @@ import { DescriptionChipEditor, type DescriptionChipEditorHandle } from './Descr
 import { Icon } from '../terminal/Icon';
 import { KeyHint } from '../ui/KeyHint';
 import { isModKey, MOD_LABEL } from '../../utils/modKey';
+import { t } from '../../i18n';
 
 /** Matches the app's other overlays, so the surfaces enter and leave alike. */
 const TRANSITION_MS = 200;
@@ -165,9 +166,19 @@ export function TaskComposerSheet({
         <div className="flex items-center gap-2 px-3 py-1.5 shrink-0">
           <Icon name={isCreate ? 'file-plus' : 'file-text'} className="w-3.5 h-3.5 text-ink/50 shrink-0" />
           <span className="text-[13px] text-ink/50 flex-1 min-w-0 flex items-center gap-1">
-            {isCreate ? projectPicker ? <>New task in {projectPicker}</> : 'New task' : 'Description'}
+            {isCreate ? (
+              projectPicker ? (
+                <>
+                  {t('kanban.composer.newTaskIn')} {projectPicker}
+                </>
+              ) : (
+                t('kanban.add.newTask')
+              )
+            ) : (
+              t('kanban.composer.description')
+            )}
           </span>
-          <span className="text-[13px] text-ink/35 shrink-0">{isCreate ? 'Todo' : name}</span>
+          <span className="text-[13px] text-ink/35 shrink-0">{isCreate ? t('kanban.composer.todo') : name}</span>
         </div>
 
         <div
@@ -199,9 +210,9 @@ export function TaskComposerSheet({
                   editorRef.current?.focus();
                 }
               }}
-              placeholder="Task name"
+              placeholder={t('kanban.composer.taskName')}
               spellCheck={false}
-              aria-label="Task name"
+              aria-label={t('kanban.composer.taskName')}
               className="composer-sheet-title w-full resize-none overflow-hidden bg-transparent border-none outline-none text-lg font-semibold text-text-primary placeholder:text-text-tertiary placeholder:font-normal"
             />
           ) : (
@@ -213,7 +224,7 @@ export function TaskComposerSheet({
             initialValue={description}
             onChange={onDescriptionChange}
             onAttachFile={onAttachFile}
-            placeholder={isCreate ? 'Describe the task, or write the prompt to start from…' : 'Add a description…'}
+            placeholder={isCreate ? t('kanban.composer.createPlaceholder') : t('kanban.composer.editPlaceholder')}
             className="composer-sheet-editor mt-3 w-full text-sm leading-relaxed text-ink/80 bg-transparent outline-none border-none"
             style={{ minHeight: '18rem', whiteSpace: 'pre-wrap', wordWrap: 'break-word' }}
           />
@@ -221,12 +232,12 @@ export function TaskComposerSheet({
 
         <div className="shrink-0 flex items-center gap-4 px-3 py-2 border-t border-separator text-[11px] text-ink/40">
           <span className="min-w-0 truncate">
-            <KeyHint keys="esc" label={isCreate ? 'Draft stays in the column' : 'Back to the card'} />
+            <KeyHint keys="esc" label={isCreate ? t('kanban.composer.draftStays') : t('kanban.composer.backToCard')} />
           </span>
           <span className="flex-1" />
           {onDiscard && (
             <button type="button" onClick={onDiscard} className="btn-secondary shrink-0 whitespace-nowrap">
-              Discard
+              {t('kanban.discard')}
             </button>
           )}
           <button
@@ -235,7 +246,7 @@ export function TaskComposerSheet({
             disabled={!canSubmit}
             className={`${onStart ? 'btn-secondary' : 'btn-primary'} shrink-0 whitespace-nowrap`}
           >
-            {isCreate ? 'Create task' : 'Save'}
+            {isCreate ? t('kanban.composer.createTask') : t('kanban.composer.save')}
             <span className="opacity-60 font-mono text-[11px]">{MOD_LABEL}↵</span>
           </button>
           {onStart && (
@@ -245,7 +256,7 @@ export function TaskComposerSheet({
               disabled={!canSubmit}
               className="btn-primary shrink-0 whitespace-nowrap"
             >
-              Start task
+              {t('kanban.composer.startTask')}
               <span className="opacity-60 font-mono text-[11px]">⇧{MOD_LABEL}↵</span>
             </button>
           )}

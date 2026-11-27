@@ -1,4 +1,5 @@
 import { Icon } from './terminal/Icon';
+import { t } from '../i18n';
 
 export type ProjectSourceKind = 'add-existing' | 'create' | 'clone';
 
@@ -12,32 +13,32 @@ export function openAddProject(kind: ProjectSourceKind): void {
 interface ProjectSource {
   kind: ProjectSourceKind;
   icon: string;
-  verb: string;
-  noun: string;
-  detail: string;
+  verb: () => string;
+  noun: () => string;
+  detail: () => string;
 }
 
 const PROJECT_SOURCES: ProjectSource[] = [
   {
     kind: 'add-existing',
     icon: 'folder-open',
-    verb: 'Open',
-    noun: 'a folder you already have',
-    detail: 'Brings an existing folder into Ouijit as a project.',
+    verb: () => t('shell.source.open.verb'),
+    noun: () => t('shell.source.open.noun'),
+    detail: () => t('shell.source.open.detail'),
   },
   {
     kind: 'create',
     icon: 'folder-plus',
-    verb: 'Create',
-    noun: 'a new project',
-    detail: 'Creates a new folder, initialized as a git repo.',
+    verb: () => t('shell.source.create.verb'),
+    noun: () => t('shell.source.create.noun'),
+    detail: () => t('shell.source.create.detail'),
   },
   {
     kind: 'clone',
     icon: 'github-logo',
-    verb: 'Clone',
-    noun: 'a repository from GitHub',
-    detail: 'Clones it into your projects folder and opens it here.',
+    verb: () => t('shell.source.clone.verb'),
+    noun: () => t('shell.source.clone.noun'),
+    detail: () => t('shell.source.clone.detail'),
   },
 ];
 
@@ -53,10 +54,10 @@ function ProjectSourceChoice({ source, onClick }: { source: ProjectSource; onCli
       </span>
       <span className="flex-1 min-w-0">
         <span className="text-[14px] text-text-primary">
-          <span className="font-semibold">{source.verb}</span>{' '}
-          <span className="text-text-secondary">{source.noun}.</span>
+          <span className="font-semibold">{source.verb()}</span>{' '}
+          <span className="text-text-secondary">{source.noun()}</span>
         </span>
-        <span className="block text-[12px] text-text-tertiary mt-0.5 leading-relaxed">{source.detail}</span>
+        <span className="block text-[12px] text-text-tertiary mt-0.5 leading-relaxed">{source.detail()}</span>
       </span>
       <span className="shrink-0 self-center text-[15px] text-text-tertiary opacity-0 group-hover:opacity-100 transition-opacity duration-150">
         →

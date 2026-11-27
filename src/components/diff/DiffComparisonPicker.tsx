@@ -9,6 +9,7 @@ import { formatAge } from '../../utils/formatDate';
 import { groupDiffBases, searchDiffBases, MAX_BASE_ROWS, type DiffBaseRow } from './diffBaseGroups';
 import { refreshTerminalGitStatus } from '../terminal/terminalReact';
 import { terminalInstances } from '../terminal/terminalRegistry';
+import { t } from '../../i18n';
 
 interface DiffComparisonPickerProps {
   ptyId: string;
@@ -104,7 +105,7 @@ export function DiffComparisonPicker({
 
   const overflow = (count: number, filtered: boolean) => (
     <div className="px-2.5 py-1.5 text-[11px] text-text-tertiary">
-      +{count} more{filtered ? ' matching' : ' — type to filter'}
+      {filtered ? t('diff.compare.moreMatching', { count }) : t('diff.compare.moreFilter', { count })}
     </div>
   );
 
@@ -112,14 +113,22 @@ export function DiffComparisonPicker({
   // the diff itself says how stale it is.
   const since = bases.lastFetch === null ? null : (Date.now() - bases.lastFetch) / 1000;
   // `formatAge` reads as `now` under a minute, too terse for a standalone label.
-  const age = since === null ? 'never' : since < 60 ? 'just now' : formatAge(since);
-  const fetched = since === null ? 'never fetched' : since < 60 ? 'fetched just now' : `fetched ${age} ago`;
+  const age = since === null ? t('diff.compare.never') : since < 60 ? t('diff.compare.justNow') : formatAge(since);
+  const fetched =
+    since === null
+      ? t('diff.compare.neverFetched')
+      : since < 60
+        ? t('diff.compare.fetchedJustNow')
+        : t('diff.compare.fetchedAgo', { age });
 
   const freshness = isRemote(base) && (
-    <Tooltip text={`Fetch ${base} — ${fetched}`} referenceClassName="shrink-0 inline-flex">
+    <Tooltip
+      text={t('diff.compare.fetchTooltip', { base: base ?? '', fetched })}
+      referenceClassName="shrink-0 inline-flex"
+    >
       <button
         type="button"
-        aria-label={`Fetch ${base}`}
+        aria-label={t('diff.compare.fetch', { base: base ?? '' })}
         className="flex items-center gap-1 text-xs text-text-tertiary hover:text-text-secondary transition-colors duration-150 disabled:opacity-60"
         disabled={fetching}
         onClick={() => base && void fetchBase(base)}
@@ -170,7 +179,7 @@ export function DiffComparisonPicker({
                 if (e.key === 'Enter' && matches.length > 0) choose(matches[0].ref);
                 walkRows(e);
               }}
-              placeholder="Find a branch"
+              placeholder={t('diff.compare.find')}
               className="flex-1 min-w-0 bg-transparent border-none outline-none text-sm text-text-primary placeholder:text-text-tertiary"
             />
           </label>
@@ -182,14 +191,14 @@ export function DiffComparisonPicker({
               {matches.slice(0, MAX_BASE_ROWS).map(row)}
               {matches.length > MAX_BASE_ROWS && overflow(matches.length - MAX_BASE_ROWS, true)}
               {matches.length === 0 && (
-                <div className="px-2.5 py-1.5 text-sm text-text-tertiary">No branch matches</div>
+                <div className="px-2.5 py-1.5 text-sm text-text-tertiary">{t('diff.compare.noMatch')}</div>
               )}
             </>
           ) : (
             <>
               <MenuItem
-                label="Uncommitted changes"
-                hint="your last commit"
+                label={t('diff.compare.uncommitted')}
+                hint={t('diff.compare.lastCommit')}
                 selected={uncommitted}
                 onClick={() => choose(UNCOMMITTED_BASE)}
               />
@@ -198,7 +207,7 @@ export function DiffComparisonPicker({
               {groups.rest.length > 0 && <MenuDivider />}
               {groups.rest.length > 0 && (
                 <div className="px-2.5 pt-1 pb-1.5 text-[11px] uppercase tracking-wide text-text-tertiary">
-                  All branches
+                  {t('diff.compare.allBranches')}
                 </div>
               )}
               {groups.rest.map(row)}

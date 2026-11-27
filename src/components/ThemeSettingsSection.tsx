@@ -12,6 +12,7 @@ import { parseCustomTheme, type CustomTheme, type ThemePreference } from '../the
 import { PRESET_THEMES } from '../theme/presets';
 import { SettingsDropdown, SettingsDropdownOption, SettingsDropdownDivider } from './ui/SettingsDropdown';
 import { DialogOverlay } from './dialogs/DialogOverlay';
+import { t } from '../i18n';
 
 const CUSTOM_THEME_TEMPLATE = `{
   "id": "my-theme",
@@ -42,27 +43,35 @@ export function ThemeSettingsSection() {
 
   // A user theme saved with a preset's id shadows it; the user copy is
   // listed in the custom group instead.
-  const presets = PRESET_THEMES.filter((preset) => !customThemes.some((t) => t.id === preset.id));
+  const presets = PRESET_THEMES.filter((preset) => !customThemes.some((custom) => custom.id === preset.id));
 
   const allGroups: ThemeOption[][] = [
     [
-      { value: 'system', label: 'System' },
-      { value: 'light', label: 'Light' },
-      { value: 'dark', label: 'Dark' },
+      { value: 'system', label: t('shell.theme.system') },
+      { value: 'light', label: t('shell.theme.light') },
+      { value: 'dark', label: t('shell.theme.dark') },
     ],
-    presets.map((theme): ThemeOption => ({ value: `custom:${theme.id}`, label: theme.name, hint: 'Preset' })),
-    customThemes.map((theme): ThemeOption => ({ value: `custom:${theme.id}`, label: theme.name, hint: 'Custom' })),
+    presets.map((theme): ThemeOption => ({
+      value: `custom:${theme.id}`,
+      label: theme.name,
+      hint: t('shell.theme.preset'),
+    })),
+    customThemes.map((theme): ThemeOption => ({
+      value: `custom:${theme.id}`,
+      label: theme.name,
+      hint: t('shell.theme.custom'),
+    })),
   ];
   const optionGroups = allGroups.filter((group) => group.length > 0);
 
   return (
     <section>
-      <h2 className="text-sm font-semibold text-text-primary mb-4">Appearance</h2>
+      <h2 className="text-sm font-semibold text-text-primary mb-4">{t('shell.theme.appearance')}</h2>
       <div className="glass-bevel relative border border-bezel-panel rounded-[14px] overflow-hidden divide-y divide-separator bg-terminal-bg">
         <div className="flex items-center gap-4 px-4 py-3 hover:bg-ink/[0.02]">
           <div className="flex-1 min-w-0">
-            <div className="text-sm text-text-primary">Theme</div>
-            <div className="text-xs text-text-tertiary mt-0.5">System follows the OS light/dark appearance.</div>
+            <div className="text-sm text-text-primary">{t('shell.theme.label')}</div>
+            <div className="text-xs text-text-tertiary mt-0.5">{t('shell.theme.description')}</div>
           </div>
           <ThemeDropdown value={preference} groups={optionGroups} onSelect={(next) => void setThemePreference(next)} />
         </div>
@@ -78,17 +87,15 @@ export function ThemeSettingsSection() {
 
         <div className="flex items-center gap-4 px-4 py-3 hover:bg-ink/[0.02]">
           <div className="flex-1 min-w-0">
-            <div className="text-sm text-text-primary">Custom themes</div>
-            <div className="text-xs text-text-tertiary mt-0.5">
-              A custom theme overrides design tokens on top of the light or dark base.
-            </div>
+            <div className="text-sm text-text-primary">{t('shell.theme.customThemes')}</div>
+            <div className="text-xs text-text-tertiary mt-0.5">{t('shell.theme.customThemesDescription')}</div>
           </div>
           <button
             type="button"
             className="btn-secondary shrink-0"
             onClick={() => setEditor({ initial: CUSTOM_THEME_TEMPLATE, editingId: null })}
           >
-            Add…
+            {t('shell.theme.add')}
           </button>
         </div>
       </div>
@@ -137,8 +144,8 @@ function ThemeDropdown({ value, groups, onSelect }: ThemeDropdownProps) {
       open={open}
       onOpenChange={setOpen}
       widthClass="w-[13rem]"
-      ariaLabel="Choose theme"
-      triggerLabel={selected?.label ?? 'System'}
+      ariaLabel={t('shell.theme.choose')}
+      triggerLabel={selected?.label ?? t('shell.theme.system')}
       onMenuMouseLeave={() => previewTheme(null)}
     >
       {groups.map((group, i) => (
@@ -172,16 +179,17 @@ function CustomThemeRow({ theme, onEdit, onRemove }: CustomThemeRowProps) {
       <div className="flex-1 min-w-0">
         <div className="text-sm text-text-primary truncate">{theme.name}</div>
         <div className="text-xs text-text-tertiary mt-0.5">
-          {theme.base === 'dark' ? 'Dark' : 'Light'} base · {Object.keys(theme.tokens).length}{' '}
-          {Object.keys(theme.tokens).length === 1 ? 'token' : 'tokens'}
+          {t(theme.base === 'dark' ? 'shell.theme.darkBase' : 'shell.theme.lightBase', {
+            count: Object.keys(theme.tokens).length,
+          })}
         </div>
       </div>
       <div className="flex items-center gap-2 shrink-0">
         <button type="button" className="btn-secondary" onClick={onEdit}>
-          Edit…
+          {t('shell.theme.edit')}
         </button>
         <button type="button" className="btn-secondary text-error" onClick={onRemove}>
-          Remove
+          {t('shell.theme.remove')}
         </button>
       </div>
     </div>
@@ -203,12 +211,12 @@ function CustomThemeDialog({ initial, onClose, onSave }: CustomThemeDialogProps)
     try {
       parsed = JSON.parse(draft);
     } catch {
-      setError('Not valid JSON.');
+      setError(t('shell.theme.invalidJson'));
       return;
     }
     const theme = parseCustomTheme(parsed);
     if (!theme) {
-      setError('Needs "id", "name", "base" ("dark" or "light"), and a "tokens" object of --token overrides.');
+      setError(t('shell.theme.invalidTheme'));
       return;
     }
     await onSave(theme);
@@ -216,10 +224,8 @@ function CustomThemeDialog({ initial, onClose, onSave }: CustomThemeDialogProps)
 
   return (
     <DialogOverlay visible onDismiss={onClose} maxWidth={560}>
-      <h2 className="text-base font-semibold text-text-primary">Custom theme</h2>
-      <p className="text-xs text-text-tertiary mt-1">
-        Overrides design tokens from src/theme/tokens.css on top of the chosen base theme.
-      </p>
+      <h2 className="text-base font-semibold text-text-primary">{t('shell.theme.customTheme')}</h2>
+      <p className="text-xs text-text-tertiary mt-1">{t('shell.theme.dialogDescription')}</p>
       <textarea
         value={draft}
         onChange={(e) => {
@@ -233,10 +239,10 @@ function CustomThemeDialog({ initial, onClose, onSave }: CustomThemeDialogProps)
       {error && <div className="text-xs text-error mt-2">{error}</div>}
       <div className="flex justify-end gap-2 mt-4">
         <button type="button" className="btn-secondary" onClick={onClose}>
-          Cancel
+          {t('shell.common.cancel')}
         </button>
         <button type="button" className="btn-primary" onClick={() => void handleSave()}>
-          Save
+          {t('shell.common.save')}
         </button>
       </div>
     </DialogOverlay>

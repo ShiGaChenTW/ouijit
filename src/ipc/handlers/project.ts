@@ -12,6 +12,7 @@ import { seedOnboardingTaskIfFirstProject } from '../../onboarding';
 import { openFileInEditor } from '../../editorLauncher';
 import { getActiveSessions } from '../../ptyManager';
 import { getLogger } from '../../logger';
+import { t } from '../../i18n';
 
 const ipcLog = getLogger().scope('ipc');
 
@@ -77,8 +78,8 @@ export function registerProjectHandlers(mainWindow: BrowserWindow): void {
       const targetWindow = BrowserWindow.getFocusedWindow() ?? mainWindow;
       const result = await dialog.showOpenDialog(targetWindow, {
         properties: ['openDirectory', 'createDirectory'],
-        title: options?.title ?? 'Add Project Folder',
-        buttonLabel: options?.buttonLabel ?? 'Add Project',
+        title: options?.title ?? t('system.dialog.addProjectFolder.title'),
+        buttonLabel: options?.buttonLabel ?? t('system.dialog.addProjectFolder.button'),
         ...(options?.defaultPath ? { defaultPath: options.defaultPath } : {}),
       });
       return { canceled: result.canceled, filePaths: result.filePaths };

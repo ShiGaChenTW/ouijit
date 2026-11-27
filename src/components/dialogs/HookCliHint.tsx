@@ -1,5 +1,6 @@
 import { Tooltip } from '../ui/Tooltip';
 import { Icon } from '../terminal/Icon';
+import { t } from '../../i18n';
 
 /**
  * Info icon and tooltip beside hook command fields, explaining that a hook runs
@@ -12,8 +13,7 @@ export function HookCliHint({ placement = 'top' }: { placement?: 'top' | 'bottom
       placement={placement}
       text={
         <span className="block max-w-[260px] whitespace-normal leading-snug font-normal">
-          Hooks run in the task&apos;s worktree. An agent started here can inspect and update the task with the ouijit
-          CLI.
+          {t('projectSettings.hookDialog.cliHint')}
         </span>
       }
     >

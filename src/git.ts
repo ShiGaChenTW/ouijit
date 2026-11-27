@@ -3,6 +3,7 @@ import { promisify } from 'node:util';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { formatAge } from './utils/formatDate';
+import { t } from './i18n';
 
 const execFileAsync = promisify(execFile);
 
@@ -417,10 +418,10 @@ export async function pushBranch(
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Push failed';
     if (/non-fast-forward|rejected/i.test(message)) {
-      return { success: false, error: 'Remote has commits this branch does not. Pull or force-push.' };
+      return { success: false, error: t('system.git.remoteAhead') };
     }
     if (/Permission denied|could not read Username|Authentication failed/i.test(message)) {
-      return { success: false, error: 'Push was rejected: no write access to the remote.' };
+      return { success: false, error: t('system.git.noWriteAccess') };
     }
     return { success: false, error: message.split('\n').slice(0, 3).join(' ').trim() || 'Push failed' };
   }
@@ -642,14 +643,14 @@ export function checkoutBranch(projectPath: string, branchName: string): { succe
     if (errorMsg.includes('Your local changes')) {
       return {
         success: false,
-        error: 'Uncommitted changes would be overwritten. Commit or stash first.',
+        error: t('system.git.uncommittedWouldOverwriteCommit'),
       };
     }
     if (errorMsg.includes('did not match any')) {
-      return { success: false, error: `Branch '${branchName}' not found` };
+      return { success: false, error: t('system.branch.namedNotFound', { branch: branchName }) };
     }
 
-    return { success: false, error: 'Checkout failed' };
+    return { success: false, error: t('system.git.checkoutFailed') };
   }
 }
 
@@ -664,19 +665,19 @@ export function createBranch(projectPath: string, branchName: string): { success
 
     // Parse git error messages into user-friendly text
     if (errorMsg.includes('already exists')) {
-      return { success: false, error: `Branch '${branchName}' already exists` };
+      return { success: false, error: t('system.branch.namedExists', { branch: branchName }) };
     }
     if (errorMsg.includes('Your local changes')) {
       return {
         success: false,
-        error: 'Uncommitted changes would be overwritten. Commit or stash first.',
+        error: t('system.git.uncommittedWouldOverwriteCommit'),
       };
     }
     if (errorMsg.includes('is not a valid branch name')) {
-      return { success: false, error: 'Invalid branch name' };
+      return { success: false, error: t('system.branch.invalid') };
     }
 
-    return { success: false, error: 'Failed to create branch' };
+    return { success: false, error: t('system.git.createBranchFailed') };
   }
 }
 
@@ -690,24 +691,24 @@ export function mergeIntoMain(projectPath: string): { success: boolean; error?: 
     try {
       currentBranch = execSync('git rev-parse --abbrev-ref HEAD', opts).toString().trim();
     } catch {
-      return { success: false, error: 'Not a git repository' };
+      return { success: false, error: t('system.git.notRepo') };
     }
 
     const mainBranch = getMainBranch(projectPath);
 
     // Can't merge main into itself
     if (currentBranch === mainBranch) {
-      return { success: false, error: 'Already on main branch' };
+      return { success: false, error: t('system.git.alreadyOnMain') };
     }
 
     // Check for uncommitted changes
     try {
       const status = execSync('git status --porcelain', opts).toString();
       if (status.length > 0) {
-        return { success: false, error: 'Uncommitted changes. Commit or stash first.' };
+        return { success: false, error: t('system.git.uncommitted') };
       }
     } catch {
-      return { success: false, error: 'Failed to check git status' };
+      return { success: false, error: t('system.git.statusFailed') };
     }
 
     // Checkout main
@@ -716,9 +717,9 @@ export function mergeIntoMain(projectPath: string): { success: boolean; error?: 
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : '';
       if (errorMsg.includes('Your local changes')) {
-        return { success: false, error: 'Uncommitted changes would be overwritten' };
+        return { success: false, error: t('system.git.uncommittedWouldOverwrite') };
       }
-      return { success: false, error: `Failed to checkout ${mainBranch}` };
+      return { success: false, error: t('system.git.checkoutBranchFailed', { branch: mainBranch }) };
     }
 
     // Merge the feature branch
@@ -741,12 +742,12 @@ export function mergeIntoMain(projectPath: string): { success: boolean; error?: 
       }
 
       if (errorMsg.includes('CONFLICT')) {
-        return { success: false, error: 'Merge conflicts. Resolve manually.' };
+        return { success: false, error: t('system.git.mergeConflicts') };
       }
-      return { success: false, error: 'Merge failed' };
+      return { success: false, error: t('system.git.mergeFailed') };
     }
   } catch {
-    return { success: false, error: 'Merge failed' };
+    return { success: false, error: t('system.git.mergeFailed') };
   }
 }
 
@@ -1225,10 +1226,10 @@ export function mergeWorktreeBranch(
     try {
       const status = execSync('git status --porcelain', opts).toString();
       if (status.length > 0) {
-        return { success: false, error: 'Uncommitted changes in main repo. Commit or stash first.' };
+        return { success: false, error: t('system.git.uncommittedMainRepo') };
       }
     } catch {
-      return { success: false, error: 'Failed to check git status' };
+      return { success: false, error: t('system.git.statusFailed') };
     }
 
     // Get current branch
@@ -1236,7 +1237,7 @@ export function mergeWorktreeBranch(
     try {
       currentBranch = execSync('git rev-parse --abbrev-ref HEAD', opts).toString().trim();
     } catch {
-      return { success: false, error: 'Not a git repository' };
+      return { success: false, error: t('system.git.notRepo') };
     }
 
     // Checkout target branch if not already there
@@ -1246,9 +1247,9 @@ export function mergeWorktreeBranch(
       } catch (error) {
         const errorMsg = error instanceof Error ? error.message : '';
         if (errorMsg.includes('Your local changes')) {
-          return { success: false, error: 'Uncommitted changes would be overwritten' };
+          return { success: false, error: t('system.git.uncommittedWouldOverwrite') };
         }
-        return { success: false, error: `Failed to checkout ${mergeTo}` };
+        return { success: false, error: t('system.git.checkoutBranchFailed', { branch: mergeTo }) };
       }
     }
 
@@ -1282,11 +1283,11 @@ export function mergeWorktreeBranch(
       }
 
       if (errorMsg.includes('CONFLICT')) {
-        return { success: false, error: 'Merge conflicts. Resolve manually.' };
+        return { success: false, error: t('system.git.mergeConflicts') };
       }
-      return { success: false, error: 'Merge failed' };
+      return { success: false, error: t('system.git.mergeFailed') };
     }
   } catch {
-    return { success: false, error: 'Merge failed' };
+    return { success: false, error: t('system.git.mergeFailed') };
   }
 }

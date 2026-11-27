@@ -4,6 +4,7 @@ import { listSandboxProviders } from '../../sandbox';
 import { getNonoProfile, setNonoProfile } from '../../sandbox/nono/config';
 import { nonoProfilesDir } from '../../sandbox/nono/profile';
 import { getCustomSandboxConfig, setCustomSandboxConfig } from '../../sandbox/custom/config';
+import { t } from '../../i18n';
 
 /**
  * Cross-provider sandbox IPC. Reports availability for every
@@ -23,8 +24,8 @@ export function registerSandboxHandlers(): void {
       properties: ['openFile', 'showHiddenFiles'],
       filters: [{ name: 'nono profile', extensions: ['json'] }],
       defaultPath: nonoProfilesDir(),
-      title: 'Choose a sandbox profile',
-      buttonLabel: 'Use',
+      title: t('system.dialog.sandboxProfile.title'),
+      buttonLabel: t('system.dialog.sandboxProfile.button'),
     };
     const result = window ? await dialog.showOpenDialog(window, options) : await dialog.showOpenDialog(options);
     const [file] = result.filePaths;

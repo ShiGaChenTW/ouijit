@@ -9,6 +9,7 @@ import { closeProjectTerminal } from '../terminal/terminalActions';
 import { moveToEntry } from '../kanban/taskMenu';
 import { STATUS_LABELS } from '../kanban/statusLabels';
 import type { TaskStatus } from '../../types';
+import { t } from '../../i18n';
 
 function updateTags(ptyIds: string[], update: (tags: string[]) => string[]): void {
   for (const id of ptyIds) {
@@ -37,8 +38,8 @@ async function eachTask(
   run: (projectPath: string, taskNumber: number) => Promise<unknown>,
   toast: string,
 ): Promise<void> {
-  await Promise.allSettled(tasks.map((t) => run(t.projectPath, t.taskNumber)));
-  for (const projectPath of new Set(tasks.map((t) => t.projectPath))) loadTasks(projectPath);
+  await Promise.allSettled(tasks.map((task) => run(task.projectPath, task.taskNumber)));
+  for (const projectPath of new Set(tasks.map((task) => task.projectPath))) loadTasks(projectPath);
   useProjectStore.getState().addToast(toast, 'success');
 }
 
@@ -46,9 +47,8 @@ async function eachTask(
 export function selectionEntries(ptyIds: string[], newTag: () => void): ContextMenuEntry[] {
   const { order, displayStates } = useTerminalStore.getState();
   const tasks = tasksOf(ptyIds);
-  const noun = (n: number) => (n === 1 ? 'task' : 'tasks');
   const shared = (tag: string) =>
-    ptyIds.every((id) => displayStates[id]?.tags.some((t) => tagUnit(t) === tagUnit(tag)));
+    ptyIds.every((id) => displayStates[id]?.tags.some((existing) => tagUnit(existing) === tagUnit(tag)));
   const entries: ContextMenuEntry[] = [];
 
   if (tasks.length > 0) {
@@ -58,13 +58,13 @@ export function selectionEntries(ptyIds: string[], newTag: () => void): ContextM
           void eachTask(
             tasks,
             (path, n) => window.api.task.setStatus(path, n, status),
-            `Moved ${tasks.length} ${noun(tasks.length)} to ${STATUS_LABELS[status]}`,
+            t('shell.selection.movedTo', { count: tasks.length, status: STATUS_LABELS[status] }),
           ),
         trash: () =>
           void eachTask(
             tasks,
             (path, n) => window.api.task.trash(path, n),
-            `Moved ${tasks.length} ${noun(tasks.length)} to trash`,
+            t('shell.selection.movedToTrash', { count: tasks.length }),
           ),
       }),
     );
@@ -72,7 +72,7 @@ export function selectionEntries(ptyIds: string[], newTag: () => void): ContextM
 
   const known = collectActiveTags(order, displayStates);
   entries.push({
-    label: 'Tag',
+    label: t('shell.selection.tag'),
     icon: 'tag',
     submenu: [
       ...known.map((tag) => ({
@@ -81,9 +81,9 @@ export function selectionEntries(ptyIds: string[], newTag: () => void): ContextM
         onClick: () => updateTags(ptyIds, (tags) => (shared(tag) ? withoutTag(tags, tag) : withTag(tags, tag))),
       })),
       ...(known.length > 0 ? [{ separator: true as const }] : []),
-      { label: 'New tag…', icon: 'plus', onClick: newTag },
+      { label: t('shell.selection.newTag'), icon: 'plus', onClick: newTag },
       ...(ptyIds.some((id) => displayStates[id]?.tags.length)
-        ? [{ label: 'Clear tags', icon: 'x', onClick: () => updateTags(ptyIds, () => []) }]
+        ? [{ label: t('shell.selection.clearTags'), icon: 'x', onClick: () => updateTags(ptyIds, () => []) }]
         : []),
     ],
   });
@@ -91,7 +91,7 @@ export function selectionEntries(ptyIds: string[], newTag: () => void): ContextM
   entries.push(
     { separator: true },
     {
-      label: `Close ${ptyIds.length} terminals`,
+      label: t('shell.selection.closeTerminals', { count: ptyIds.length }),
       icon: 'x',
       onClick: () => {
         for (const id of ptyIds) closeProjectTerminal(id);
@@ -107,8 +107,8 @@ export function TagPrompt({ x, y, ptyIds, onClose }: { x: number; y: number; pty
   return createPortal(
     <input
       autoFocus
-      aria-label="New tag"
-      placeholder="Tag"
+      aria-label={t('shell.selection.newTagLabel')}
+      placeholder={t('shell.selection.tag')}
       value={value}
       spellCheck={false}
       onChange={(e) => setValue(e.target.value)}

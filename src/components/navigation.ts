@@ -16,6 +16,7 @@ import { addProjectTerminal, reconnectOrphanedSessions } from './terminal/termin
 import { makePlaceholderId, surfaceStartWarnings } from '../services/taskStartService';
 import { terminalInstances } from './terminal/terminalRegistry';
 import { ensureWorktree } from '../services/worktreeRecovery';
+import { t } from '../i18n';
 
 /** Tasks load first, so a board's first paint has its cards. */
 export async function openProjectPage(path: string, page: ProjectPage): Promise<void> {
@@ -119,7 +120,9 @@ export async function ensureTaskWorktree(projectPath: string, task: TaskWithWork
 
   const result = await window.api.task.start(projectPath, task.taskNumber);
   if (!result.success || !result.worktreePath) {
-    useProjectStore.getState().addToast(result.error || `Failed to open T-${task.taskNumber}`, 'error');
+    useProjectStore
+      .getState()
+      .addToast(result.error || t('shell.task.openFailed', { taskNumber: task.taskNumber }), 'error');
     return null;
   }
   surfaceStartWarnings(result.warnings);
@@ -186,9 +189,11 @@ async function startTaskWorktree(project: Project, task: TaskWithWorkspace): Pro
 
   const slotId = makePlaceholderId(task.taskNumber);
   useProjectStore.getState().markTaskStarting(task.taskNumber);
-  useTerminalStore
-    .getState()
-    .addTerminal(project.path, slotId, { label: task.name || 'Untitled', taskId: task.taskNumber, isLoading: true });
+  useTerminalStore.getState().addTerminal(project.path, slotId, {
+    label: task.name || t('shell.task.untitled'),
+    taskId: task.taskNumber,
+    isLoading: true,
+  });
 
   try {
     useAppStore.getState().showTerminal(slotId);
@@ -212,9 +217,15 @@ async function startTaskWorktree(project: Project, task: TaskWithWorkspace): Pro
 export type TaskOpenAction = 'focus' | 'open' | 'start';
 
 export const TASK_OPEN_LABEL: Record<TaskOpenAction, string> = {
-  focus: 'Focus terminal',
-  open: 'Open worktree',
-  start: 'Start task',
+  get focus() {
+    return t('shell.task.focusTerminal');
+  },
+  get open() {
+    return t('shell.task.openWorktree');
+  },
+  get start() {
+    return t('shell.task.start');
+  },
 };
 
 /** The live shell for a task, if one is registered for its project. */

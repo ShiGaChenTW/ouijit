@@ -5,6 +5,7 @@ import { useProjectStore } from '../../stores/projectStore';
 import { ActionMenu } from '../ui/ActionMenu';
 import { MenuItem } from '../ui/Menu';
 import { SegmentedGroup } from '../ui/SegmentedGroup';
+import { t } from '../../i18n';
 
 interface StateControlProps {
   projectPath: string;
@@ -31,7 +32,7 @@ export function StateControl({ projectPath, issue }: StateControlProps) {
     try {
       const result = await window.api.linear.moveIssue(projectPath, issue.id, stateId);
       if (!result.success) {
-        useProjectStore.getState().addToast(result.error ?? "Couldn't change the status", 'error');
+        useProjectStore.getState().addToast(result.error ?? t('github.linear.moveFailed'), 'error');
         return;
       }
       // The groups are membership in a workflow state, so moving one moves the
@@ -46,12 +47,12 @@ export function StateControl({ projectPath, issue }: StateControlProps) {
   return (
     <SegmentedGroup>
       <ActionMenu
-        label={busy ? 'Moving…' : issue.state.name}
+        label={busy ? t('github.linear.moving') : issue.state.name}
         // Linear's own colour for the state, which is how it reads there.
         dot
         dotColor={issue.state.color}
         disabled={busy}
-        title="Change status"
+        title={t('github.linear.changeStatus')}
       >
         {(close) =>
           issue.workflowStates.map((state) => (

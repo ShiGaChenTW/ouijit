@@ -1,4 +1,5 @@
 import { useCallback, type KeyboardEvent, type MouseEvent } from 'react';
+import { t } from '../../i18n';
 
 interface ResizeHandleProps {
   /** Current width of the pane to the left of this handle. */
@@ -35,7 +36,7 @@ export function ResizeHandle({
   min = 120,
   max = 500,
   defaultWidth,
-  label = 'Resize',
+  label = t('shell.resize.label'),
 }: ResizeHandleProps) {
   const onMouseDown = useCallback(
     (event: MouseEvent) => {
@@ -85,7 +86,7 @@ export function ResizeHandle({
         aria-valuemin={min}
         aria-valuemax={max}
         tabIndex={0}
-        title={defaultWidth != null ? `${label} — double-click to reset` : label}
+        title={defaultWidth != null ? t('shell.resize.title', { label }) : label}
         className="absolute inset-y-0 -left-1 -right-1 z-[1] focus:outline-none"
         style={{ cursor: 'col-resize' }}
         onMouseDown={onMouseDown}

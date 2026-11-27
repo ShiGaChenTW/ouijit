@@ -5,6 +5,7 @@ import { Avatar } from './Avatar';
 import { CommentActions } from '../github/CommentActions';
 import { Markdown } from './Markdown';
 import { reviewStateLabel } from '../github/prFormat';
+import { t } from '../../i18n';
 
 /**
  * Timeline entries. A section that shows a count must render through this, or
@@ -33,7 +34,9 @@ export function TimelineEntries({ items, empty }: { items: TimelineItem[]; empty
             <div className="flex-1 min-w-0 flex flex-col gap-1.5">
               <div className="flex items-center gap-2 text-[13px] text-text-tertiary">
                 <span className="text-text-primary text-[15px]">{item.author}</span>
-                <span>{item.kind === 'review' ? reviewStateLabel(item.reviewState) : 'commented'}</span>
+                <span>
+                  {item.kind === 'review' ? reviewStateLabel(item.reviewState) : t('github.common.commented')}
+                </span>
                 <span className="opacity-50">·</span>
                 <span className="flex-1 min-w-0 truncate">{since(item.createdAt)}</span>
                 {/* A submitted review cannot be deleted through the API — only

@@ -11,6 +11,7 @@ import { RiskSection } from './RiskSection';
 import { TimelineEntries } from '../issues/TimelineEntries';
 import { checkOutcome } from './prFormat';
 import { creatingKey, usePanelStore } from '../../stores/panelStore';
+import { t } from '../../i18n';
 
 interface SummaryPaneProps {
   projectPath: string;
@@ -47,7 +48,7 @@ export function SummaryPane({
           <button
             type="button"
             className="flex items-center gap-1 hover:text-accent transition-colors duration-100"
-            title={`Open #${detail.number} on GitHub`}
+            title={t('github.pr.openNumberOnGithub', { number: detail.number })}
             onClick={() => void window.api.openExternal(detail.url)}
           >
             #{detail.number}
@@ -59,7 +60,7 @@ export function SummaryPane({
       </header>
 
       <dl className="flex flex-col gap-2.5">
-        <Fact icon="git-branch" label="Branch">
+        <Fact icon="git-branch" label={t('github.fact.branch')}>
           <span className="font-mono text-[13px] text-text-primary">{detail.headRefName}</span>
           <Icon name="caret-right" className="w-3 h-3 text-text-tertiary" />
           <span className="font-mono text-[13px] text-text-primary">{detail.baseRefName}</span>
@@ -73,45 +74,47 @@ export function SummaryPane({
           task={linkedTask}
           openTaskLabel={openTaskLabel}
           onOpenTask={onOpenTask}
-          createLabel="Check out as task"
-          createTitle="Create a task with a worktree at this pull request's head"
-          {...(creatingTask && { creatingLabel: 'Checking out…' })}
+          createLabel={t('github.pr.checkOutAsTask')}
+          createTitle={t('github.pr.checkOutAsTaskTitle')}
+          {...(creatingTask && { creatingLabel: t('github.pr.checkingOut') })}
           onCreate={onPromoteToTask}
         />
 
-        <Fact icon="chat-circle" label="Comments">
+        <Fact icon="chat-circle" label={t('github.fact.comments')}>
           <span className={comments.length + unresolved === 0 ? 'text-text-tertiary' : 'text-text-primary'}>
             {comments.length + unresolved === 0
-              ? 'No comments'
-              : `${comments.length + unresolved} ${comments.length + unresolved === 1 ? 'comment' : 'comments'}`}
-            {unresolved > 0 && <span className="text-accent">, {unresolved} unresolved</span>}
+              ? t('github.fact.noComments')
+              : t('github.fact.commentCount', { count: comments.length + unresolved })}
+            {unresolved > 0 && (
+              <span className="text-accent">{t('github.pr.unresolvedSuffix', { count: unresolved })}</span>
+            )}
           </span>
         </Fact>
 
-        <Fact icon="clock" label="Checks">
+        <Fact icon="clock" label={t('github.fact.checks')}>
           <span className={detail.checks.length === 0 ? 'text-text-tertiary' : 'text-text-primary'}>
             {checksLabel(detail)}
           </span>
         </Fact>
       </dl>
 
-      <Section label="Description" defaultOpen>
+      <Section label={t('github.common.description')} defaultOpen>
         {detail.body.trim() ? (
           <Markdown body={detail.body} />
         ) : (
-          <p className="text-[15px] text-text-tertiary">No description was written</p>
+          <p className="text-[15px] text-text-tertiary">{t('github.common.noDescription')}</p>
         )}
       </Section>
 
-      <Section label="Checks" count={detail.checks.length}>
+      <Section label={t('github.fact.checks')} count={detail.checks.length}>
         <ChecksSection checks={detail.checks} />
       </Section>
 
       <RiskSection detail={detail} />
 
-      <Section label="Comments" count={comments.length} defaultOpen>
+      <Section label={t('github.fact.comments')} count={comments.length} defaultOpen>
         <div className="flex flex-col gap-5">
-          <TimelineEntries items={comments} empty="No comments yet" />
+          <TimelineEntries items={comments} empty={t('github.common.noCommentsYet')} />
           <GithubCommentComposer projectPath={projectPath} number={detail.number} subject="pr" />
         </div>
       </Section>
@@ -120,20 +123,20 @@ export function SummaryPane({
 }
 
 function readyLabel(detail: PullRequestDetail): string {
-  if (detail.state === 'merged') return 'Merged';
-  if (detail.state === 'closed') return 'Closed';
-  if (detail.isDraft) return 'Draft';
-  if (detail.reviewDecision === 'APPROVED') return 'Approved';
-  if (detail.reviewDecision === 'CHANGES_REQUESTED') return 'Changes requested';
-  return 'Ready for review';
+  if (detail.state === 'merged') return t('github.state.merged');
+  if (detail.state === 'closed') return t('github.state.closed');
+  if (detail.isDraft) return t('github.state.draft');
+  if (detail.reviewDecision === 'APPROVED') return t('github.state.approved');
+  if (detail.reviewDecision === 'CHANGES_REQUESTED') return t('github.state.changesRequested');
+  return t('github.state.readyForReview');
 }
 
 function checksLabel(detail: PullRequestDetail): string {
-  if (detail.checks.length === 0) return 'No CI checks';
+  if (detail.checks.length === 0) return t('github.checks.none');
   const outcomes = detail.checks.map((c) => checkOutcome(c.conclusion, c.status));
   const failing = outcomes.filter((o) => o === 'failing').length;
   const running = outcomes.filter((o) => o === 'running').length;
-  if (failing > 0) return `${failing} of ${detail.checks.length} failing`;
-  if (running > 0) return `${running} running`;
-  return `${detail.checks.length} passing`;
+  if (failing > 0) return t('github.checks.failing', { failing, total: detail.checks.length });
+  if (running > 0) return t('github.checks.running', { count: running });
+  return t('github.checks.passing', { count: detail.checks.length });
 }

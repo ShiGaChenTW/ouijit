@@ -4,6 +4,7 @@ import type { TerminalDisplayState } from '../../stores/terminalStore';
 import { TerminalDot } from '../terminal/wantsYou';
 import { Icon } from '../terminal/Icon';
 import { sandboxSuffix } from '../terminal/StatusDot';
+import { t } from '../../i18n';
 import {
   DescriptionChipEditor,
   type DescriptionChipEditorHandle,
@@ -352,7 +353,7 @@ export const KanbanCardView = memo(function KanbanCardView({
                 style={{ animation: 'loading-dot-spin 0.8s linear infinite' }}
               />
               <span className="font-mono text-[10px] leading-tight text-text-secondary truncate min-w-0">
-                Setting up workspace{'…'}
+                {t('kanban.card.settingUp')}
               </span>
             </div>
           )}
@@ -426,7 +427,7 @@ export const KanbanCardView = memo(function KanbanCardView({
               onChange={handleEditorChange}
               onAttachFile={onAttachFile}
               onMetrics={editingDesc ? setMetrics : undefined}
-              placeholder="Add description…"
+              placeholder={t('kanban.card.addDescription')}
               editable={editingDesc}
               onKeyDown={handleEditorKeyDown}
               // Not while the sheet is up: it takes focus, and the resulting
@@ -455,7 +456,7 @@ export const KanbanCardView = memo(function KanbanCardView({
                 placement="left"
                 text={
                   <span className="flex items-center gap-2">
-                    Expand
+                    {t('kanban.expand')}
                     <span className="kanban-add-button-hint kanban-add-button-hint-text">{MOD_LABEL}E</span>
                   </span>
                 }
@@ -464,7 +465,7 @@ export const KanbanCardView = memo(function KanbanCardView({
                 <button
                   type="button"
                   className="kanban-add-expand"
-                  aria-label="Expand the description"
+                  aria-label={t('kanban.expandDescription')}
                   // Hold focus in the editor so its caret is still readable.
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={expandDescription}
@@ -480,7 +481,9 @@ export const KanbanCardView = memo(function KanbanCardView({
               <span className="truncate min-w-0">{task.branch}</span>
             </div>
           )}
-          {formattedDate && <div className="flex flex-col gap-1 text-sm">Created {formattedDate}</div>}
+          {formattedDate && (
+            <div className="flex flex-col gap-1 text-sm">{t('kanban.card.created', { date: formattedDate })}</div>
+          )}
         </div>
       )}
 

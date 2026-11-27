@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 /**
  * Format a date as a relative time string (e.g., "2 days ago")
  */
@@ -12,13 +14,13 @@ export function formatRelativeTime(date: Date): string {
   const diffMonths = Math.floor(diffDays / 30);
   const diffYears = Math.floor(diffDays / 365);
 
-  if (diffSeconds < 60) return 'just now';
-  if (diffMinutes < 60) return diffMinutes === 1 ? '1 minute ago' : `${diffMinutes} minutes ago`;
-  if (diffHours < 24) return diffHours === 1 ? '1 hour ago' : `${diffHours} hours ago`;
-  if (diffDays < 7) return diffDays === 1 ? '1 day ago' : `${diffDays} days ago`;
-  if (diffWeeks < 4) return diffWeeks === 1 ? '1 week ago' : `${diffWeeks} weeks ago`;
-  if (diffMonths < 12) return diffMonths === 1 ? '1 month ago' : `${diffMonths} months ago`;
-  return diffYears === 1 ? '1 year ago' : `${diffYears} years ago`;
+  if (diffSeconds < 60) return t('system.time.justNow');
+  if (diffMinutes < 60) return t('system.time.minutesAgo', { count: diffMinutes });
+  if (diffHours < 24) return t('system.time.hoursAgo', { count: diffHours });
+  if (diffDays < 7) return t('system.time.daysAgo', { count: diffDays });
+  if (diffWeeks < 4) return t('system.time.weeksAgo', { count: diffWeeks });
+  if (diffMonths < 12) return t('system.time.monthsAgo', { count: diffMonths });
+  return t('system.time.yearsAgo', { count: diffYears });
 }
 
 /**
@@ -31,10 +33,10 @@ export function formatAge(seconds: number): string {
   const weeks = Math.floor(days / 7);
   const months = Math.floor(days / 30);
 
-  if (months > 0) return `${months}mo`;
-  if (weeks > 0) return `${weeks}w`;
-  if (days > 0) return `${days}d`;
-  if (hours > 0) return `${hours}h`;
-  if (minutes > 0) return `${minutes}m`;
-  return 'now';
+  if (months > 0) return t('system.age.months', { count: months });
+  if (weeks > 0) return t('system.age.weeks', { count: weeks });
+  if (days > 0) return t('system.age.days', { count: days });
+  if (hours > 0) return t('system.age.hours', { count: hours });
+  if (minutes > 0) return t('system.age.minutes', { count: minutes });
+  return t('system.age.now');
 }

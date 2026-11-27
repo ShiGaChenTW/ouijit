@@ -1,10 +1,12 @@
 /**
  * Cross-provider sandbox types.
  *
- * Pure leaf module — it imports nothing, so `src/types.ts` can re-export these
- * without creating a dependency cycle. The provider interface lives in
+ * Leaf module — it imports nothing but i18n, so `src/types.ts` can re-export
+ * these without creating a dependency cycle. The provider interface lives in
  * `./provider` and is used only by main-process code.
  */
+
+import { t } from '../i18n';
 
 /** Identifies which sandbox backend runs a task's terminals and hooks. */
 export type SandboxProviderId = 'none' | 'nono' | 'custom';
@@ -58,11 +60,20 @@ export function sandboxCliAccessSettingKey(projectPath: string): string {
 /** The lifecycle hooks that run in a task terminal of their own, so can run sandboxed. */
 export const SANDBOXABLE_HOOK_TYPES: readonly string[] = ['start', 'continue', 'review', 'done'];
 
-/** What each place a command can run is called, everywhere in the UI. */
+/**
+ * What each place a command can run is called, everywhere in the UI.
+ * Getters, because this module loads before the interface language is set.
+ */
 export const SANDBOX_LABELS: Record<SandboxProviderId, string> = {
-  none: 'Host',
-  nono: 'Sandbox',
-  custom: 'Custom',
+  get none() {
+    return t('system.sandbox.label.host');
+  },
+  get nono() {
+    return t('system.sandbox.label.sandbox');
+  },
+  get custom() {
+    return t('system.sandbox.label.custom');
+  },
 };
 
 /**

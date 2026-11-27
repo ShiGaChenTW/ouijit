@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { LinearAvailability, LinearScope } from '../../linear/types';
 import { useLinearStore } from '../../stores/linearStore';
 import { ScopePicker, defaultScope } from './ScopePicker';
+import { t } from '../../i18n';
 
 interface ConnectRowProps {
   projectPath: string;
@@ -32,16 +33,12 @@ export function ConnectRow({ projectPath, availability }: ConnectRowProps) {
   };
 
   if (!chosen) {
-    return (
-      <p className="px-4 py-3 text-[13px] text-text-tertiary text-balance">
-        This key has no access to any teams. Check what it's limited to in Linear.
-      </p>
-    );
+    return <p className="px-4 py-3 text-[13px] text-text-tertiary text-balance">{t('github.linear.noTeams')}</p>;
   }
 
   return (
     <div className="px-3 py-2.5 flex flex-col gap-1.5 border-b border-ink/[0.06]">
-      <span className="px-1 text-[13px] text-text-tertiary">Show Linear issues from</span>
+      <span className="px-1 text-[13px] text-text-tertiary">{t('github.linear.showFrom')}</span>
       <div className="flex items-center gap-2">
         <ScopePicker
           availability={availability}
@@ -56,7 +53,7 @@ export function ConnectRow({ projectPath, availability }: ConnectRowProps) {
           disabled={busy}
           onClick={() => void connect()}
         >
-          {busy ? 'Connecting…' : 'Connect'}
+          {busy ? t('github.linear.connecting') : t('github.linear.connect')}
         </button>
       </div>
     </div>

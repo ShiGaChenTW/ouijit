@@ -25,6 +25,7 @@ import {
 } from '../db';
 import { experimentalStorageKey, parseExperimentalFlags } from '../experimentalFlags';
 import { getLogger } from '../logger';
+import { t } from '../i18n';
 import { getRepoIdentity } from '../github/repoIdentity';
 import { repoSlug } from '../github/types';
 import { LinearError } from './client';
@@ -360,7 +361,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Post a staged comment and drop it, which is what pressing Send does. */
 export async function sendDraft(projectPath: string, draftId: string): Promise<{ success: boolean; error?: string }> {
   const draft = await findLinearDraft(projectPath, draftId);
-  if (!draft) return { success: false, error: 'This comment no longer exists.' };
+  if (!draft) return { success: false, error: t('github.linear.commentGone') };
   const result = await comment(projectPath, draft.issue_id, draft.body);
   if (!result.success) return result;
   await deleteLinearDraft(draftId);
@@ -420,7 +421,7 @@ export async function createTaskFromIssue(projectPath: string, identifier: strin
 
   const claimed = await claimedBy(projectPath, issue.id);
   if (claimed) {
-    return { success: false, error: `${issue.identifier} is already linked to task #${claimed}` };
+    return { success: false, error: t('github.linear.issueLinked', { identifier: issue.identifier, task: claimed }) };
   }
 
   const taskNumber = await getNextTaskNumber(projectPath);

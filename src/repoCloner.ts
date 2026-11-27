@@ -14,6 +14,7 @@ import { currentHealth } from './healthCheck';
 import { resolveNewProjectPath, type NewProjectPathFailure } from './projectCreator';
 import { getLogger } from './logger';
 import type { CloneProgress, CloneProjectOptions } from './types';
+import { t } from './i18n';
 
 const cloneLog = getLogger().scope('repoCloner');
 
@@ -67,11 +68,11 @@ export type ResolvedCloneTarget = { ok: true; target: CloneTarget } | { ok: fals
 function clonePathError(reason: NewProjectPathFailure, name: string): string {
   switch (reason) {
     case 'relative-parent':
-      return 'The project location must be an absolute path';
+      return t('system.project.locationNotAbsolute');
     case 'escapes-parent':
-      return 'Invalid repository name';
+      return t('system.clone.invalidRepoName');
     case 'taken':
-      return `A folder named ${name} already exists in that location`;
+      return t('system.clone.folderTaken', { name });
   }
 }
 
@@ -105,16 +106,16 @@ function cloneErrorMessage(stderr: string, identity: RepoIdentity): string {
   // Auth first: an SSH rejection prints "Permission denied" and "Could not
   // read from remote repository" together, and only the first names the cause.
   if (/authentication|permission denied|could not read Username|HTTP 401|HTTP 403/i.test(stderr)) {
-    return `GitHub refused access to ${slug}. Run \`gh auth login\` in a terminal.`;
+    return t('system.clone.accessDenied', { slug });
   }
   if (/not found|could not resolve to a|could not read from remote|HTTP 404/i.test(stderr)) {
-    return `${slug} was not found. Check the name, or run \`gh auth login\` if it is private.`;
+    return t('system.clone.notFound', { slug });
   }
   if (/could not resolve host|network is unreachable|connection refused|ETIMEDOUT/i.test(stderr)) {
-    return 'Could not reach GitHub.';
+    return t('system.clone.unreachable');
   }
   if (/ENOENT/.test(stderr)) {
-    return 'Git is required. Install via `xcode-select --install` (macOS) or your package manager (Linux).';
+    return t('system.project.gitRequired');
   }
   // The last line, not the first: git leads with the progress it had already
   // drawn and puts what actually went wrong at the end.
@@ -122,7 +123,7 @@ function cloneErrorMessage(stderr: string, identity: RepoIdentity): string {
     stderr
       .split('\n')
       .findLast((line) => line.trim())
-      ?.trim() || `Could not clone ${slug}.`
+      ?.trim() || t('system.clone.failed', { slug })
   );
 }
 

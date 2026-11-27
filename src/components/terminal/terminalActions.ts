@@ -33,6 +33,7 @@ import { detectPullRequestForTask } from '../../services/githubTaskActions';
 import { hookSandbox } from '../../services/hookRun';
 import { projectDefaultSandbox } from '../../stores/projectDataStore';
 import log from 'electron-log/renderer';
+import { t } from '../../i18n';
 
 const actionsLog = log.scope('terminalActions');
 
@@ -529,7 +530,7 @@ export async function startRunner(
   if (!resolved) {
     // Nothing to run for this project — surface it instead of opening (and then
     // closing) an empty panel.
-    useProjectStore.getState().addToast('No run command configured for this project', 'error');
+    useProjectStore.getState().addToast(t('terminal.runner.noRunCommand'), 'error');
     return null;
   }
 
@@ -626,7 +627,9 @@ async function _spawnRunnerInner(instance: RegisteredTerminal, panelId: string):
     const result = await window.api.pty.spawn(spawnOptions);
 
     if (!result.success || !result.ptyId) {
-      runner.xterm.writeln(`\x1b[31mFailed to start runner: ${result.error || 'Unknown error'}\x1b[0m`);
+      runner.xterm.writeln(
+        `\x1b[31m${t('terminal.runner.startFailed', { error: result.error || t('terminal.unknownError') })}\x1b[0m`,
+      );
       instance.updatePanel(panelId, { status: 'error' });
       return;
     }
@@ -650,7 +653,9 @@ async function _spawnRunnerInner(instance: RegisteredTerminal, panelId: string):
     instance.setRunnerChild(panelId, runner);
     instance.updatePanel(panelId, { status: 'running' });
   } catch (error) {
-    runner.xterm.writeln(`\x1b[31mError: ${error instanceof Error ? error.message : 'Unknown error'}\x1b[0m`);
+    runner.xterm.writeln(
+      `\x1b[31m${t('terminal.error', { error: error instanceof Error ? error.message : t('terminal.unknownError') })}\x1b[0m`,
+    );
     instance.updatePanel(panelId, { status: 'error' });
   }
 }

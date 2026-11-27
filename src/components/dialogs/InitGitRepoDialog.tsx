@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { DialogOverlay } from './DialogOverlay';
 import { useAppStore } from '../../stores/appStore';
 import { folderName } from '../../utils/folderName';
+import { t } from '../../i18n';
 
 interface InitGitRepoDialogProps {
   folderPath: string;
@@ -41,7 +42,7 @@ export function InitGitRepoDialog({ folderPath, onClose }: InitGitRepoDialogProp
     if (result.success) {
       dismiss({ initialized: true, initialCommit });
     } else {
-      setError(result.error ?? 'Could not initialize git repository.');
+      setError(result.error ?? t('projectSettings.initGit.failed'));
       setWorking(false);
     }
   }, [working, gitMissing, folderPath, initialCommit, dismiss]);
@@ -49,11 +50,12 @@ export function InitGitRepoDialog({ folderPath, onClose }: InitGitRepoDialogProp
   return (
     <DialogOverlay visible={visible} onDismiss={() => dismiss(null)} maxWidth={440}>
       <h2 data-testid="dialog-title" className="text-lg font-semibold text-text-primary mb-4 text-center">
-        Not a Git Repository
+        {t('projectSettings.initGit.title')}
       </h2>
       <p className="text-sm text-text-secondary text-center">
-        &ldquo;<strong className="text-text-primary">{folderName(folderPath)}</strong>&rdquo; isn&rsquo;t a Git
-        repository yet. Initialize one here to add it as a project?
+        {t('projectSettings.initGit.before')}
+        <strong className="text-text-primary">{folderName(folderPath)}</strong>
+        {t('projectSettings.initGit.after')}
       </p>
       <p className="text-xs text-text-secondary/70 text-center mt-1 font-mono break-all">{folderPath}</p>
       {gitMissing ? (
@@ -61,9 +63,10 @@ export function InitGitRepoDialog({ folderPath, onClose }: InitGitRepoDialogProp
           className="mt-4 px-3 py-2 rounded-md text-xs text-text-primary"
           style={{ background: 'var(--color-git-light)', border: '1px solid var(--color-git)' }}
         >
-          <strong className="font-medium">Git not found.</strong> Install via{' '}
-          <code className="px-1 py-0.5 rounded bg-ink/10 font-mono">xcode-select --install</code> (macOS) or your
-          package manager.
+          <strong className="font-medium">{t('projectSettings.common.gitMissing.title')}</strong>
+          {t('projectSettings.common.gitMissing.before')}
+          <code className="px-1 py-0.5 rounded bg-ink/10 font-mono">xcode-select --install</code>
+          {t('projectSettings.common.gitMissing.after')}
         </div>
       ) : (
         <label className="flex items-center gap-2 justify-center mt-4 text-sm text-text-secondary [-webkit-app-region:no-drag]">
@@ -73,7 +76,7 @@ export function InitGitRepoDialog({ folderPath, onClose }: InitGitRepoDialogProp
             onChange={(e) => setInitialCommit(e.target.checked)}
             disabled={working}
           />
-          Create an initial commit of existing files
+          {t('projectSettings.initGit.initialCommit')}
         </label>
       )}
       {error && (
@@ -83,10 +86,10 @@ export function InitGitRepoDialog({ folderPath, onClose }: InitGitRepoDialogProp
       )}
       <div className="flex gap-2 justify-end mt-4 items-center">
         <button data-testid="dialog-cancel" className="btn-secondary" onClick={() => dismiss(null)} disabled={working}>
-          Cancel
+          {t('projectSettings.common.cancel')}
         </button>
         <button data-testid="dialog-init" className="btn-primary" onClick={handleInit} disabled={working || gitMissing}>
-          {working ? 'Initializing…' : 'Initialize Repository'}
+          {working ? t('projectSettings.initGit.initializing') : t('projectSettings.initGit.initialize')}
         </button>
       </div>
     </DialogOverlay>

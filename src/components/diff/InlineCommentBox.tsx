@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { t } from '../../i18n';
 
 /**
  * A saved comment, before it is opened for editing. Indented to clear the
@@ -39,8 +40,8 @@ export function InlineCommentBox({
   onSave,
   onCancel,
   onDiscard,
-  placeholder = 'Leave a comment…',
-  saveLabel = 'Add comment',
+  placeholder = t('diff.comment.placeholder'),
+  saveLabel = t('diff.comment.add'),
   hint,
 }: InlineCommentBoxProps) {
   const [body, setBody] = useState(initialBody ?? '');
@@ -84,7 +85,7 @@ export function InlineCommentBox({
           {saveLabel}
         </button>
         <button type="button" className="btn-secondary btn-compact" onClick={onCancel}>
-          Cancel
+          {t('diff.comment.cancel')}
         </button>
         {onDiscard && (
           <button
@@ -92,7 +93,7 @@ export function InlineCommentBox({
             className="ml-auto text-[13px] text-text-tertiary hover:text-error transition-colors duration-100"
             onClick={() => void onDiscard()}
           >
-            Discard
+            {t('diff.comment.discard')}
           </button>
         )}
       </div>

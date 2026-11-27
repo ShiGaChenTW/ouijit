@@ -10,11 +10,18 @@ import { openTasks } from './navigation';
 import { projectIconColor, getInitials } from '../utils/projectIcon';
 import { formatRelativeTime } from '../utils/formatDate';
 import type { Project } from '../types';
+import { t } from '../i18n';
 
 const STATUS_LABEL: Record<string, string> = {
-  todo: 'to do',
-  in_progress: 'in progress',
-  in_review: 'to review',
+  get todo() {
+    return t('shell.status.todo');
+  },
+  get in_progress() {
+    return t('shell.status.inProgress');
+  },
+  get in_review() {
+    return t('shell.status.inReview');
+  },
 };
 
 type RecentTask = HomeRecentTask;
@@ -61,7 +68,7 @@ export function RecentTasksPanel({ projects }: RecentTasksPanelProps) {
   const openAndNavigate = (task: RecentTask) => openTasks([{ project: task.project, task }]);
 
   const openSelection = async () => {
-    const tasks = recents.filter((t) => selected.has(selectionKey(t)));
+    const tasks = recents.filter((task) => selected.has(selectionKey(task)));
     await openTasks(tasks.map((task) => ({ project: task.project, task })));
     clearSelection();
   };
@@ -75,13 +82,13 @@ export function RecentTasksPanel({ projects }: RecentTasksPanelProps) {
       }}
     >
       <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3 shrink-0 border-b border-separator">
-        <span className="text-[11px] uppercase tracking-wider text-text-tertiary">Pick up where you left off</span>
+        <span className="text-[11px] uppercase tracking-wider text-text-tertiary">{t('shell.recent.title')}</span>
         <button
           type="button"
           onClick={toggleAll}
           className="text-[11px] text-text-tertiary hover:text-text-secondary transition-colors duration-100 [-webkit-app-region:no-drag]"
         >
-          {allSelected ? 'Deselect all' : `Select all (${recents.length})`}
+          {allSelected ? t('shell.recent.deselectAll') : t('shell.recent.selectAll', { count: recents.length })}
         </button>
       </div>
       <ul className="flex flex-col overflow-y-auto min-h-0 settings-scrollable divide-y divide-separator">
@@ -107,7 +114,9 @@ export function RecentTasksPanel({ projects }: RecentTasksPanelProps) {
       {selected.size > 0 && (
         <div className="flex items-center justify-between gap-3 px-5 py-3 border-t border-separator shrink-0">
           <span className="text-xs text-text-tertiary tabular-nums">
-            <span className="text-text-secondary">{selected.size}</span> selected
+            {t('shell.recent.selectedBefore')}
+            <span className="text-text-secondary">{selected.size}</span>
+            {t('shell.recent.selectedAfter')}
           </span>
           <div className="flex items-center gap-2 [-webkit-app-region:no-drag]">
             <button
@@ -115,14 +124,14 @@ export function RecentTasksPanel({ projects }: RecentTasksPanelProps) {
               onClick={clearSelection}
               className="px-3 py-1.5 text-xs text-text-secondary rounded-full hover:bg-ink/[0.04] transition-colors"
             >
-              Cancel
+              {t('shell.common.cancel')}
             </button>
             <button
               type="button"
               onClick={openSelection}
               className="px-3 py-1.5 text-xs font-medium text-accent-ink bg-accent rounded-full hover:bg-accent-hover active:scale-[0.98] transition-all duration-150"
             >
-              Open {selected.size} task{selected.size === 1 ? '' : 's'}
+              {t('shell.recent.openTasks', { count: selected.size })}
             </button>
           </div>
         </div>
@@ -140,7 +149,11 @@ interface RecentTaskRowProps {
 
 function RecentTaskRow({ task, selected, onClick, onToggle }: RecentTaskRowProps) {
   const [checkboxHover, setCheckboxHover] = useState(false);
-  const hint = checkboxHover ? (selected ? 'Deselect' : 'Add to selection') : 'Open terminal →';
+  const hint = checkboxHover
+    ? selected
+      ? t('shell.recent.deselect')
+      : t('shell.recent.addToSelection')
+    : t('shell.recent.openTerminal');
   return (
     <li>
       <div
@@ -170,7 +183,7 @@ function RecentTaskRow({ task, selected, onClick, onToggle }: RecentTaskRowProps
         <div className="flex flex-col min-w-0 flex-1 gap-0.5">
           <div className="flex items-center gap-2 min-w-0">
             <span className="font-mono text-[11px] text-text-tertiary tabular-nums shrink-0">T-{task.taskNumber}</span>
-            <span className="text-sm text-text-primary truncate">{task.name || 'Untitled'}</span>
+            <span className="text-sm text-text-primary truncate">{task.name || t('shell.task.untitled')}</span>
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-text-tertiary min-w-0">
             <span className="truncate">{task.project.name}</span>
@@ -201,7 +214,7 @@ function Checkbox({ checked, onChange, onPointerEnter, onPointerLeave }: Checkbo
       type="button"
       role="checkbox"
       aria-checked={checked}
-      aria-label={checked ? 'Deselect task' : 'Select task'}
+      aria-label={checked ? t('shell.recent.deselectTask') : t('shell.recent.selectTask')}
       onClick={onChange}
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}

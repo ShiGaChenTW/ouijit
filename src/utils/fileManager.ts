@@ -1,4 +1,5 @@
 import { useProjectStore } from '../stores/projectStore';
+import { t } from '../i18n';
 
 /**
  * What the OS calls its file manager, for menu labels.
@@ -22,8 +23,12 @@ export const FILE_MANAGER_NAME = fileManagerName();
  */
 export async function revealInFileManager(targetPath: string): Promise<void> {
   const failed = (reason?: string): void => {
-    const suffix = reason ? `: ${reason}` : '';
-    useProjectStore.getState().addToast(`Could not open ${targetPath} in ${FILE_MANAGER_NAME}${suffix}`, 'error');
+    useProjectStore
+      .getState()
+      .addToast(
+        t('shell.fileManager.openFailed', { path: targetPath, app: FILE_MANAGER_NAME, reason: reason ?? null }),
+        'error',
+      );
   };
   try {
     const result = await window.api.openInFinder(targetPath);

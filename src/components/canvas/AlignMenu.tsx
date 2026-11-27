@@ -4,6 +4,7 @@ import { useTerminalStore } from '../../stores/terminalStore';
 import { useProjectTasks } from '../../stores/projectDataStore';
 import { buildChainMap, type TaskChainInfo } from '../../utils/taskChain';
 import { ContextMenu, type ContextMenuEntry } from '../ui/ContextMenu';
+import { t } from '../../i18n';
 
 interface AlignMenuProps {
   projectPath: string;
@@ -285,29 +286,40 @@ export const AlignMenu = memo(function AlignMenu({ projectPath, position, onClos
   if (!position || selectedCount < 2) return null;
 
   const items: ContextMenuEntry[] = [
-    { label: 'Align Left', icon: 'align-left', onClick: () => handleAlign('left') },
-    { label: 'Align Center', icon: 'align-center-horizontal', onClick: () => handleAlign('center-h') },
-    { label: 'Align Right', icon: 'align-right', onClick: () => handleAlign('right') },
+    { label: t('terminal.canvas.alignLeft'), icon: 'align-left', onClick: () => handleAlign('left') },
+    {
+      label: t('terminal.canvas.alignCenter'),
+      icon: 'align-center-horizontal',
+      onClick: () => handleAlign('center-h'),
+    },
+    { label: t('terminal.canvas.alignRight'), icon: 'align-right', onClick: () => handleAlign('right') },
     { separator: true },
-    { label: 'Align Top', icon: 'align-top', onClick: () => handleAlign('top') },
-    { label: 'Align Middle', icon: 'align-center-vertical', onClick: () => handleAlign('center-v') },
-    { label: 'Align Bottom', icon: 'align-bottom', onClick: () => handleAlign('bottom') },
+    { label: t('terminal.canvas.alignTop'), icon: 'align-top', onClick: () => handleAlign('top') },
+    { label: t('terminal.canvas.alignMiddle'), icon: 'align-center-vertical', onClick: () => handleAlign('center-v') },
+    { label: t('terminal.canvas.alignBottom'), icon: 'align-bottom', onClick: () => handleAlign('bottom') },
   ];
 
   if (selectedCount >= 3) {
     items.push(
       { separator: true },
       {
-        label: 'Distribute Horizontal',
+        label: t('terminal.canvas.distributeHorizontal'),
         icon: 'arrows-out-line-horizontal',
         onClick: () => handleDistribute('horizontal'),
       },
-      { label: 'Distribute Vertical', icon: 'arrows-out-line-vertical', onClick: () => handleDistribute('vertical') },
+      {
+        label: t('terminal.canvas.distributeVertical'),
+        icon: 'arrows-out-line-vertical',
+        onClick: () => handleDistribute('vertical'),
+      },
     );
   }
 
-  items.push({ separator: true }, { label: 'Grid Layout', icon: 'grid-four', onClick: handleGridLayout });
-  items.push({ label: 'Chain Tree Layout', icon: 'tree-structure', onClick: handleChainLayout });
+  items.push(
+    { separator: true },
+    { label: t('terminal.canvas.gridLayout'), icon: 'grid-four', onClick: handleGridLayout },
+  );
+  items.push({ label: t('terminal.canvas.chainTreeLayout'), icon: 'tree-structure', onClick: handleChainLayout });
 
   return <ContextMenu x={position.x} y={position.y} items={items} onClose={onClose} />;
 });

@@ -249,6 +249,10 @@ contextBridge.exposeInMainWorld('api', {
     set: (key: string, value: string) => typedInvoke('settings:set-global', key, value),
   },
 
+  i18n: {
+    getLanguage: () => typedInvoke('i18n:get-language'),
+  },
+
   onboarding: {
     seedTask: (projectPath: string) => typedInvoke('onboarding:seed-task', projectPath),
   },

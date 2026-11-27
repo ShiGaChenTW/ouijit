@@ -8,6 +8,7 @@ import { PendingRow } from '../ui/PendingRow';
 import { ActionMenu } from '../ui/ActionMenu';
 import { MenuDivider, MenuItem } from '../ui/Menu';
 import { SegmentedGroup, segmentBase, segmentQuiet } from '../ui/SegmentedGroup';
+import { t } from '../../i18n';
 
 interface DiffNotesIslandProps {
   notes: DiffNote[];
@@ -41,8 +42,8 @@ export function DiffNotesIsland({ notes, inView, subject, ptyId, onJump, onDisca
 
   const copy = () => {
     void navigator.clipboard.writeText(forAgent()).then(
-      () => useProjectStore.getState().addToast(`${notes.length} copied`, 'success'),
-      () => useProjectStore.getState().addToast('Could not copy the notes', 'error'),
+      () => useProjectStore.getState().addToast(t('diff.notes.copied', { count: notes.length }), 'success'),
+      () => useProjectStore.getState().addToast(t('diff.notes.copyFailed'), 'error'),
     );
   };
 
@@ -51,7 +52,7 @@ export function DiffNotesIsland({ notes, inView, subject, ptyId, onJump, onDisca
     <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100%-2rem)] pointer-events-none">
       <div className="pointer-events-auto">
         <SegmentedGroup floating>
-          <ActionMenu label={`${notes.length} ${notes.length === 1 ? 'note' : 'notes'}`} dot placement="top-start">
+          <ActionMenu label={t('diff.notes.count', { count: notes.length })} dot placement="top-start">
             {(close) => (
               <>
                 {notes.map((note) => (
@@ -60,11 +61,11 @@ export function DiffNotesIsland({ notes, inView, subject, ptyId, onJump, onDisca
                     path={note.path}
                     line={describeLines(note.startLine, note.line)}
                     body={note.body}
-                    discardTitle="Discard this note"
+                    discardTitle={t('diff.notes.discardOne')}
                     badge={
                       inView.has(note.id) ? undefined : (
                         <span className="shrink-0 px-1 rounded bg-ink/[0.08] text-text-secondary">
-                          not in this comparison
+                          {t('diff.notes.notInComparison')}
                         </span>
                       )
                     }
@@ -78,7 +79,7 @@ export function DiffNotesIsland({ notes, inView, subject, ptyId, onJump, onDisca
                 ))}
                 <MenuDivider />
                 <MenuItem
-                  label="Discard all"
+                  label={t('diff.notes.discardAll')}
                   onClick={() => {
                     close();
                     void onClear();
@@ -88,10 +89,10 @@ export function DiffNotesIsland({ notes, inView, subject, ptyId, onJump, onDisca
             )}
           </ActionMenu>
 
-          <Tooltip text="Copy" placement="top" referenceClassName="inline-flex h-full">
+          <Tooltip text={t('diff.notes.copy')} placement="top" referenceClassName="inline-flex h-full">
             <button
               type="button"
-              aria-label="Copy"
+              aria-label={t('diff.notes.copy')}
               className={`${segmentBase} ${segmentQuiet} [&>svg]:w-3.5 [&>svg]:h-3.5`}
               onClick={copy}
             >
@@ -101,10 +102,10 @@ export function DiffNotesIsland({ notes, inView, subject, ptyId, onJump, onDisca
 
           {/* The agent these are meant for is the terminal this panel is split
               against. */}
-          <Tooltip text="Send" placement="top" referenceClassName="inline-flex h-full">
+          <Tooltip text={t('diff.notes.send')} placement="top" referenceClassName="inline-flex h-full">
             <button
               type="button"
-              aria-label="Send"
+              aria-label={t('diff.notes.send')}
               className={`${segmentBase} ${segmentQuiet} [&>svg]:w-3.5 [&>svg]:h-3.5`}
               onClick={() => pasteIntoTerminal(ptyId, forAgent())}
             >

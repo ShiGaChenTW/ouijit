@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { LinearAvailability, LinearScope } from '../../linear/types';
 import { Icon } from '../terminal/Icon';
 import { MenuDivider, MenuItem, MenuPopover } from '../ui/Menu';
+import { t } from '../../i18n';
 
 interface ScopePickerProps {
   availability: LinearAvailability;
@@ -26,6 +27,8 @@ export function ScopePicker({ availability, value, onChange, disabled, className
   const [open, setOpen] = useState(false);
   const { repoLabels, teams, suggestedLabel } = availability;
 
+  const kindLabel = value.kind === 'repo-label' ? t('github.linear.scopeLabel') : t('github.linear.scopeTeam');
+
   const pick = (scope: LinearScope) => {
     setOpen(false);
     onChange(scope);
@@ -44,7 +47,7 @@ export function ScopePicker({ availability, value, onChange, disabled, className
           disabled={disabled}
           aria-haspopup="menu"
           aria-expanded={open}
-          title={`${value.kind === 'repo-label' ? 'Label' : 'Team'} · ${value.name}`}
+          title={`${kindLabel} · ${value.name}`}
           // The sidebar's search field, one size down: the app has one control
           // shape for a thing you pick from, and this is it.
           className={`flex items-center gap-2 h-8 px-3 rounded-full text-[13px] text-left transition-colors duration-150 disabled:opacity-50 ${
@@ -57,7 +60,7 @@ export function ScopePicker({ availability, value, onChange, disabled, className
             className="w-4 h-4 shrink-0 text-text-tertiary"
           />
           <span className="flex-1 min-w-0 truncate">
-            <span className="text-text-tertiary">{value.kind === 'repo-label' ? 'Label' : 'Team'} · </span>
+            <span className="text-text-tertiary">{kindLabel} · </span>
             {value.name}
           </span>
           <Icon name="caret-down" className="w-3 h-3 shrink-0 text-text-tertiary" />
@@ -68,7 +71,7 @@ export function ScopePicker({ availability, value, onChange, disabled, className
         <MenuItem
           key={label.id}
           label={label.name}
-          hint={label.id === suggestedLabel?.id ? 'matches this repo' : undefined}
+          hint={label.id === suggestedLabel?.id ? t('github.linear.matchesRepo') : undefined}
           selected={scopeKey(value) === `label:${label.id}`}
           onClick={() => pick({ kind: 'repo-label', labelId: label.id, name: label.name })}
         />

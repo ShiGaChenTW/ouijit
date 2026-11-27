@@ -2,6 +2,7 @@ import type { ContextMenuEntry } from '../ui/ContextMenu';
 import type { SandboxBackendId, SandboxProviderId, TaskStatus, TaskWithWorkspace } from '../../types';
 import { SANDBOX_LABELS } from '../../types';
 import { STATUS_LABELS } from './statusLabels';
+import { t } from '../../i18n';
 import type { TerminalDisplayState } from '../../stores/terminalDisplay';
 import { useProjectStore } from '../../stores/projectStore';
 import { getProjectConfig, loadTasks } from '../../stores/projectDataStore';
@@ -47,18 +48,24 @@ export function openEntries(
   projectDefault: SandboxProviderId,
   started = true,
 ): ContextMenuEntry[] {
-  const verb = started ? 'Resume' : 'Start';
   const places: SandboxProviderId[] = ['none', ...sandboxProviders];
   const elsewhere = places.filter((place) => place !== projectDefault);
   const entries: ContextMenuEntry[] = [
-    { label: verb, icon: 'play', onClick: () => actions.openTerminal(projectDefault) },
+    {
+      label: t(started ? 'kanban.menu.resume' : 'kanban.menu.start'),
+      icon: 'play',
+      onClick: () => actions.openTerminal(projectDefault),
+    },
   ];
   if (elsewhere.length === 1) {
     const [place] = elsewhere;
-    entries.push({ label: `${verb} in ${SANDBOX_LABELS[place]}`, onClick: () => actions.openTerminal(place) });
+    const label = t(started ? 'kanban.menu.resumeInPlace' : 'kanban.menu.startInPlace', {
+      place: SANDBOX_LABELS[place],
+    });
+    entries.push({ label, onClick: () => actions.openTerminal(place) });
   } else if (elsewhere.length > 1) {
     entries.push({
-      label: `${verb} in`,
+      label: t(started ? 'kanban.menu.resumeIn' : 'kanban.menu.startIn'),
       submenu: places.map((place) => ({
         label: SANDBOX_LABELS[place],
         checked: place === projectDefault,
@@ -66,9 +73,9 @@ export function openEntries(
       })),
     });
   }
-  const apps: ContextMenuEntry[] = [{ label: 'Editor', icon: 'code', onClick: actions.openEditor }];
+  const apps: ContextMenuEntry[] = [{ label: t('kanban.menu.editor'), icon: 'code', onClick: actions.openEditor }];
   if (hasWorktree) apps.push({ label: FILE_MANAGER_NAME, icon: 'folder-open', onClick: actions.openFolder });
-  entries.push({ label: 'Open in', submenu: apps });
+  entries.push({ label: t('kanban.menu.openIn'), submenu: apps });
   return entries;
 }
 
@@ -87,13 +94,13 @@ export function trackerEntries(
   const prNumber = task.githubPrNumber;
   if (enabled.github && prNumber != null) {
     entries.push({
-      label: `Pull request #${prNumber}`,
+      label: t('kanban.menu.pullRequest', { number: prNumber }),
       icon: 'git-pull-request',
       onClick: () => openPullRequestInPanel(projectPath, prNumber),
     });
   } else if (enabled.github && task.branch) {
     entries.push({
-      label: 'Create pull request',
+      label: t('kanban.menu.createPullRequest'),
       icon: 'git-pull-request',
       onClick: () => void createPullRequestForTask(projectPath, task),
     });
@@ -103,11 +110,15 @@ export function trackerEntries(
   if (enabled.github && issueNumber != null) {
     entries.push(
       {
-        label: `Issue #${issueNumber}`,
+        label: t('kanban.menu.issue', { number: issueNumber }),
         icon: 'circle-dashed',
         onClick: () => openGithubIssueInPanel(projectPath, issueNumber),
       },
-      { label: 'Unlink issue', icon: 'x', onClick: () => void unlinkGithubIssue(projectPath, task.taskNumber) },
+      {
+        label: t('kanban.menu.unlinkIssue'),
+        icon: 'x',
+        onClick: () => void unlinkGithubIssue(projectPath, task.taskNumber),
+      },
     );
   }
 
@@ -119,7 +130,11 @@ export function trackerEntries(
         icon: 'circle-dashed',
         onClick: () => openLinearIssueInPanel(projectPath, issueId),
       },
-      { label: 'Unlink issue', icon: 'x', onClick: () => void unlinkLinearIssue(projectPath, task.taskNumber) },
+      {
+        label: t('kanban.menu.unlinkIssue'),
+        icon: 'x',
+        onClick: () => void unlinkLinearIssue(projectPath, task.taskNumber),
+      },
     );
   }
 
@@ -131,14 +146,14 @@ export function moveToEntry(
   actions: Pick<TaskMenuActions, 'setStatus' | 'completeToDone' | 'trash'>,
 ): ContextMenuEntry {
   return {
-    label: 'Move to',
+    label: t('kanban.menu.moveTo'),
     submenu: [
       { label: STATUS_LABELS.todo, onClick: () => actions.setStatus('todo') },
       { label: STATUS_LABELS.in_progress, onClick: () => actions.setStatus('in_progress') },
       { label: STATUS_LABELS.in_review, onClick: () => actions.setStatus('in_review') },
       { label: STATUS_LABELS.done, onClick: actions.completeToDone ?? (() => actions.setStatus('done')) },
       { separator: true },
-      { label: 'Trash', icon: 'trash', danger: true, onClick: actions.trash },
+      { label: t('kanban.menu.trash'), icon: 'trash', danger: true, onClick: actions.trash },
     ],
   };
 }
@@ -173,7 +188,7 @@ export function taskEntries(ctx: TaskMenuContext): ContextMenuEntry[] {
     trash: async () => {
       await window.api.task.trash(projectPath, task.taskNumber);
       loadTasks(projectPath);
-      useProjectStore.getState().addToast('Task moved to trash', 'success');
+      useProjectStore.getState().addToast(t('kanban.taskMovedToTrash'), 'success');
     },
   };
   items.push(
@@ -189,7 +204,7 @@ export function taskEntries(ctx: TaskMenuContext): ContextMenuEntry[] {
   const planDisplay = ctx.terminals.find((d) => d.panels.some((p) => p.kind === 'plan'));
   if (planDisplay) {
     items.push({
-      label: 'View Plan',
+      label: t('kanban.menu.viewPlan'),
       icon: 'list-checks',
       onClick: () => {
         ctx.showTerminal(planDisplay.ptyId);
@@ -203,9 +218,9 @@ export function taskEntries(ctx: TaskMenuContext): ContextMenuEntry[] {
   items.push({ separator: true });
   items.push(moveToEntry(actions));
   if (task.branch && task.status !== 'done') {
-    items.push({ label: 'Branch from this task', icon: 'git-branch', onClick: ctx.branchFrom });
+    items.push({ label: t('kanban.menu.branchFrom'), icon: 'git-branch', onClick: ctx.branchFrom });
   }
-  items.push({ label: 'Rename', icon: 'pencil-simple', onClick: ctx.rename });
+  items.push({ label: t('kanban.menu.rename'), icon: 'pencil-simple', onClick: ctx.rename });
   items.push(...trackerEntries(projectPath, task, ctx.trackers));
   return items;
 }

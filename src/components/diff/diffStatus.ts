@@ -1,4 +1,5 @@
 import type { ChangedFile } from '../../types';
+import { t } from '../../i18n';
 
 export type DiffFileStatus = ChangedFile['status'];
 
@@ -6,7 +7,7 @@ interface StatusStyle {
   icon: string;
   color: string;
   badge: string;
-  label: string;
+  label: 'modified' | 'added' | 'deleted' | 'renamed' | 'untracked';
 }
 
 /** Also the fallback for any status git reports that isn't listed below. */
@@ -48,5 +49,5 @@ export function badgeColorClass(status: DiffFileStatus | string): string {
 }
 
 export function statusLabel(status: DiffFileStatus | string): string {
-  return styleFor(status).label;
+  return t(`diff.status.${styleFor(status).label}`);
 }

@@ -5,22 +5,23 @@ import { QuietPicker } from '../ui/QuietPicker';
 import { SandboxProfileRow } from './SandboxProfileRow';
 import { CustomLauncherRow } from './CustomLauncherRow';
 import { CARD } from './sandboxStyles';
+import { t } from '../../i18n';
 
-const CLI_ACCESS: Record<SandboxCliAccess, { label: string; detail: string; option: string }> = {
+const CLI_ACCESS: Record<SandboxCliAccess, { label: () => string; detail: () => string; option: () => string }> = {
   read: {
-    label: 'Read only',
-    detail: 'Sandboxed commands can read their task, draft comments, and ask you to run a command.',
-    option: 'Read its task, draft comments, ask you to run a command',
+    label: () => t('projectSettings.sandbox.cli.read.label'),
+    detail: () => t('projectSettings.sandbox.cli.read.detail'),
+    option: () => t('projectSettings.sandbox.cli.read.option'),
   },
   task: {
-    label: 'Its own task',
-    detail: 'Sandboxed commands can also edit and move their task, add to-do tasks, and read its terminals.',
-    option: 'Also edit and move its task, add to-dos, read its terminals',
+    label: () => t('projectSettings.sandbox.cli.task.label'),
+    detail: () => t('projectSettings.sandbox.cli.task.detail'),
+    option: () => t('projectSettings.sandbox.cli.task.option'),
   },
   all: {
-    label: 'Everything',
-    detail: 'Sandboxed commands can make Ouijit run anything on the host.',
-    option: 'Run anything on the host through Ouijit',
+    label: () => t('projectSettings.sandbox.cli.all.label'),
+    detail: () => t('projectSettings.sandbox.cli.all.detail'),
+    option: () => t('projectSettings.sandbox.cli.all.option'),
   },
 };
 
@@ -35,17 +36,20 @@ export function SandboxSection({ projectPath }: { projectPath: string }) {
     <div className={CARD}>
       <div className="flex items-center gap-4 px-4 py-3">
         <div className="min-w-0 flex-1">
-          <div className="text-sm text-text-primary">Default</div>
+          <div className="text-sm text-text-primary">{t('projectSettings.sandbox.default')}</div>
           <div className={`mt-0.5 text-xs ${defaultUnavailable ? 'text-error' : 'text-text-tertiary'}`}>
             {defaultUnavailable
-              ? [`${SANDBOX_LABELS[defaultSandbox]} can't run.`, defaultStatus.detail?.replace(/\.?$/, '.')]
+              ? [
+                  t('projectSettings.sandbox.cantRun', { name: SANDBOX_LABELS[defaultSandbox] }),
+                  defaultStatus.detail?.replace(/\.?$/, '.'),
+                ]
                   .filter(Boolean)
                   .join(' ')
-              : 'Where terminals, hooks and scripts run.'}
+              : t('projectSettings.sandbox.defaultDescription')}
           </div>
         </div>
         <QuietPicker<SandboxProviderId>
-          label="Default"
+          label={t('projectSettings.sandbox.default')}
           value={defaultSandbox}
           options={SANDBOX_PROVIDER_IDS}
           optionLabel={(id) => SANDBOX_LABELS[id]}
@@ -56,17 +60,17 @@ export function SandboxSection({ projectPath }: { projectPath: string }) {
       <CustomLauncherRow projectPath={projectPath} />
       <div className="flex items-center gap-4 px-4 py-3">
         <div className="min-w-0 flex-1">
-          <div className="text-sm text-text-primary">Ouijit CLI access</div>
+          <div className="text-sm text-text-primary">{t('projectSettings.sandbox.cliAccess')}</div>
           <div className={`mt-0.5 text-xs ${cliAccess === 'all' ? 'text-error' : 'text-text-tertiary'}`}>
-            {CLI_ACCESS[cliAccess].detail}
+            {CLI_ACCESS[cliAccess].detail()}
           </div>
         </div>
         <QuietPicker<SandboxCliAccess>
-          label="Ouijit CLI access"
+          label={t('projectSettings.sandbox.cliAccess')}
           value={cliAccess}
           options={['read', 'task', 'all']}
-          optionLabel={(level) => CLI_ACCESS[level].label}
-          optionDetail={(level) => CLI_ACCESS[level].option}
+          optionLabel={(level) => CLI_ACCESS[level].label()}
+          optionDetail={(level) => CLI_ACCESS[level].option()}
           onChange={(level) => void setSandboxCliAccess(projectPath, level)}
         />
       </div>

@@ -7,6 +7,7 @@ import { useProjectStore } from '../../stores/projectStore';
 import { loadTasks } from '../../stores/projectDataStore';
 import { resolveAttachmentPath } from '../../utils/taskAttachments';
 import { createAndStartTask } from '../../services/taskStartService';
+import { t } from '../../i18n';
 
 /**
  * The composer sheet for ⌘N away from the board. When the board is up its
@@ -38,11 +39,11 @@ export function StandaloneComposerSheet({ projectPath }: { projectPath: string }
     useComposerStore.getState().closeSheet();
     try {
       const result = await window.api.task.create(projectPath, trimmedName, trimmedDescription || undefined);
-      if (!result?.success) throw new Error(result?.error ?? 'Failed to create task');
+      if (!result?.success) throw new Error(result?.error ?? t('kanban.createFailed'));
       useComposerStore.getState().clearDraft();
       void loadTasks(projectPath);
     } catch (error) {
-      useProjectStore.getState().addToast(error instanceof Error ? error.message : 'Failed to create task', 'error');
+      useProjectStore.getState().addToast(error instanceof Error ? error.message : t('kanban.createFailed'), 'error');
     }
   }, [name, description, projectPath]);
 

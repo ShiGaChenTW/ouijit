@@ -13,6 +13,7 @@
 import { safeStorage } from 'electron';
 import { getGlobalSetting, setGlobalSetting } from '../db';
 import { getLogger } from '../logger';
+import { t } from '../i18n';
 import { createLinearRequest, LinearError } from './client';
 import { VIEWER_QUERY } from './queries';
 import type { LinearCredentialSource, LinearCredentialStorage, LinearViewer } from './types';
@@ -117,7 +118,7 @@ export async function writeCredential(
   if (!canStoreCredential()) {
     return {
       success: false,
-      error: `No keychain available to encrypt the key. Set ${LINEAR_ENV_VAR} in your environment instead.`,
+      error: t('github.linear.noKeychain', { envVar: LINEAR_ENV_VAR }),
     };
   }
   await setGlobalSetting(key, safeStorage.encryptString(trimmed).toString('base64'));

@@ -8,6 +8,7 @@ import { useGithubStore } from '../stores/githubStore';
 import { usePanelStore } from '../stores/panelStore';
 import { stackMembers, stackOf, useTerminalStore } from '../stores/terminalStore';
 import { useProjectStore } from '../stores/projectStore';
+import { t } from '../i18n';
 import { parseLink, type DiffSpot } from './ouijitLink';
 
 const linkLog = log.scope('links');
@@ -52,7 +53,9 @@ export async function openLink(uri: string): Promise<void> {
   const projectPath = target && projectPathOf(target.project);
   if (!target || !projectPath) {
     linkLog.warn('unresolved link', { uri });
-    useProjectStore.getState().addToast(target ? `No project named ${target.project}` : 'Not an Ouijit link', 'error');
+    useProjectStore
+      .getState()
+      .addToast(target ? t('shell.link.noProject', { project: target.project }) : t('shell.link.invalid'), 'error');
     return;
   }
   switch (target.kind) {
@@ -77,7 +80,7 @@ export async function openLink(uri: string): Promise<void> {
       else if (target.panelId) {
         const instance = terminalInstances.get(target.ptyId);
         if (instance?.panels.some((p) => p.id === target.panelId)) instance.activatePanel(target.panelId);
-        else useProjectStore.getState().addToast('That panel was closed');
+        else useProjectStore.getState().addToast(t('shell.link.panelClosed'));
       }
       return;
     }

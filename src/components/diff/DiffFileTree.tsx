@@ -4,6 +4,7 @@ import { sectionKey, sectionPath, type ResolvedGroup } from '../../lens/lens';
 import { Icon } from '../terminal/Icon';
 import { statusIcon, statusColorClass, badgeColorClass } from './diffStatus';
 import { partEnter } from './lensReveal';
+import { t } from '../../i18n';
 
 /**
  * Under a lens a row is one part of a file, so anything about how far through it
@@ -293,7 +294,7 @@ function TreeNodeView<T extends ChangedFile>({
         {renderFileTrailing?.(file)}
         {file.status === '?' && (
           <span className={`shrink-0 text-[11px] px-1 py-px rounded font-medium ${badgeColorClass('?')}`}>
-            untracked
+            {t('diff.status.untracked')}
           </span>
         )}
         {(file.additions > 0 || file.deletions > 0) && (

@@ -4,6 +4,7 @@ import type { ThemedToken } from '../../utils/syntaxHighlight';
 import type { WordHighlight } from '../../utils/wordDiff';
 import { Icon } from '../terminal/Icon';
 import { anchorForLine, type DiffLineAnchor } from '../../diffAnchor';
+import { t } from '../../i18n';
 
 export { anchorForLine };
 export type { DiffLineAnchor };
@@ -85,7 +86,7 @@ export const DiffLineView = memo(function DiffLineView({
           {commentable && (
             <button
               type="button"
-              title="Comment here, or drag over the lines it is about"
+              title={t('diff.file.comment')}
               className="absolute right-[-9px] top-1/2 -translate-y-1/2 z-[2] w-[18px] h-[18px] rounded bg-accent text-accent-ink flex items-center justify-center [&>svg]:w-3 [&>svg]:h-3"
               onMouseDown={(e) => {
                 e.stopPropagation();

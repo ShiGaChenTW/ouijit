@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { LensSummary } from '../../lens/config';
 import type { StoredLens } from '../../lens/readLens';
 import { lensCoverage } from '../../lens/lens';
-import { count } from '../../analysis/advice';
+import { t } from '../../i18n';
 import { LENS_PROMPT_BUDGET } from '../../lens/lensPrompt';
 import type { LensRun, LensSession } from './useLensSession';
 import { formatRelativeTime } from '../../utils/formatDate';
@@ -36,16 +36,14 @@ function triggerTitle({
   staleOffered: boolean;
   interrupted: StoredLens['running'];
 }): string {
-  if (writing) return `${writing.name} is running. The lens appears here when it writes one.`;
-  if (interrupted) return `How to read this change — “${interrupted.lensName}” did not finish`;
+  if (writing) return t('diff.lens.trigger.writing', { name: writing.name });
+  if (interrupted) return t('diff.lens.trigger.interrupted', { name: interrupted.lensName });
   if (!showingLens) {
-    return staleOffered
-      ? `How to read this change — “${label}” was written for earlier commits`
-      : 'How to read this change';
+    return staleOffered ? t('diff.lens.trigger.staleOffered', { name: label }) : t('diff.lens.trigger.idle');
   }
-  if (onFile?.stale) return `Reading this change through “${label}”, written for an earlier version of it`;
-  if (onFile?.lensId) return `Reading this change through “${label}”`;
-  return 'Reading this change through a lens written for it';
+  if (onFile?.stale) return t('diff.lens.trigger.stale', { name: label });
+  if (onFile?.lensId) return t('diff.lens.trigger.named', { name: label });
+  return t('diff.lens.trigger.unnamed');
 }
 
 /** Roughly four characters to a token — close enough for a number with a tilde. */
@@ -61,9 +59,9 @@ interface RowState {
 }
 
 function appliedHint(parts: number | null, ungrouped: number, isStale: boolean): string {
-  const partCount = count(parts ?? 0, 'part');
-  if (isStale) return `${partCount} · out of date`;
-  return ungrouped > 0 ? `${partCount} · ${count(ungrouped, 'file')} not grouped` : partCount;
+  const partCount = t('diff.count.parts', { count: parts ?? 0 });
+  if (isStale) return t('diff.lens.hint.appliedStale', { parts: partCount });
+  return ungrouped > 0 ? t('diff.lens.hint.appliedUngrouped', { parts: partCount, ungrouped }) : partCount;
 }
 
 function rowHint(
@@ -83,11 +81,11 @@ function rowHint(
     tooBig: boolean;
   },
 ): string | undefined {
-  if (writing?.id === lens.id) return 'Writing…';
-  if (isInterrupted) return 'did not finish';
+  if (writing?.id === lens.id) return t('diff.lens.hint.writing');
+  if (isInterrupted) return t('diff.lens.hint.didNotFinish');
   if (isApplied) return appliedHint(parts, ungrouped, isStale);
-  if (isStale) return 'out of date';
-  return tooBig ? 'too big to send whole' : undefined;
+  if (isStale) return t('diff.lens.hint.outOfDate');
+  return tooBig ? t('diff.lens.hint.tooBig') : undefined;
 }
 
 function rowTitle(
@@ -105,19 +103,20 @@ function rowTitle(
 ): string {
   const size = ` — ${tokenLabel(promptChars)}`;
 
+  const name = lens.name;
+
   if (isInterrupted) {
-    const started = since ? `Started ${formatRelativeTime(new Date(since))}` : 'Started';
-    return `${started} and never finished — read this change through “${lens.name}” again${size}`;
+    return since
+      ? t('diff.lens.row.interruptedSince', { when: formatRelativeTime(new Date(since)), name, size })
+      : t('diff.lens.row.interrupted', { name, size });
   }
   if (isApplied) {
-    if (isStale) return `Written for an earlier version of this change — read it again through “${lens.name}”${size}`;
+    if (isStale) return t('diff.lens.row.staleApplied', { name, size });
     return omitted > 0
-      ? `${lens.instruction} — ${count(omitted, 'hunk')} were too large to quote and were grouped from their line spans`
+      ? t('diff.lens.row.omitted', { instruction: lens.instruction, count: omitted })
       : lens.instruction;
   }
-  return isStale
-    ? `Written for earlier commits — read this change through “${lens.name}” again${size}`
-    : `Read this change through “${lens.name}”${size}`;
+  return isStale ? t('diff.lens.row.staleCommits', { name, size }) : t('diff.lens.row.read', { name, size });
 }
 
 /**
@@ -147,7 +146,7 @@ export function LensPicker({
   const wrote = onFile
     ? (lenses.find((lens) => lens.id === onFile.lensId) ?? lenses.find((lens) => lens.name === onFile.lensName))
     : undefined;
-  const appliedLabel = wrote?.name ?? onFile?.lensName ?? 'Lens';
+  const appliedLabel = wrote?.name ?? onFile?.lensName ?? t('diff.lens.fallbackName');
   // A lens written by the CLI, or by one since deleted, has no row of its own in
   // the list below, so it gets one here.
   const orphan = rendered && !wrote;
@@ -162,7 +161,11 @@ export function LensPicker({
   const hintFacts = { writing, parts, ungrouped, tooBig };
   const titleFacts = { since: interrupted?.since ?? null, promptChars, omitted: onFile?.omitted ?? 0 };
 
-  const label = writing ? `Writing ${writing.name}…` : showingLens ? appliedLabel : 'All files';
+  const label = writing
+    ? t('diff.lens.writing', { name: writing.name })
+    : showingLens
+      ? appliedLabel
+      : t('diff.lens.allFiles');
   // A diff that tracks nothing read says how many files there are; one that does
   // says how far through them the reader is, from the first file on.
   const files = viewed === undefined ? `${changedFiles}` : `${viewed}/${changedFiles}`;
@@ -208,8 +211,8 @@ export function LensPicker({
       )}
     >
       <MenuItem
-        label="All files"
-        hint={viewed === undefined ? files : `${files} read`}
+        label={t('diff.lens.allFiles')}
+        hint={viewed === undefined ? files : t('diff.lens.filesRead', { files })}
         selected={!showingLens}
         onClick={() => {
           setOpen(false);
@@ -225,7 +228,7 @@ export function LensPicker({
           hint={appliedHint(parts, ungrouped, onFile.stale)}
           selected={showingLens}
           // No offer to write it again: the project has no lens by this name.
-          title={onFile.stale ? 'Written for an earlier version of this change' : 'Written for this change'}
+          title={onFile.stale ? t('diff.lens.writtenForEarlier') : t('diff.lens.writtenForThis')}
           onClick={() => {
             setOpen(false);
             onLensOn(true);
@@ -262,7 +265,7 @@ export function LensPicker({
       <MenuDivider />
 
       <MenuItem
-        label={lenses.length > 0 ? 'Manage lenses…' : 'Add a lens…'}
+        label={lenses.length > 0 ? t('diff.lens.manage') : t('diff.lens.add')}
         onClick={() => {
           setOpen(false);
           onManage();

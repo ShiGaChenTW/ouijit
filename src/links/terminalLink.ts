@@ -2,6 +2,7 @@ import log from 'electron-log/renderer';
 import { basename } from '../analysis/paths';
 import { openFileInEditor } from '../services/openInEditor';
 import { useProjectStore } from '../stores/projectStore';
+import { t } from '../i18n';
 import { openLink } from './openLink';
 
 const linkLog = log.scope('links');
@@ -37,7 +38,9 @@ async function openFile(url: URL, projectPath: string, workspaceRoot: string): P
     return;
   }
   if (!(await isThisMachine(url.hostname))) {
-    useProjectStore.getState().addToast(`${basename(filePath)} is on ${url.hostname}`, 'error');
+    useProjectStore
+      .getState()
+      .addToast(t('terminal.link.remoteFile', { name: basename(filePath), host: url.hostname }), 'error');
     return;
   }
   // kitty's convention, which ripgrep's `kitty` hyperlink format writes: a fragment of digits is a line.

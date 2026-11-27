@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Avatar } from './Avatar';
+import { t } from '../../i18n';
 
 interface CommentComposerProps {
   /** Who is writing, for the face beside the box. Absent until the source knows. */
@@ -48,12 +49,12 @@ export function CommentComposer({ viewer, viewerAvatarUrl, onPost }: CommentComp
               e.currentTarget.blur();
             }
           }}
-          placeholder="Leave a comment"
+          placeholder={t('github.comment.placeholder')}
           className="field resize-y"
         />
         {body.trim() && (
           <button type="button" className="btn-primary btn-compact" disabled={posting} onClick={() => void post()}>
-            {posting ? 'Posting…' : 'Comment'}
+            {posting ? t('github.comment.posting') : t('github.common.comment')}
           </button>
         )}
       </div>

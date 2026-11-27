@@ -16,6 +16,7 @@ import type {
   ApplyProjectsFolderChangeResult,
 } from './types';
 import { getLogger } from './logger';
+import { t } from './i18n';
 
 const projectsFolderLog = getLogger().scope('projectsFolder');
 
@@ -57,7 +58,7 @@ export async function prepareProjectsFolderChange(
   activeProjectPaths: Set<string>,
 ): Promise<ProjectsFolderChangePlan> {
   if (!path.isAbsolute(newFolder)) {
-    return { status: 'invalid', error: 'The projects folder must be an absolute path', affected: [] };
+    return { status: 'invalid', error: t('system.projectsFolder.notAbsolute'), affected: [] };
   }
   const currentFolder = await getDefaultProjectsDir();
   if (newFolder === currentFolder) return { status: 'unchanged', affected: [] };
@@ -99,7 +100,7 @@ export async function applyProjectsFolderChange(
       newFolder,
     );
     const failed = [
-      ...blocked.map((p) => ({ path: p.path, error: 'Close its running terminal sessions first' })),
+      ...blocked.map((p) => ({ path: p.path, error: t('system.projectsFolder.closeSessions') })),
       ...result.failed,
     ];
     const committed = failed.length === 0;
@@ -161,7 +162,7 @@ export async function moveProjects(
 
   for (const projectPath of projectPaths) {
     if (!registered.has(projectPath)) {
-      failed.push({ path: projectPath, error: 'Not a registered project' });
+      failed.push({ path: projectPath, error: t('system.projectsFolder.notRegistered') });
       continue;
     }
     const target = path.join(newFolder, path.basename(projectPath));
@@ -169,7 +170,10 @@ export async function moveProjects(
 
     try {
       await fs.access(target);
-      failed.push({ path: projectPath, error: `A folder named "${path.basename(projectPath)}" already exists there` });
+      failed.push({
+        path: projectPath,
+        error: t('system.projectsFolder.folderExists', { name: path.basename(projectPath) }),
+      });
       continue;
     } catch {
       // Target doesn't exist — clear to move.

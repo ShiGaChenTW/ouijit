@@ -35,6 +35,7 @@ import { installHookStatusListener } from './services/hookStatusListener';
 import { useUIStore, hydrateUIPreferences } from './stores/uiStore';
 import log from 'electron-log/renderer';
 import type { LastSessionSnapshot, Project } from './types';
+import { t } from './i18n';
 
 const appLog = log.scope('app');
 
@@ -84,13 +85,13 @@ class ViewErrorBoundary extends Component<{ children: ReactNode }, { error: Erro
       return (
         <div className="flex-1 flex items-center justify-center p-8">
           <div className="text-center w-full max-w-[28rem]">
-            <div className="text-sm text-error font-mono mb-2">View crashed</div>
+            <div className="text-sm text-error font-mono mb-2">{t('shell.app.viewCrashed')}</div>
             <div className="text-xs text-ink/50 font-mono break-words">{this.state.error.message}</div>
             <button
               className="mt-4 px-3 py-1.5 text-xs bg-ink/10 rounded border border-ink/20 text-ink/70 hover:bg-ink/20"
               onClick={() => this.setState({ error: null })}
             >
-              Retry
+              {t('shell.app.retry')}
             </button>
           </div>
         </div>

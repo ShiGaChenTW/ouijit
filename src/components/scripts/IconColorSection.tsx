@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAppStore } from '../../stores/appStore';
 import { projectIconColor, getInitials, stringToColor } from '../../utils/projectIcon';
+import { t } from '../../i18n';
 
 interface IconColorSectionProps {
   projectPath: string;
@@ -49,7 +50,7 @@ export function IconColorSection({ projectPath }: IconColorSectionProps) {
     <div className="glass-bevel relative border border-bezel rounded-[14px] overflow-hidden bg-terminal-bg">
       <label
         className="group flex items-center gap-4 px-4 py-4 transition-colors hover:bg-ink/[0.03]"
-        title="Choose a color"
+        title={t('projectSettings.icon.choose')}
       >
         <div className="w-12 h-12 shrink-0 rounded-md overflow-hidden">
           <div
@@ -60,8 +61,8 @@ export function IconColorSection({ projectPath }: IconColorSectionProps) {
           </div>
         </div>
         <div className="flex-1 min-w-0">
-          <div className="text-sm text-text-primary">Icon color</div>
-          <div className="text-xs text-text-tertiary mt-0.5">The color behind the project initials.</div>
+          <div className="text-sm text-text-primary">{t('projectSettings.icon.label')}</div>
+          <div className="text-xs text-text-tertiary mt-0.5">{t('projectSettings.icon.description')}</div>
         </div>
         <div className="flex items-center gap-3 shrink-0">
           {isCustom && (
@@ -74,7 +75,7 @@ export function IconColorSection({ projectPath }: IconColorSectionProps) {
               }}
               className="text-xs text-text-tertiary hover:text-text-primary outline-none focus-visible:underline"
             >
-              Automatic
+              {t('projectSettings.common.automatic')}
             </button>
           )}
           <span
@@ -83,7 +84,7 @@ export function IconColorSection({ projectPath }: IconColorSectionProps) {
           >
             <input
               type="color"
-              aria-label="Icon color"
+              aria-label={t('projectSettings.icon.label')}
               value={color}
               onChange={(e) => handlePick(e.target.value)}
               className="absolute inset-0 w-full h-full opacity-0"

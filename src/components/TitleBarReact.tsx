@@ -20,14 +20,23 @@ import {
 } from '../stores/terminalStore';
 import { showInListOrder } from './sidebar/SidebarRows';
 import { useSidebarShown } from './sidebar/sidebarShown';
+import { t } from '../i18n';
 
 const isMac = navigator.platform.toLowerCase().includes('mac');
 
 export const PAGE_TITLES: Record<ProjectPage, string> = {
-  board: 'Board',
-  settings: 'Settings',
-  'pull-requests': 'Pull requests',
-  analysis: 'Analysis',
+  get board() {
+    return t('shell.page.board');
+  },
+  get settings() {
+    return t('shell.page.settings');
+  },
+  get 'pull-requests'() {
+    return t('shell.kind.pullRequests');
+  },
+  get analysis() {
+    return t('shell.page.analysis');
+  },
 };
 
 const iconButton =
@@ -54,7 +63,7 @@ function useShownStackName(): string | null {
               .find((t) => tagUnit(t) === unit)
           : undefined;
       return {
-        whole: more.length === 0 && unit.startsWith('project:') ? 'All terminals' : (tag ?? null),
+        whole: more.length === 0 && unit.startsWith('project:') ? t('shell.terminal.all') : (tag ?? null),
         stacks: new Set(members.map(stackOf)).size,
         terminals: members.length,
         shells: members.some((d) => d.taskId == null),
@@ -71,7 +80,9 @@ function useShownStackName(): string | null {
   if (!shape) return null;
   if (shape.whole) return shape.whole;
   if (shape.stacks === 1) return taskName;
-  return shape.shells ? `${shape.terminals} terminals` : `${shape.stacks} tasks`;
+  return shape.shells
+    ? t('shell.titleBar.terminalCount', { count: shape.terminals })
+    : t('shell.titleBar.taskCount', { count: shape.stacks });
 }
 
 export function TitleBar() {
@@ -116,11 +127,11 @@ export function TitleBar() {
       >
         {!sidebarShown && (
           <div className="flex items-center h-9 shrink-0 [-webkit-app-region:no-drag]">
-            <Tooltip text="Show sidebar" placement="bottom-start">
+            <Tooltip text={t('shell.sidebar.show')} placement="bottom-start">
               <button
                 type="button"
                 className={iconButton}
-                aria-label="Show sidebar"
+                aria-label={t('shell.sidebar.show')}
                 onClick={() => useUIStore.getState().setSidebarShown(true)}
               >
                 <Icon name="sidebar-simple" />
@@ -154,10 +165,13 @@ export function TitleBar() {
         )}
         <div className="flex-1" />
         {showsTerminal && flags.canvas && (
-          <Tooltip text={terminalLayout === 'canvas' ? 'Stack' : 'Canvas'} placement="bottom">
+          <Tooltip
+            text={terminalLayout === 'canvas' ? t('shell.titleBar.stack') : t('shell.titleBar.canvas')}
+            placement="bottom"
+          >
             <button
               className={raisedButton}
-              aria-label="Canvas"
+              aria-label={t('shell.titleBar.canvas')}
               aria-pressed={terminalLayout === 'canvas'}
               onClick={() => useProjectStore.getState().toggleTerminalLayout()}
             >
@@ -166,10 +180,10 @@ export function TitleBar() {
           </Tooltip>
         )}
         {project && onBoard && hasTerminals && (
-          <Tooltip text="Terminals" placement="bottom">
+          <Tooltip text={t('shell.kind.terminals')} placement="bottom">
             <button
               className={raisedButton}
-              aria-label="Terminals"
+              aria-label={t('shell.kind.terminals')}
               onClick={() => showInListOrder(stackFrom([projectUnit(project.path)]))}
             >
               <Icon name="cards-three" />
@@ -177,10 +191,10 @@ export function TitleBar() {
           </Tooltip>
         )}
         {offersCreation && (
-          <Tooltip text="New terminal" placement="bottom">
+          <Tooltip text={t('shell.terminal.new')} placement="bottom">
             <button
               className={raisedButton}
-              aria-label="New terminal"
+              aria-label={t('shell.terminal.new')}
               onClick={async () => openShell(project?.path ?? (await window.api.homePath()))}
             >
               <Icon name="terminal" />
@@ -188,17 +202,17 @@ export function TitleBar() {
           </Tooltip>
         )}
         {project && offersCreation && (
-          <Tooltip text="New task" placement="bottom">
-            <button className={raisedButton} aria-label="New task" onClick={() => openTaskComposer()}>
+          <Tooltip text={t('shell.task.new')} placement="bottom">
+            <button className={raisedButton} aria-label={t('shell.task.new')} onClick={() => openTaskComposer()}>
               <Icon name="plus" />
             </button>
           </Tooltip>
         )}
         {project && offersCreation && (
-          <Tooltip text="Project settings" placement="bottom-end">
+          <Tooltip text={t('shell.titleBar.projectSettings')} placement="bottom-end">
             <button
               className={raisedButton}
-              aria-label="Project settings"
+              aria-label={t('shell.titleBar.projectSettings')}
               onClick={() => useAppStore.getState().openPage(project.path, 'settings')}
             >
               <Icon name="gear" />
@@ -206,10 +220,10 @@ export function TitleBar() {
           </Tooltip>
         )}
         {onSettings && (
-          <Tooltip text="Close settings" placement="bottom-end">
+          <Tooltip text={t('shell.titleBar.closeSettings')} placement="bottom-end">
             <button
               className={raisedButton}
-              aria-label="Close settings"
+              aria-label={t('shell.titleBar.closeSettings')}
               onClick={() => useAppStore.getState().leaveSettings()}
             >
               <Icon name="x" />
