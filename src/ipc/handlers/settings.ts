@@ -2,7 +2,7 @@ import { BrowserWindow } from 'electron';
 import { typedHandle } from '../helpers';
 import { getGlobalSetting, setGlobalSetting } from '../../db';
 import { WINDOW_BACKGROUND_KEY, isWindowBackgroundColor } from '../../theme/themes';
-import { getLanguage, LANGUAGE_SETTING_KEY } from '../../i18n';
+import { LANGUAGE_SETTING_KEY } from '../../i18n';
 import { applyLanguageSetting } from '../../i18n/mainLanguage';
 import { rebuildAppMenu } from '../../appMenu';
 
@@ -48,8 +48,11 @@ export function registerSettingsHandlers(): void {
     if (key === LANGUAGE_SETTING_KEY) {
       await applyLanguageSetting();
       rebuildAppMenu();
+      // A renderer-side location.reload() is a navigation, which will-navigate blocks for file:// builds.
+      setImmediate(() => {
+        for (const window of BrowserWindow.getAllWindows()) window.webContents.reload();
+      });
     }
     return result;
   });
-  typedHandle('i18n:get-language', () => getLanguage());
 }

@@ -34,7 +34,7 @@ import {
 import { seedCaptureFixture } from './capture/fixture';
 import { issueToken, registerStaticToken } from './apiAuth';
 import { buildAppMenu } from './appMenu';
-import { applyLanguageSetting } from './i18n/mainLanguage';
+import { applyLanguageSetting, serveLanguage } from './i18n/mainLanguage';
 import { t } from './i18n';
 
 function createElectronLogAdapter(electronLog: typeof log): Logger {
@@ -276,6 +276,7 @@ app.on('ready', async () => {
   // end up in the temp DB and displace the fixture.
   const db = initDatabase(getDbPath());
   await applyLanguageSetting();
+  serveLanguage();
   if (!isCaptureMode()) {
     await importAll(db, new ProjectRepo(db), new TaskRepo(db), new HookRepo(db));
   }

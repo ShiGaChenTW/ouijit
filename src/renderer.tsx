@@ -29,12 +29,7 @@ setTerminalLinkOpener(openTerminalLink);
 
 const root = document.getElementById('root');
 if (root) {
-  void window.api.i18n
-    .getLanguage()
-    .catch(() => 'en' as const)
-    .then((language) => {
-      setLanguage(language);
-      document.documentElement.lang = language;
-      createRoot(root).render(<App />);
-    });
+  setLanguage(window.api.i18n.language);
+  document.documentElement.lang = window.api.i18n.language;
+  createRoot(root).render(<App />);
 }

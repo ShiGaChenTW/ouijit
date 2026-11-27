@@ -27,7 +27,6 @@ export function LanguageSettingsSection() {
     if (next === preference) return;
     setPreference(next);
     await window.api.globalSettings.set(LANGUAGE_SETTING_KEY, next);
-    window.location.reload();
   };
 
   const selected = OPTIONS.find((option) => option.value === preference);

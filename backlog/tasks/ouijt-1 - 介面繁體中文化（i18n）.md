@@ -1,10 +1,10 @@
 ---
 id: OUIJT-1
 title: 介面繁體中文化（i18n）
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-27T00:10:00Z'
-updated_date: '2026-11-27T00:37:00Z'
+updated_date: '2026-11-27T01:27:00Z'
 labels:
   - i18n
 dependencies: []
@@ -19,7 +19,7 @@ ordinal: 1000
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 設定可選 跟隨系統/English/繁體中文，切換後選單與視窗即時更新
+- [x] #1 設定可選 跟隨系統/English/繁體中文，切換後選單與視窗即時更新
 - [x] #2 系統語系為 zh-Hant/zh-TW/zh-HK/zh-MO 且設定為跟隨系統時顯示繁中
 - [x] #3 npm run check 與 npm test 通過
 <!-- AC:END -->

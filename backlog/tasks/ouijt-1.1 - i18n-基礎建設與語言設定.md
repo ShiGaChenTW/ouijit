@@ -1,10 +1,10 @@
 ---
 id: OUIJT-1.1
 title: i18n 基礎建設與語言設定
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-27T00:10:00Z'
-updated_date: '2026-11-27T00:37:00Z'
+updated_date: '2026-11-27T01:27:00Z'
 labels:
   - i18n
 dependencies: []
@@ -22,11 +22,11 @@ src/i18n：t()、語言解析（設定 ui:language + 系統語系）、依區域
 <!-- AC:BEGIN -->
 - [x] #1 缺翻譯或參數型別錯誤會讓 typecheck 失敗
 - [x] #2 語言解析與帶參數翻譯有單元測試
-- [ ] #3 切換語言後選單與視窗更新
+- [x] #3 切換語言後選單與視窗更新
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-已驗證：typecheck 強制 zh-TW 對齊、src/__tests__/i18n.test.ts、啟動時 ui:language=zh-TW 生效（html lang=zh-TW）。未驗證：在設定頁切換語言後選單重建與視窗重載的實機操作。
+已驗證：e2e/language.test.ts 在真實 Electron 視窗切換 English→繁體中文→English，確認 html lang、說明選單、App 設定標題與 ui:language。驗證中修正兩個問題：file:// 打包版 renderer 的 location.reload() 被 will-navigate 擋下（改由 main 呼叫 webContents.reload()）；非同步取語言延後 mount 導致 did-finish-load 推送遺失（改為 preload sendSync 同步取得）。e2e 模式固定系統語言為 en-US，避免執行機器的系統語系讓英文 e2e 斷言失敗。驗證指令：node e2e/build.mjs && npx playwright test --config e2e/playwright.config.ts（18 passed）
 <!-- SECTION:NOTES:END -->

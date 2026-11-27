@@ -90,7 +90,6 @@ import type {
 } from '../linear/types';
 import type { LensInput, LensSummary } from '../lens/config';
 import type { DiffNote, SaveDiffNoteInput } from '../diffNotes';
-import type { Language } from '../i18n';
 import type { AnalysisOverview, DiffSignals } from '../analysis/types';
 import type { DiffLensTarget } from '../lens/worktreeSubject';
 import type { StoredLens } from '../lens/readLens';
@@ -278,7 +277,6 @@ export interface IpcInvokeContract {
   // ── Global Settings ──────────────────────────────────────────────────
   'settings:get-global': { args: [key: string]; return: string | undefined };
   'settings:set-global': { args: [key: string, value: string]; return: { success: boolean } };
-  'i18n:get-language': { args: []; return: Language };
 
   // ── Onboarding ───────────────────────────────────────────────────────
   'onboarding:seed-task': { args: [projectPath: string]; return: { success: boolean } };
